@@ -4,6 +4,8 @@ React + Vite client for **Portfolio Watch**. Talks to **api-portfoliowatch-expre
 
 **Documentation:** **[docs/README.md](./docs/README.md)**
 
+**Wiki** (product map, glossary, decisions): **[wiki/Home.md](./wiki/Home.md)**
+
 ## Quick start
 
 ```bash

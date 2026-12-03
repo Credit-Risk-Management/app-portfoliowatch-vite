@@ -1,0 +1,13 @@
+---
+description: Format for Portfolio Watch wiki pages, glossary entries, and ADRs
+globs: wiki/**/*.md
+alwaysApply: false
+---
+
+# Wiki authoring
+
+- One H1 per page. Relative links only. No secrets and no pasted how-to steps from `docs/`.
+- Glossary: a `## Term` section with the definition first. Optional `**Aliases:**` and `**See:**`.
+- ADRs: `wiki/decisions/NNNN-kebab-title.md`. Fields: Status (`proposed`, `accepted`, `superseded by NNNN`), Date (`YYYY-MM-DD`), then Context, Decision, Consequences.
+- Supersede an ADR by adding a new number. Leave the old body in place and change its status line.
+- `wiki/decisions/0000-template.md` is the blank form. Do not fill it in with a real decision.

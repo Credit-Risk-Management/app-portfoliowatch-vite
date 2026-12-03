@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "hooks": {
+    "afterFileEdit": [
+      {
+        "command": "node .cursor/hooks/wiki-sync.mjs touch"
+      }
+    ],
+    "stop": [
+      {
+        "command": "node .cursor/hooks/wiki-sync.mjs stop",
+        "loop_limit": 5
+      }
+    ]
+  }
+}

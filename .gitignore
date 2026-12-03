@@ -27,3 +27,6 @@ dist-ssr
 .yalc
 .env
 storage.cors.json
+
+# Agent wiki hook scratch (rebuilt each session)
+.cursor/hooks/.wiki-edit-state.json

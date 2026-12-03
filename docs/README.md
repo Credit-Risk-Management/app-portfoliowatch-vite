@@ -2,6 +2,8 @@
 
 Internal developer documentation for **app-portfoliowatch-vite** (React + Vite). API setup: **api-portfoliowatch-express** → [docs/README.md](../../api-portfoliowatch-express/docs/README.md).
 
+Product map, glossary, and decisions: [wiki/Home.md](../wiki/Home.md). These guides stay the how-to layer; the wiki links here instead of copying the steps.
+
 ## When to read what
 
 | If you need to… | Start here |

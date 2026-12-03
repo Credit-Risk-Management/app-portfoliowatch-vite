@@ -1,0 +1,22 @@
+---
+description: Keep the Portfolio Watch frontend wiki in sync with code changes
+alwaysApply: true
+---
+
+# Wiki
+
+Curated pages live in `wiki/`. Procedures live in `docs/`. Read `wiki/Home.md` before work that changes routes, screens, domain language, or architecture.
+
+## Update in the same change
+
+- Routes or who can open them → `wiki/product.md` and `docs/routing.md`
+- Folders or the signals / `_helpers` pattern → `wiki/codebase.md` and `docs/architecture.md`
+- A term's meaning → `wiki/glossary.md`
+- A choice later work must follow → next file in `wiki/decisions/` (copy `0000-template.md`)
+- A new guide under `docs/` → link it from `wiki/Home.md`
+
+If those pages still hold, leave them and say which ones you checked.
+
+Do not contradict an accepted ADR. If the request conflicts, stop and cite the ADR.
+
+Keep pages short. Link to `docs/` for steps. No secrets.
