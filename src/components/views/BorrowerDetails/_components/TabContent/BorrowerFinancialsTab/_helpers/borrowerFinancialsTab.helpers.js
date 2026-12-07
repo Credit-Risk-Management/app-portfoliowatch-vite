@@ -35,6 +35,7 @@ export const FINANCIAL_DOC_TYPES = [
   { value: 'debtScheduleWorksheet', label: 'Debt Schedule' },
   { value: 'taxReturn', label: 'Tax Return' },
   { value: 'businessTaxReturn', label: 'Tax Return' },
+  { value: 'businessTaxReturnExtension', label: 'Business Tax Return Extension (Form 7004)' },
   { value: 'tax_return', label: 'Tax Return' },
 ];
 
@@ -54,6 +55,25 @@ export const FINANCIALS_TABLE_HEADERS = [
 ];
 
 export const formatFinancialDate = formatDate;
+
+export const getFinancialDocumentLabel = (documentType) => (
+  FINANCIAL_DOC_TYPES.find((type) => type.value === documentType)?.label ?? documentType ?? 'Document'
+);
+
+export const financialHasUploadedDocuments = (financial) => (
+  getUploadedFinancialDocuments(financial).length > 0
+);
+
+export const getUploadedFinancialDocuments = (financial) => {
+  if (financial?.documents?.length) {
+    return financial.documents;
+  }
+  return (financial?.documentIds ?? []).map((id) => ({ id, documentType: null, fileName: null }));
+};
+
+export const getUploadedFinancialDocumentIds = (financial) => (
+  getUploadedFinancialDocuments(financial).map((doc) => doc.id).filter(Boolean)
+);
 
 /**
  * Build upload link URL from permanent link token (for copy button).
