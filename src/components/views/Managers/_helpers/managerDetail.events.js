@@ -1,5 +1,35 @@
 import { $relationshipManagers, $relationshipManagersView, $relationshipManagersForm, $managerDetail } from '@src/signals';
 
+const getManagerId = () => $managerDetail.value?.manager?.id;
+
+export const buildManagerBorrowersUrl = () => {
+  const params = new URLSearchParams();
+  const managerId = getManagerId();
+
+  if (managerId) {
+    params.set('relationshipManager', managerId);
+  }
+
+  const queryString = params.toString();
+  return queryString ? `/borrowers?${queryString}` : '/borrowers';
+};
+
+export const buildManagerLoansUrl = (watchScore) => {
+  const params = new URLSearchParams();
+
+  if (watchScore !== null && watchScore !== undefined) {
+    params.set('watchScore', String(watchScore));
+  }
+
+  const managerId = getManagerId();
+  if (managerId) {
+    params.set('relationshipManager', managerId);
+  }
+
+  const queryString = params.toString();
+  return queryString ? `/loans?${queryString}` : '/loans';
+};
+
 export const handlePieClick = (data, navigate) => {
   if (!data || !navigate) return;
 
@@ -20,12 +50,24 @@ export const handlePieClick = (data, navigate) => {
 
   // Navigate if we have a valid rating (1-5, not null/undefined)
   if (rating !== null && rating !== undefined && rating >= 1 && rating <= 5) {
-    navigate(`/loans?watchScore=${rating}`);
+    navigate(buildManagerLoansUrl(rating));
   }
 };
 
-export const handleMetricCardClick = (path) => {
-  window.location.href = path;
+export const handleMetricCardClick = (path, navigate) => {
+  if (!navigate) return;
+
+  if (path === '/borrowers') {
+    navigate(buildManagerBorrowersUrl());
+    return;
+  }
+
+  if (path === '/loans') {
+    navigate(buildManagerLoansUrl());
+    return;
+  }
+
+  navigate(path);
 };
 
 export const handleEditClick = (manager) => {

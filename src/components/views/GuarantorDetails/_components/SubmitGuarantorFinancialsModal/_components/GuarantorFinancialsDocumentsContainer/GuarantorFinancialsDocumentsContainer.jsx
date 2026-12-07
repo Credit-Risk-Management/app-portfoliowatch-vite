@@ -2,13 +2,13 @@ import { Form, Row, Col, Alert, Button } from 'react-bootstrap';
 import { useRef, useEffect, useMemo } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
-  faMagic,
-  faTrash,
-  faPlus,
-  faMinus,
-  faChevronLeft,
-  faChevronRight,
-  faSpinner,
+    faMagic,
+    faTrash,
+    faPlus,
+    faMinus,
+    faChevronLeft,
+    faChevronRight,
+    faSpinner,
 } from '@fortawesome/free-solid-svg-icons';
 import { Document, Page, pdfjs } from 'react-pdf';
 import 'react-pdf/dist/Page/AnnotationLayer.css';

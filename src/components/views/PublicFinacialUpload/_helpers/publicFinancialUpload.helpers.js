@@ -1,5 +1,4 @@
 import {
-  UPLOADER_BY_SECTION,
   KNOWN_SECTION_IDS,
   SECTION_DEF_BY_ID,
   DEFAULT_SECTION_IDS,
@@ -8,7 +7,87 @@ import {
   DEBT_SCHEDULE_FORM_COLUMN_KEYS,
   debtScheduleFormField,
   $publicFinancialUploadView,
+  SECTION_ID_TO_DOCUMENT_TYPE,
+  buildBusinessTaxReturnSectionId,
+  parseBusinessTaxReturnSectionId,
+  resolvePublicUploaderSignal,
 } from './publicFinancialUpload.consts';
+
+const requirementSectionIdentity = (req) => {
+  if (req?.type === 'businessTaxReturn' && req.taxYear != null) {
+    return buildBusinessTaxReturnSectionId(req.taxYear);
+  }
+  return req?.type ?? '';
+};
+
+/** Tax return rows with COMPLETED status are omitted from the public upload table. */
+const isRequirementShownOnPublicUpload = (req) => (
+  Boolean(req?.visible)
+  && req?.status !== 'WAIVED'
+  && req?.status !== 'COMPLETED'
+);
+
+const buildSectionFromRequirement = (req) => {
+  const baseSectionId = API_KEY_TO_SECTION_ID[req.type];
+  if (!baseSectionId) return null;
+  const sectionId = req.type === 'businessTaxReturn' && req.taxYear != null
+    ? buildBusinessTaxReturnSectionId(req.taxYear)
+    : baseSectionId;
+  const def = SECTION_DEF_BY_ID[baseSectionId];
+  if (!def) return null;
+  const taxYear = req.taxYear ?? null;
+  return {
+    ...def,
+    sectionId,
+    title: taxYear != null && req.type === 'businessTaxReturn'
+      ? `Business tax return (FY ${taxYear})`
+      : def.title,
+    inputId: taxYear != null && req.type === 'businessTaxReturn'
+      ? `public-financial-tax-return-${taxYear}`
+      : def.inputId,
+    apiDocumentKey: req.type,
+    taxYear,
+    requiredForSubmit: Boolean(req.requiredForSubmit && req.status === 'PENDING'),
+    requirementStatus: req.status,
+  };
+};
+
+/**
+ * Sept 15 of the calendar year after the FY period end (UTC), matching API extension deadline.
+ * @param {string|Date|null|undefined} reportingPeriodEndDate
+ * @returns {Date|null}
+ */
+export const resolveBusinessTaxReturnExtensionDeadline = (reportingPeriodEndDate) => {
+  if (!reportingPeriodEndDate) return null;
+  const d = new Date(reportingPeriodEndDate);
+  if (Number.isNaN(d.getTime())) return null;
+  const filingYear = d.getUTCFullYear() + 1;
+  return new Date(Date.UTC(filingYear, 8, 15));
+};
+
+/**
+ * True when an EXTENDED business tax return no longer satisfies submit (after Sept 15).
+ * @param {string|Date|null|undefined} reportingPeriodEndDate
+ * @param {Date} [referenceDate]
+ */
+export const isPastBusinessTaxReturnExtensionDeadline = (
+  reportingPeriodEndDate,
+  referenceDate = new Date(),
+) => {
+  const deadline = resolveBusinessTaxReturnExtensionDeadline(reportingPeriodEndDate);
+  if (!deadline) return false;
+  const ref = new Date(Date.UTC(
+    referenceDate.getUTCFullYear(),
+    referenceDate.getUTCMonth(),
+    referenceDate.getUTCDate(),
+  ));
+  const end = new Date(Date.UTC(
+    deadline.getUTCFullYear(),
+    deadline.getUTCMonth(),
+    deadline.getUTCDate(),
+  ));
+  return ref.getTime() > end.getTime();
+};
 
 /**
  * Types that must be present on this submit.
@@ -21,8 +100,19 @@ export const getBlockingDocumentKeysForLink = (linkData) => {
   const reqs = linkData?.documentRequirements;
   if (Array.isArray(reqs)) {
     return reqs
-      .filter((r) => r?.requiredForSubmit && r?.status === 'PENDING')
-      .map((r) => r.type);
+      .filter((r) => {
+        if (!r?.requiredForSubmit) return false;
+        if (r.status === 'PENDING') return true;
+        if (
+          r.type === 'businessTaxReturn'
+          && r.status === 'EXTENDED'
+          && isPastBusinessTaxReturnExtensionDeadline(linkData?.reportingPeriodEndDate)
+        ) {
+          return true;
+        }
+        return false;
+      })
+      .map((r) => requirementSectionIdentity(r));
   }
   return Array.isArray(linkData?.requiredDocumentKeys) ? linkData.requiredDocumentKeys : [];
 };
@@ -41,18 +131,14 @@ export const getRequiredPdfSectionsForLink = (linkData) => {
     const seen = new Set();
     const out = [];
     reqs.forEach((r) => {
-      if (!r?.visible || r?.status === 'WAIVED') return;
-      const sectionId = API_KEY_TO_SECTION_ID[r.type];
-      if (!sectionId || !KNOWN_SECTION_IDS.has(sectionId) || seen.has(sectionId)) return;
-      seen.add(sectionId);
-      const def = SECTION_DEF_BY_ID[sectionId];
-      if (!def) return;
-      out.push({
-        ...def,
-        apiDocumentKey: r.type,
-        requiredForSubmit: Boolean(r.requiredForSubmit && r.status === 'PENDING'),
-        requirementStatus: r.status,
-      });
+      if (!isRequirementShownOnPublicUpload(r)) return;
+      const baseSectionId = API_KEY_TO_SECTION_ID[r.type];
+      if (!baseSectionId || !KNOWN_SECTION_IDS.has(baseSectionId)) return;
+      const identity = requirementSectionIdentity(r);
+      if (seen.has(identity)) return;
+      seen.add(identity);
+      const section = buildSectionFromRequirement(r);
+      if (section) out.push(section);
     });
     if (out.length > 0) return appendImpactQuestionnaireSectionIfNeeded(linkData, out);
   }
@@ -105,6 +191,20 @@ export const parseImpactQuestionnaireTokenFromUrl = (url) => {
   }
 };
 
+const appendGuarantorContactSectionIfNeeded = (linkData, sections) => {
+  const needing = linkData?.guarantorsNeedingContact;
+  if (!Array.isArray(needing) || needing.length === 0) return sections;
+  if (sections.some((s) => s.sectionId === 'guarantorContact')) return sections;
+  const def = SECTION_DEF_BY_ID.guarantorContact;
+  return def
+    ? [...sections, {
+      ...def,
+      requiredForSubmit: true,
+      requirementStatus: 'PENDING',
+    }]
+    : sections;
+};
+
 /**
  * When the financial upload link includes an impact questionnaire URL, that step is required
  * on the same page (no API `requiredDocumentKeys` entry).
@@ -112,10 +212,15 @@ export const parseImpactQuestionnaireTokenFromUrl = (url) => {
  * @param {Array<{ sectionId: string }>} sections
  */
 const appendImpactQuestionnaireSectionIfNeeded = (linkData, sections) => {
-  if (!linkData?.impactQuestionnaireUrl) return sections;
-  if (sections.some((s) => s.sectionId === 'impactQuestionnaire')) return sections;
+  if (!linkData?.impactQuestionnaireUrl) {
+    return appendGuarantorContactSectionIfNeeded(linkData, sections);
+  }
+  if (sections.some((s) => s.sectionId === 'impactQuestionnaire')) {
+    return appendGuarantorContactSectionIfNeeded(linkData, sections);
+  }
   const def = SECTION_DEF_BY_ID.impactQuestionnaire;
-  return def ? [...sections, def] : sections;
+  const withQuestionnaire = def ? [...sections, def] : sections;
+  return appendGuarantorContactSectionIfNeeded(linkData, withQuestionnaire);
 };
 
 /** Section ids in display/extraction order for the current link. */
@@ -128,7 +233,7 @@ export const getRequirementPolicyLabel = (section) => {
   if (section?.requirementStatus === 'WAIVED') return 'Not required';
   if (section?.requirementStatus === 'EXTENDED') return 'Extended';
   if (section?.requiredForSubmit) return 'Required to submit';
-  return 'Requested when available';
+  return 'Requested if available';
 };
 
 /**
@@ -137,33 +242,40 @@ export const getRequirementPolicyLabel = (section) => {
  * @param {Record<string, string>} debtWorksheetForm
  */
 export const canSubmitBorrowerLink = (linkData, requiredPdfSections, debtWorksheetForm) => {
-  const blockingKeys = getBlockingDocumentKeysForLink(linkData);
-  const blockingOk = blockingKeys.length === 0
-    || blockingKeys.every((key) => {
-      if (key === 'debtScheduleWorksheet') {
-        return validateDebtScheduleWorksheetForPdf(debtWorksheetForm || {}).valid;
-      }
-      const section = requiredPdfSections.find(
-        (s) => (s.apiDocumentKey ?? s.sectionId) === key || s.sectionId === key,
-      );
-      if (!section) return true;
-      return isSectionReadyForSubmit(section.sectionId, debtWorksheetForm);
-    });
-  const hasAnyStaged = requiredPdfSections.some((s) => (
-    isSectionReadyForSubmit(s.sectionId, debtWorksheetForm)
+  const readySections = requiredPdfSections.filter((s) => (
+    s.requirementStatus !== 'COMPLETED'
+    && isSectionReadyForSubmit(s.sectionId, debtWorksheetForm)
   ));
-  return blockingOk && hasAnyStaged;
+  const guarantorContactOk = !Array.isArray(linkData?.guarantorsNeedingContact)
+    || linkData.guarantorsNeedingContact.length === 0
+    || Boolean($publicFinancialUploadView.value.guarantorContactComplete);
+  return readySections.length > 0 && guarantorContactOk;
 };
 
 export const hasPdfStagedForSection = (sectionId) => {
-  const uploader = UPLOADER_BY_SECTION[sectionId];
+  const uploader = resolvePublicUploaderSignal(sectionId);
   return ((uploader?.value?.financialDocs || []).length > 0);
 };
 
 /** FileUploader `signal` prop for a section id. */
 export const getPublicUploaderSignalForSection = (sectionId) => (
-  UPLOADER_BY_SECTION[sectionId]
+  resolvePublicUploaderSignal(sectionId)
 );
+
+/** Document type + optional tax year for API submit payload. */
+export const resolveSubmitDescriptorForSection = (section) => {
+  const taxYear = section.taxYear ?? parseBusinessTaxReturnSectionId(section.sectionId);
+  const baseSectionId = taxYear != null && String(section.sectionId || '').startsWith('businessTaxReturn')
+    ? 'businessTaxReturn'
+    : section.sectionId;
+  const documentType = SECTION_ID_TO_DOCUMENT_TYPE[baseSectionId]
+    ?? section.apiDocumentKey
+    ?? baseSectionId;
+  return {
+    documentType,
+    ...(taxYear != null ? { taxYear } : {}),
+  };
+};
 
 /** @param {string|undefined} raw */
 export const parseDebtScheduleNumeric = (raw) => {
@@ -292,6 +404,9 @@ export const isSectionReadyForSubmit = (sectionId, debtWorksheetForm) => {
   }
   if (sectionId === 'impactQuestionnaire') {
     return Boolean($publicFinancialUploadView.value.impactQuestionnairePublicComplete);
+  }
+  if (sectionId === 'guarantorContact') {
+    return Boolean($publicFinancialUploadView.value.guarantorContactComplete);
   }
   return hasPdfStagedForSection(sectionId);
 };

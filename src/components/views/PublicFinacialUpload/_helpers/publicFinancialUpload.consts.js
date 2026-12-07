@@ -43,8 +43,52 @@ export const $publicIncomeStatementUploader = Signal({ financialDocs: [] });
 export const $publicBalanceSheetUploader = Signal({ financialDocs: [] });
 export const $publicCashFlowUploader = Signal({ financialDocs: [] });
 export const $publicOtherFinancialsUploader = Signal({ financialDocs: [] });
+/** Filed business tax extension form (Form 7004). */
+export const $publicBusinessTaxReturnExtensionUploader = Signal({ financialDocs: [] });
 /** Quarterly P&L slot (API key `incomeStatementQuarterly`); reuses cash-flow uploader signal. */
 export const $publicDebtScheduleUploader = Signal({ financialDocs: [] });
+
+/** Per-year business tax return uploaders keyed by calendar year string. */
+export const $publicTaxReturnUploadersByYear = Signal({});
+
+export const buildBusinessTaxReturnSectionId = (taxYear) => (
+  taxYear != null && Number.isFinite(taxYear)
+    ? `businessTaxReturn_${Math.trunc(taxYear)}`
+    : 'businessTaxReturn'
+);
+
+export const parseBusinessTaxReturnSectionId = (sectionId) => {
+  if (!sectionId || typeof sectionId !== 'string') return null;
+  const match = /^businessTaxReturn_(\d{4})$/.exec(sectionId);
+  return match ? Number.parseInt(match[1], 10) : null;
+};
+
+export const getOrCreateTaxReturnUploaderForYear = (taxYear) => {
+  const key = String(Math.trunc(taxYear));
+  const current = $publicTaxReturnUploadersByYear.value;
+  if (current[key]) return current[key];
+  const created = Signal({ financialDocs: [] });
+  $publicTaxReturnUploadersByYear.update({ ...current, [key]: created });
+  return created;
+};
+
+export const syncTaxReturnUploadersForLink = (linkData) => {
+  const reqs = linkData?.documentRequirements;
+  if (!Array.isArray(reqs)) return;
+  const next = { ...$publicTaxReturnUploadersByYear.value };
+  reqs.forEach((r) => {
+    if (r?.status === 'COMPLETED' || r?.status === 'WAIVED' || !r?.visible) return;
+    if (r?.type === 'businessTaxReturn' && r.taxYear != null && Number.isFinite(r.taxYear)) {
+      const key = String(Math.trunc(r.taxYear));
+      if (!next[key]) next[key] = Signal({ financialDocs: [] });
+    }
+  });
+  $publicTaxReturnUploadersByYear.update(next);
+};
+
+export const resetPublicTaxReturnUploadersByYear = () => {
+  $publicTaxReturnUploadersByYear.update({});
+};
 
 /** Matches `Template - Debt Schedule.xlsx`: 6 data rows (R6–R11), 10 columns; footer signature line. */
 export const DEBT_SCHEDULE_XLSX_DATA_ROW_COUNT = 6;
@@ -102,11 +146,14 @@ export const $publicFinancialUploadView = Signal({
   debtScheduleWorksheetErrors: null,
   /** True while building the worksheet PDF for upload. */
   debtScheduleWorksheetSubmitting: false,
-  /**
-   * After one merge from `linkData.priorDebtScheduleWorksheet`, further opens keep the in-memory
+  /** After one merge from `linkData.priorDebtScheduleWorksheet`, further opens keep the in-memory
    * worksheet so the user can edit after save without being reset to the prior snapshot.
    */
   debtScheduleWorksheetHydratedFromPrior: false,
+  /** True after guarantor contact modal Save when all required guarantors have valid contact info. */
+  guarantorContactComplete: false,
+  /** Validation errors from guarantor contact modal Save attempt. */
+  guarantorContactErrors: null,
 });
 
 export const UPLOADER_BY_SECTION = {
@@ -114,9 +161,19 @@ export const UPLOADER_BY_SECTION = {
   balanceSheet: $publicBalanceSheetUploader,
   incomeStatementQuarterly: $publicCashFlowUploader,
   businessTaxReturn: $publicOtherFinancialsUploader,
+  businessTaxReturnExtension: $publicBusinessTaxReturnExtensionUploader,
   debtScheduleWorksheet: $publicDebtScheduleUploader,
   cashFlow: $publicCashFlowUploader,
   otherFinancials: $publicOtherFinancialsUploader,
+};
+
+/** Resolve uploader signal for static or per-year tax return section ids. */
+export const resolvePublicUploaderSignal = (sectionId) => {
+  const taxYear = parseBusinessTaxReturnSectionId(sectionId);
+  if (taxYear != null) {
+    return getOrCreateTaxReturnUploaderForYear(taxYear);
+  }
+  return UPLOADER_BY_SECTION[sectionId];
 };
 
 /** UI row metadata keyed by internal sectionId (matches API document keys via API_KEY_TO_SECTION_ID). */
@@ -149,6 +206,14 @@ export const SECTION_DEF_BY_ID = {
     inputId: 'public-financial-tax-return',
     replaceButtonVariant: 'outline-secondary',
   },
+  businessTaxReturnExtension: {
+    sectionId: 'businessTaxReturnExtension',
+    title: 'Business tax return extension (Form 7004)',
+    helperText:
+      'If you filed for an extension, upload your completed Form 7004 here. You can return later to upload the full tax return.',
+    inputId: 'public-financial-tax-return-extension',
+    replaceButtonVariant: 'outline-secondary',
+  },
   debtScheduleWorksheet: {
     sectionId: 'debtScheduleWorksheet',
     title: 'Debt schedule',
@@ -165,6 +230,14 @@ export const SECTION_DEF_BY_ID = {
     inputId: 'public-financial-impact-questionnaire',
     replaceButtonVariant: 'outline-secondary',
   },
+  guarantorContact: {
+    sectionId: 'guarantorContact',
+    title: 'Guarantor contact information',
+    helperText:
+      'We need an email for each guarantor so we can send annual guarantor document requests.',
+    inputId: 'public-financial-guarantor-contact',
+    replaceButtonVariant: 'outline-secondary',
+  },
 };
 
 /** Maps API `requiredDocumentKeys` entries (from Express) to internal section ids. */
@@ -173,6 +246,7 @@ export const API_KEY_TO_SECTION_ID = {
   balanceSheet: 'balanceSheet',
   incomeStatementQuarterly: 'incomeStatementQuarterly',
   businessTaxReturn: 'businessTaxReturn',
+  businessTaxReturnExtension: 'businessTaxReturnExtension',
   debtScheduleWorksheet: 'debtScheduleWorksheet',
 };
 
@@ -182,6 +256,7 @@ export const SECTION_ID_TO_DOCUMENT_TYPE = {
   balanceSheet: 'balanceSheet',
   incomeStatementQuarterly: 'incomeStatementQuarterly',
   businessTaxReturn: 'businessTaxReturn',
+  businessTaxReturnExtension: 'businessTaxReturnExtension',
   debtScheduleWorksheet: 'debtScheduleWorksheet',
   cashFlow: 'cashFlow',
   otherFinancials: 'otherFinancials',
