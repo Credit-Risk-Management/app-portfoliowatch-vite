@@ -1,5 +1,6 @@
 import AsyncSelect from 'react-select/async';
 import { reactSelectStyles } from '../_helpers/reactSelectStyles';
+import { PW_FIELD_SELECT_CLASS } from '@src/consts/uiSurfaces';
 
 /**
  * Themed react-select/async wrapper. Use `value` / `onChange` for controlled usage
@@ -51,7 +52,7 @@ const AsyncSelectInput = ({
     <AsyncSelect
       inputId={inputId}
       classNamePrefix={classNamePrefix}
-      className={`bg-info-800 rounded-pill ${className}`.trim()}
+      className={`${PW_FIELD_SELECT_CLASS} ${className}`.trim()}
       menuPortalTarget={isPortal ? document.body : undefined}
       cacheOptions={cacheOptions}
       defaultOptions={defaultOptions}

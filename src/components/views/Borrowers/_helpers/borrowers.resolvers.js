@@ -2,7 +2,10 @@ import { $relationshipManagers, $borrowers, $borrowersView, $borrowersFilter } f
 import relationshipManagersApi from '@src/api/relationshipManagers.api';
 import { borrowersSearchGetAll } from '@src/api/borrowers.api';
 import { dangerAlert } from '@src/components/global/Alert/_helpers/alert.events';
-import { resolvePageLimit } from '@src/consts/consts';
+import { resolveBorrowersPageLimit } from './borrowers.consts';
+
+/** Ignore out-of-order list responses when filters change faster than the network. */
+let borrowersListFetchGeneration = 0;
 
 /** Reset list filters when opening Borrowers with a clean URL (avoids stale search/facets after nav or back). */
 export const resetBorrowersListFilters = () => {
@@ -61,13 +64,17 @@ const facetParamsFromBorrowersFilter = () => {
     relationshipManager,
     quarterlyPackageComplete: bf?.quarterlyPackageComplete,
     impactQuestionnaireComplete: bf?.impactQuestionnaireComplete,
+    taxReturn2025Complete: bf?.taxReturn2025Complete,
+    riskGrade: bf?.riskGrade || undefined,
+    maturityMonth: bf?.maturityMonth || undefined,
   };
 };
 
 export const fetchAndSetBorrowerData = async (filters = {}) => {
+  const generation = ++borrowersListFetchGeneration;
   $borrowersView.update({ isTableLoading: true });
   try {
-    const pageLimit = resolvePageLimit($borrowersFilter.value?.limit);
+    const pageLimit = resolveBorrowersPageLimit($borrowersFilter.value?.limit);
     const paginationAndSortParams = {
       page: $borrowersFilter.value?.page || 1,
       limit: pageLimit,
@@ -80,13 +87,21 @@ export const fetchAndSetBorrowerData = async (filters = {}) => {
       ...filters,
       ...paginationAndSortParams,
     });
+    if (generation !== borrowersListFetchGeneration) {
+      return;
+    }
     $borrowers.update({
       list: response.data || [],
       totalCount: response.count || 0,
     });
   } catch (error) {
+    if (generation !== borrowersListFetchGeneration) {
+      return;
+    }
     dangerAlert(error.message || 'Failed to fetch borrowers');
   } finally {
-    $borrowersView.update({ isTableLoading: false });
+    if (generation === borrowersListFetchGeneration) {
+      $borrowersView.update({ isTableLoading: false });
+    }
   }
 };

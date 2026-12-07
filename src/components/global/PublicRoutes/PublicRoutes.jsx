@@ -29,11 +29,11 @@ const PublicRoutes = () => {
 
   // Redirect to dashboard if user is signed in
   if (authState.isSignedIn && !authState.isLoading) {
-    return <Navigate to="/dashboard" replace />;
+    return <Navigate to="/borrowers" replace />;
   }
 
   return (
-    <ContentWrapper fluid className="min-vh-100 bg-info-900">
+    <ContentWrapper fluid className="min-vh-100">
       <Outlet />
     </ContentWrapper>
   );

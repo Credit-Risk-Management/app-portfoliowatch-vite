@@ -7,7 +7,7 @@ import {
   $borrowerFinancialsView,
   $borrowerFinancialsForm,
 } from '@src/signals';
-import { borrowersApiBase } from '@src/api/borrowers.api';
+import { borrowersApiBase, borrowersSearchGetAll } from '@src/api/borrowers.api';
 import contactsApi from '@src/api/contacts.api';
 import documentsApi from '@src/api/documents.api';
 import borrowerFinancialsApi from '@src/api/borrowerFinancials.api';
@@ -39,8 +39,31 @@ export const fetchBorrowerDetail = async (borrowerId) => {
       relationshipManagersApi.getAll(),
     ]);
 
-    // The API client interceptor returns response.data, so extract the borrower object
-    const borrowerData = borrowerResponse?.data || borrowerResponse;
+    let borrowerData = borrowerResponse?.data || borrowerResponse;
+
+    try {
+      const listResponse = await borrowersSearchGetAll({
+        searchTerm: borrowerData?.borrowerId || borrowerData?.name || '',
+        page: 1,
+        limit: 25,
+      });
+      const listRow = (listResponse?.data || []).find((row) => row.id === borrowerId);
+      if (listRow) {
+        borrowerData = {
+          ...borrowerData,
+          clientRiskRating: listRow.clientRiskRating ?? borrowerData.clientRiskRating,
+          totalBalance: listRow.totalBalance ?? borrowerData.totalBalance,
+          loanCount: listRow.loanCount ?? borrowerData.loanCount,
+          quarterlyPackageComplete: listRow.quarterlyPackageComplete,
+          quarterlyPackagesOnFile: listRow.quarterlyPackagesOnFile,
+          impactQuestionnaireComplete: listRow.impactQuestionnaireComplete,
+          taxReturn2025Complete: listRow.taxReturn2025Complete,
+        };
+      }
+    } catch (listError) {
+      console.warn('Borrower list enrichment skipped:', listError);
+    }
+
     $borrower.update({
       borrower: {
         ...borrowerData,

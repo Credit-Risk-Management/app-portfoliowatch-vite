@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Button, Row, Col } from 'react-bootstrap';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faMagic } from '@fortawesome/free-solid-svg-icons';
-import UniversalCard from '@src/components/global/UniversalCard';
+import DetailSectionCard from '@src/components/global/DetailSectionCard/DetailSectionCard';
 import { $borrower } from '@src/consts/consts';
 import { getHealthScoreColor, renderMarkdownLinks } from '@src/components/views/BorrowerDetails/_helpers/borrowerDetail.helpers';
 import { handleGenerateIndustryReport } from '@src/components/views/BorrowerDetails/_helpers/borrowerDetail.events';
@@ -23,7 +23,7 @@ export function BorrowerIndustryTab() {
   );
 
   return (
-    <UniversalCard headerText="Industry Analysis">
+    <DetailSectionCard title="Industry Analysis">
       <div>
         <Row>
           <Col xs={12} md={8} className="mb-12 mb-md-0">
@@ -79,7 +79,7 @@ export function BorrowerIndustryTab() {
           </Col>
         </Row>
       </div>
-    </UniversalCard>
+    </DetailSectionCard>
   );
 }
 

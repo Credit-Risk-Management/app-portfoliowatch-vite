@@ -1,0 +1,110 @@
+// Portfolio Watch — lender workspace fields & buttons (single source of truth).
+// Prefer `.pw-field-*` and `.pw-btn--*` over ad hoc Bootstrap variants on workspace screens.
+
+$pw-field-radius: 8px;
+$pw-field-min-height: 42px;
+$pw-field-border-color: $grey-100;
+$pw-btn-radius: 8px;
+$pw-btn-min-height: 34px;
+
+@mixin pw-field-control-base {
+  border-radius: $pw-field-radius !important;
+  min-height: $pw-field-min-height;
+  padding-left: 12px !important;
+  padding-right: 12px !important;
+}
+
+.pw-field-control,
+.auth-field-control {
+  @include pw-field-control-base;
+}
+
+.pw-field-shell {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  background: $white;
+  border: 1px solid $pw-field-border-color;
+  border-radius: $pw-field-radius;
+  min-height: $pw-field-min-height;
+  padding-right: 8px;
+
+  .form-control {
+    min-height: $pw-field-min-height - 2px;
+    border: 0 !important;
+    box-shadow: none !important;
+    background: transparent !important;
+  }
+
+  &--search {
+    padding-left: 4px;
+  }
+}
+
+.pw-field-select {
+  border-radius: $pw-field-radius !important;
+  min-height: $pw-field-min-height;
+  border-color: $pw-field-border-color !important;
+}
+
+// Back-compat alias — new code should use `.pw-field-select`.
+.input-surface-pill {
+  @extend .pw-field-select;
+}
+
+@mixin pw-btn-base {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  min-height: $pw-btn-min-height;
+  vertical-align: middle;
+  font-size: $small-font-size;
+  font-weight: 600;
+  border-radius: $pw-btn-radius !important;
+  padding: 6px 14px !important;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.pw-btn {
+  @include pw-btn-base;
+}
+
+.pw-btn--secondary,
+.btn-borrower-edit {
+  @include pw-btn-base;
+  border: 1px solid $grey-200 !important;
+  color: $dark-500 !important;
+  background: $white !important;
+
+  &:hover,
+  &:focus {
+    background: $grey-50 !important;
+    border-color: $grey-300 !important;
+    color: $dark !important;
+  }
+}
+
+.pw-btn--primary,
+.btn-borrower-annual-review {
+  @include pw-btn-base;
+  border: none !important;
+  background: $primary-600 !important;
+  color: $white !important;
+
+  &:hover:not(:disabled),
+  &:focus:not(:disabled) {
+    background: $primary-700 !important;
+    color: $white !important;
+  }
+
+  &:disabled {
+    opacity: 0.55;
+  }
+}
+
+.auth-submit-btn {
+  @extend .pw-btn--primary;
+  min-height: $pw-field-min-height;
+  width: 100%;
+}

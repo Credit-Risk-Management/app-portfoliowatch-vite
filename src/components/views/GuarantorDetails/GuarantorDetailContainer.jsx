@@ -3,7 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useEffectAsync } from '@fyclabs/tools-fyc-react/utils';
 import { Container, Button, Row, Col } from 'react-bootstrap';
 import PageHeader from '@src/components/global/PageHeader';
-import UniversalCard from '@src/components/global/UniversalCard';
+import DetailSectionCard from '@src/components/global/DetailSectionCard/DetailSectionCard';
 import Loadable from '@src/components/global/Loadable';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faArrowLeft, faEdit, faTrash } from '@fortawesome/free-solid-svg-icons';
@@ -89,7 +89,7 @@ export function GuarantorDetailContainer() {
       <span className="visually-hidden" aria-hidden="true">
         {$guarantorDetailView.value?.guarantorDeleteModalNonce}
       </span>
-      <Container className="py-16 py-md-24">
+      <Container fluid className="portfolio-page px-16 px-md-24 py-16 py-md-24">
         <div className="d-flex justify-content-between align-items-center flex-wrap gap-8 mb-12 mb-md-16">
           <Button
             type="button"
@@ -107,10 +107,10 @@ export function GuarantorDetailContainer() {
 
         <Row>
           <Col xs={12} className="mb-12 mb-md-16">
-            <UniversalCard
-              headerText="Guarantor Details"
-              headerRight={(
-                <div className="d-flex align-items-center gap-2 flex-shrink-0">
+            <DetailSectionCard
+              title="Guarantor Details"
+              action={(
+                <div className="detail-section-card-header__actions">
                   <Button
                     type="button"
                     variant="outline-primary-100"
@@ -146,101 +146,84 @@ export function GuarantorDetailContainer() {
                   </Button>
                 </div>
               )}
-              bodyContainer="container-fluid"
             >
-              <Row className="g-3 mt-8">
+              <Row className="g-3">
                 <Col xs={12} md={6}>
-                  <div className="text-info-200 fw-300 fs-6">Net Worth</div>
+                  <div className="portfolio-field-label">Net Worth</div>
                   <GuarantorNetWorthWithMemoFlag
                     netWorth={latestFinancial?.netWorth}
                     notes={latestFinancial?.notes}
                   />
                 </Col>
                 <Col xs={12} md={6}>
-                  <div className="text-info-200 fw-300 fs-6">Debt to Income</div>
-                  <div className="text-info-50 fw-500 fs-5">
+                  <div className="portfolio-field-label">Debt to Income</div>
+                  <div className="portfolio-field-value">
                     {formatDebtToIncomeDisplay(debtToIncomeRatio)}
                   </div>
                 </Col>
               </Row>
               <Row className="g-3 mt-12">
                 <Col xs={12} md={6}>
-                  <div className="text-info-200 fw-300 fs-6">Email</div>
-                  <div className="text-info-50 fw-500 fs-5">
+                  <div className="portfolio-field-label">Email</div>
+                  <div className="portfolio-field-value">
                     {$guarantorDetailsData.value?.email || 'N/A'}
                   </div>
                 </Col>
                 <Col xs={12} md={6}>
-                  <div className="text-info-200 fw-300 fs-6">Phone</div>
-                  <div className="text-info-50 fw-500 fs-5">
+                  <div className="portfolio-field-label">Phone</div>
+                  <div className="portfolio-field-value">
                     {$guarantorDetailsData.value?.phone || 'N/A'}
                   </div>
                 </Col>
               </Row>
-            </UniversalCard>
+            </DetailSectionCard>
           </Col>
         </Row>
 
         <Row>
           <Col xs={12} className="mb-12 mb-md-16">
-            <UniversalCard
-              headerText="Latest Financials"
-              bodyContainer="container-fluid"
-            >
-              <Row className="g-3 mt-12 justify-content-between">
+            <DetailSectionCard title="Latest Financials">
+              <Row className="g-3 justify-content-between">
                 <Col xs={6} md={3}>
-                  <div className="text-info-200 small fw-300">Total Assets</div>
-                  <div className="text-info-50 fw-500 fs-5">
+                  <div className="portfolio-field-label">Total Assets</div>
+                  <div className="portfolio-field-value">
                     {formatCurrency(latestFinancial?.totalAssets || 'N/A')}
                   </div>
                 </Col>
                 <Col xs={6} md={3}>
-                  <div className="text-info-200 small fw-300">Total Liabilities</div>
-                  <div className="text-info-50 fw-500 fs-5">
+                  <div className="portfolio-field-label">Total Liabilities</div>
+                  <div className="portfolio-field-value">
                     {formatCurrency(latestFinancial?.totalLiabilities || 'N/A')}
                   </div>
                 </Col>
                 <Col xs={6} md={3}>
-                  <div className="text-info-200 small fw-300">Liquidity</div>
-                  <div className="text-info-50 fw-500 fs-5">
+                  <div className="portfolio-field-label">Liquidity</div>
+                  <div className="portfolio-field-value">
                     {formatCurrency(latestFinancial?.liquidity || 'N/A')}
                   </div>
                 </Col>
                 <Col xs={6} md={3}>
-                  <div className="text-info-200 small fw-300">Annual Debt Service</div>
-                  <div className="text-info-50 fw-500 fs-5">
+                  <div className="portfolio-field-label">Annual Debt Service</div>
+                  <div className="portfolio-field-value">
                     {formatCurrency(annualDebtForDisplay ?? 'N/A')}
                   </div>
                 </Col>
               </Row>
-            </UniversalCard>
+            </DetailSectionCard>
           </Col>
         </Row>
 
         <Row>
           <Col xs={12} md={12}>
-            <UniversalCard
-              headerText="Financials"
-              bodyContainer="container-fluid"
-            >
-              <Row className="mt-12 mb-12">
-                <GuarantorFinancials />
-              </Row>
-            </UniversalCard>
-            <UniversalCard headerText="Loans" bodyContainer="container-fluid" className="mt-md-16">
-              <Row className="mt-12 mb-12">
-                <GuarantorLoans />
-              </Row>
-            </UniversalCard>
-            <UniversalCard
-              headerText="Documents"
-              bodyContainer="container-fluid"
-              className="mb-12 mt-md-16"
-            >
-              <Row className="mt-12 mb-12">
-                <GuarantorDocuments />
-              </Row>
-            </UniversalCard>
+            <DetailSectionCard title="Financials">
+              <GuarantorFinancials />
+            </DetailSectionCard>
+            <DetailSectionCard title="Loans" className="mt-md-16">
+              <GuarantorLoans />
+            </DetailSectionCard>
+            <DetailSectionCard title="Documents" className="mb-12 mt-md-16">
+              <GuarantorDocuments />
+            </DetailSectionCard>
           </Col>
         </Row>
       </Container>

@@ -1,8 +1,33 @@
 import { $borrowersView, $borrowersFilter, $borrowersForm } from '@src/signals';
 import borrowersApi from '@src/api/borrowers.api';
 import { dangerAlert } from '@src/components/global/Alert/_helpers/alert.events';
-import { resolvePageLimit } from '@src/consts/consts';
+import { resolveBorrowersPageLimit } from './borrowers.consts';
+import { borrowersFilterToUrlParams } from '@src/utils/tableFilterUrlParams';
 import * as resolvers from './borrowers.resolvers';
+
+/** Toggle one compliance checklist row (mutually exclusive within each group). */
+export const toggleBorrowersComplianceFilter = (setSearchParams, filterKey, value) => {
+  const current = $borrowersFilter.value?.[filterKey];
+  const nextValue = current === value ? '' : value;
+  syncBorrowersListUrl(setSearchParams, { [filterKey]: nextValue, page: 1 });
+};
+
+export const clearBorrowersComplianceFilters = (setSearchParams) => {
+  syncBorrowersListUrl(setSearchParams, {
+    quarterlyPackageComplete: '',
+    impactQuestionnaireComplete: '',
+    taxReturn2025Complete: '',
+    page: 1,
+  });
+};
+
+/** Sync $borrowersFilter to the URL after signal-driven filter edits (search, selects). */
+export const syncBorrowersListUrl = (setSearchParams, patch = {}) => {
+  if (patch && Object.keys(patch).length > 0) {
+    $borrowersFilter.update(patch);
+  }
+  setSearchParams(borrowersFilterToUrlParams($borrowersFilter.value), { replace: true });
+};
 
 export const handleAddBorrower = async () => {
   try {
@@ -80,7 +105,8 @@ export const handleBorrowerFilterChange = async () => {
       relationshipManager: relationshipManagerValue,
       quarterlyPackageComplete: $borrowersFilter.value.quarterlyPackageComplete,
       impactQuestionnaireComplete: $borrowersFilter.value.impactQuestionnaireComplete,
-      limit: resolvePageLimit($borrowersFilter.value.limit),
+      taxReturn2025Complete: $borrowersFilter.value.taxReturn2025Complete,
+      limit: resolveBorrowersPageLimit($borrowersFilter.value.limit),
     };
 
     await resolvers.fetchAndSetBorrowerData(filters);

@@ -1,0 +1,43 @@
+---
+description: Portfolio Watch lender workspace — fields, buttons, and surface classes
+alwaysApply: true
+---
+
+# UI surfaces (fields & buttons)
+
+Use the shared **Portfolio Watch surface** classes defined in `src/scss/_pw-surfaces.scss` and `src/consts/uiSurfaces.js`. Do not introduce one-off pill inputs or lime `outline-secondary` buttons in the lender workspace unless the user explicitly requests a different pattern.
+
+## Text fields
+
+- **Class:** `pw-field-control` (+ `bg-white border border-light-subtle text-dark` when needed).
+- **Constants:** `PW_FIELD_CONTROL_CLASS` from `@src/consts/uiSurfaces`.
+- **Shape:** 8px radius, 42px min height — same as sign-in (`Login.jsx`).
+- **Component:** `UniversalInput` with `controlClassName={PW_FIELD_CONTROL_CLASS}`.
+
+## Selects / react-select
+
+- **Wrapper class:** `pw-field-select` (not `rounded-pill` / legacy `input-surface-pill`).
+- **Constants:** `PW_FIELD_SELECT_CLASS` from `@src/consts/uiSurfaces`.
+- **Default:** `SelectInput` and `AsyncSelectInput` already default to `PW_FIELD_SELECT_CLASS`; override only when necessary.
+
+## Search in the app top bar
+
+- **Shell:** `pw-field-shell pw-field-shell--search` via `Search.jsx` — matches sign-in field chrome, not a pill.
+
+## Buttons
+
+| Role | Classes | Avoid |
+|------|---------|--------|
+| Primary CTA | `pw-btn pw-btn--primary` | `size="sm"` alone, raw `variant="primary"` without surface class on workspace chrome |
+| Secondary / outline | `pw-btn pw-btn--secondary` | `variant="outline-secondary"` (lime brand border) |
+| Borrower detail header | `btn-borrower-edit` / `btn-borrower-annual-review` (aliases of secondary / primary) | Custom per-page button CSS |
+
+- Sign-in submit uses `auth-submit-btn` (extends primary surface).
+- Icon-only toolbar actions (e.g. table filter) use `borrower-list-toolbar-btn`, not text outline buttons.
+- Toolbar icons use **stroke** SVGs (e.g. `FilterOutlineIcon`), not solid Font Awesome fills.
+
+## When adding UI
+
+1. Field? → `PW_FIELD_CONTROL_CLASS` or `PW_FIELD_SELECT_CLASS`.
+2. Button on a list/detail workspace page? → `pw-btn--primary` or `pw-btn--secondary`.
+3. Do not add new SCSS for button radii/heights unless `_pw-surfaces.scss` needs a new variant — extend there first.

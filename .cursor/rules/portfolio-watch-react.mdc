@@ -5,7 +5,7 @@ alwaysApply: true
 
 # Portfolio Watch Vite — React & architecture
 
-**Stack:** Vite + React, Bootstrap + SCSS (see `bootstrap-scss.mdc` for styling rules), JavaScript.
+**Stack:** Vite + React, Bootstrap + SCSS (see `bootstrap-scss.mdc` and `ui-surfaces.mdc` for fields/buttons), JavaScript.
 
 ## SignalTable
 

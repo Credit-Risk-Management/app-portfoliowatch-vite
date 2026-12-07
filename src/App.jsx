@@ -3,7 +3,6 @@ import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-d
 import '@src/scss/style.scss';
 import NotFound from '@src/components/views/NotFound';
 import Home from '@src/components/views/Home';
-import Dashboard from '@src/components/views/Dashboard';
 import Borrowers from '@src/components/views/Borrowers';
 import GuarantorDetail from '@src/components/views/GuarantorDetails/GuarantorDetailContainer';
 import BorrowerDetailsContainer from '@src/components/views/BorrowerDetails/BorrowerDetailsContainer';
@@ -56,14 +55,14 @@ function App() {
             </Route>
 
             {/* Redirect root to dashboard */}
-            <Route path="/" element={<Navigate to="/dashboard" replace />} />
+            <Route path="/" element={<Navigate to="/borrowers" replace />} />
+            <Route path="/dashboard" element={<Navigate to="/borrowers" replace />} />
             <Route path="/home" element={<Home />} />
 
             {/* Protected routes */}
             <Route element={<PrivateRoutes />}>
               <Route path="/loans" element={<Loans />} />
               <Route path="/loans/:loanId" element={<LoanDetail />} />
-              <Route path="/dashboard" element={<Dashboard />} />
               <Route path="/borrowers" element={<Borrowers />} />
               <Route path="/borrowers/:borrowerId" element={<BorrowerDetailsContainer />} />
               <Route path="/guarantors/:guarantorId" element={<GuarantorDetail />} />

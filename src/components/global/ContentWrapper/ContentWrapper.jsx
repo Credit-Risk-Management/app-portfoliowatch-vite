@@ -1,13 +1,12 @@
 import { $auth } from '@fyclabs/tools-fyc-react/signals';
-import { Container } from 'react-bootstrap';
 import Loader from '@src/components/global/Loader';
-import Navigation from '@src/components/global/Navigation';
+import AppShell from '@src/components/global/Navigation/AppShell';
 import { $global } from '@src/signals';
 
 const ContentWrapper = ({ children, className = '', fluid }) => {
   if ($auth.value?.isLoading) {
     return (
-      <div className="min-vh-100 w-100 d-flex justify-content-center align-items-center">
+      <div className="min-vh-100 w-100 d-flex justify-content-center align-items-center bg-app-canvas">
         <Loader
           message={$auth.value?.isLoadingMessage ?? 'Loading...'}
           className="text-center"
@@ -16,17 +15,15 @@ const ContentWrapper = ({ children, className = '', fluid }) => {
     );
   }
 
-  const hasNavigation = $global.value?.isSignedIn;
-  const containerClassName = `${hasNavigation ? 'content-with-fixed-nav' : ''} ${className}`.trim();
+  if ($global.value?.isSignedIn) {
+    return (
+      <div className={`bg-app-canvas ${className}`.trim()}>
+        <AppShell>{children}</AppShell>
+      </div>
+    );
+  }
 
-  return (
-    <div>
-      <Navigation />
-      <Container fluid={!!fluid} className={containerClassName}>
-        {children}
-      </Container>
-    </div>
-  );
+  return <div className={`min-vh-100 ${className}`.trim()}>{children}</div>;
 };
 
 export default ContentWrapper;

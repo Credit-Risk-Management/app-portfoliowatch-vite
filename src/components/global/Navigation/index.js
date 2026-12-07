@@ -1,3 +1,4 @@
-import Navigation from './Navigation';
+import AppShell from './AppShell';
 
-export default Navigation;
+export { AppShell };
+export default AppShell;

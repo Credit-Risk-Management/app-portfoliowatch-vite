@@ -14,7 +14,7 @@ const DatePicker = ({
 
   return (
     <Form.Control
-      className="bg-info-800 border-0 text-info-100"
+      className="bg-white border border-light-subtle text-dark"
       type="date"
       value={val ?? ''}
       onChange={(e) => signal.update({ [name]: e.target.value })}

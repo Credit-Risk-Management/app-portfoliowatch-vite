@@ -1,4 +1,4 @@
-import UniversalCard from '@src/components/global/UniversalCard';
+import DetailSectionCard from '@src/components/global/DetailSectionCard/DetailSectionCard';
 import { faArrowRight } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { $borrower } from '@src/consts/consts';
@@ -16,90 +16,70 @@ import {
   formatImpactQuestionnaireWagePerHour,
 } from '../../../_helpers/borrowerDetail.helpers';
 
+const DetailField = ({ label, value, first = false }) => (
+  <>
+    <div className={`text-muted small ${first ? 'mt-8' : 'mt-16'} mb-4`}>{label}</div>
+    <div className="text-dark fw-medium">{value}</div>
+  </>
+);
+
 export function BorrowerDetailsTab() {
   const navigate = useNavigate();
   const borrower = $borrower.value?.borrower;
   if ($borrower.value?.isLoading) {
     return (
       <Loadable signal={$borrower.value?.isLoading} template="component">
-        <div className="text-info-100 fw-200 mt-8">Loading...</div>
+        <div className="text-muted small mt-8">Loading…</div>
       </Loadable>
     );
   }
   return (
-    <UniversalCard headerText="Borrower Details">
+    <DetailSectionCard title="Borrower Details">
       <div>
-        <div className="text-info-100 fw-200 mt-8">Borrower Type</div>
-        <div className="text-info-50 lead fw-500">{borrower?.borrowerType || 'N/A'}</div>
+        <DetailField label="Borrower type" value={borrower?.borrowerType || 'N/A'} first />
+        <DetailField label="Primary contact" value={borrower?.primaryContact || 'N/A'} />
+        <DetailField label="Email" value={formatEmail(borrower?.email)} />
+        <DetailField label="Phone" value={formatPhoneNumber(borrower?.phoneNumber || '')} />
+        <DetailField label="Address" value={formatAddress(borrower || {})} />
 
-        <div className="text-info-100 fw-200 mt-16">Primary Contact</div>
-        <div className="text-info-50 lead fw-500">{borrower?.primaryContact || 'N/A'}</div>
-
-        <div className="text-info-100 fw-200 mt-16">Email</div>
-        <div className="text-info-50 lead fw-500">{formatEmail(borrower?.email)}</div>
-
-        <div className="text-info-100 fw-200 mt-16">Phone</div>
-        <div className="text-info-50 lead fw-500">{formatPhoneNumber(borrower?.phoneNumber || '')}</div>
-
-        <div className="text-info-100 fw-200 mt-16">Address</div>
-        <div className="text-info-50 lead fw-500">{formatAddress(borrower || {})}</div>
-
-        {borrower?.taxId && (
-        <>
-          <div className="text-info-100 fw-200 mt-16">Tax ID</div>
-          <div className="text-info-50 lead fw-500">{borrower?.taxId}</div>
-        </>
-        )}
-
-        {borrower?.creditScore && (
-        <>
-          <div className="text-info-100 fw-200 mt-16">Credit Score</div>
-          <div className="text-info-50 lead fw-500">{borrower?.creditScore}</div>
-        </>
-        )}
-
+        {borrower?.taxId && <DetailField label="Tax ID" value={borrower.taxId} />}
+        {borrower?.creditScore && <DetailField label="Credit score" value={borrower.creditScore} />}
         {borrower?.dateOfBirth && (
-        <>
-          <div className="text-info-100 fw-200 mt-16">Date of Birth</div>
-          <div className="text-info-50 lead fw-500">{formatDate(borrower?.dateOfBirth)}</div>
-        </>
+          <DetailField label="Date of birth" value={formatDate(borrower.dateOfBirth)} />
         )}
-
         {borrower?.businessStartDate && (
-        <>
-          <div className="text-info-100 fw-200 mt-16">Business Start Date</div>
-          <div className="text-info-50 lead fw-500">{formatDate(borrower?.businessStartDate)}</div>
-        </>
+          <DetailField label="Business start date" value={formatDate(borrower.businessStartDate)} />
         )}
 
         {hasImpactQuestionnaireWorkforceData(borrower) && (
         <>
-          <hr className="my-16" />
-          <div className="lead mb-12">Impact questionnaire (workforce)</div>
-          <div className="text-info-100 fw-200 mt-8">Current number of employees</div>
-          <div className="text-info-50 lead fw-500">
-            {formatImpactQuestionnaireEmployees(borrower.currentEmployees)}
-          </div>
-          <div className="text-info-100 fw-200 mt-16">Average monthly FTE</div>
-          <div className="text-info-50 lead fw-500">
-            {formatImpactQuestionnaireFte(borrower.averageMonthlyFte)}
-          </div>
-          <div className="text-info-100 fw-200 mt-16">Average employee wage – per hour</div>
-          <div className="text-info-50 lead fw-500">
-            {formatImpactQuestionnaireWagePerHour(borrower.averageEmployeeWage)}
-          </div>
+          <hr className="my-16 border-light-subtle" />
+          <div className="text-dark fw-semibold mb-12">Impact questionnaire (workforce)</div>
+          <DetailField
+            label="Current number of employees"
+            value={formatImpactQuestionnaireEmployees(borrower.currentEmployees)}
+            first
+          />
+          <DetailField
+            label="Average monthly FTE"
+            value={formatImpactQuestionnaireFte(borrower.averageMonthlyFte)}
+          />
+          <DetailField
+            label="Average employee wage – per hour"
+            value={formatImpactQuestionnaireWagePerHour(borrower.averageEmployeeWage)}
+          />
         </>
         )}
 
         {borrower?.relationshipManager && (
         <>
-          <hr className="my-16" />
-          <div className="lead mb-12">Relationship Manager</div>
-          <div className="text-info-100 fw-200 mt-8">Name</div>
-          <div className="text-info-50 lead fw-500">
+          <hr className="my-16 border-light-subtle" />
+          <div className="text-dark fw-semibold mb-12">Relationship manager</div>
+          <div className="text-muted small mt-8 mb-4">Name</div>
+          <div className="text-dark fw-medium">
             <Button
               variant="link"
-              className="p-0 text-secondary-100 lead fw-500 text-start text-decoration-none"
+              className="p-0 text-primary fw-medium text-start text-decoration-none"
               onClick={() => navigate(`/relationship-managers/${borrower.relationshipManager.id}`)}
             >
               {borrower.relationshipManager.name}
@@ -107,27 +87,18 @@ export function BorrowerDetailsTab() {
             </Button>
           </div>
           {borrower.relationshipManager.email && (
-          <>
-            <div className="text-info-100 fw-200 mt-8">Email</div>
-            <div className="text-info-50 lead fw-500">{borrower.relationshipManager.email}</div>
-          </>
+            <DetailField label="Email" value={borrower.relationshipManager.email} />
           )}
           {borrower.relationshipManager.phone && (
-          <>
-            <div className="text-info-100 fw-200 mt-8">Phone</div>
-            <div className="text-info-50 lead fw-500">{borrower.relationshipManager.phone}</div>
-          </>
+            <DetailField label="Phone" value={borrower.relationshipManager.phone} />
           )}
           {borrower.relationshipManager.officeLocation && (
-          <>
-            <div className="text-info-100 fw-200 mt-8">Office</div>
-            <div className="text-info-50 lead fw-500">{borrower.relationshipManager.officeLocation}</div>
-          </>
+            <DetailField label="Office" value={borrower.relationshipManager.officeLocation} />
           )}
         </>
         )}
       </div>
-    </UniversalCard>
+    </DetailSectionCard>
   );
 }
 

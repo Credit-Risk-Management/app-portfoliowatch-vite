@@ -1,4 +1,4 @@
-import { DEFAULT_PAGE_LIMIT } from '@src/consts/consts';
+import { BORROWERS_DEFAULT_PAGE_LIMIT } from '@src/components/views/Borrowers/_helpers/borrowers.consts';
 
 /**
  * Build URL query params from a table $filter signal value.
@@ -44,7 +44,7 @@ export function borrowersFilterToUrlParams(filterValue) {
   if (!filterValue || typeof filterValue !== 'object') return params;
 
   const limit = Number(filterValue.limit);
-  if (!limit || limit === DEFAULT_PAGE_LIMIT) {
+  if (!limit || limit === BORROWERS_DEFAULT_PAGE_LIMIT) {
     params.delete('limit');
   }
 
@@ -56,6 +56,14 @@ export function borrowersFilterToUrlParams(filterValue) {
   const rm = filterValue.relationshipManager;
   if (Array.isArray(rm) && rm.length) {
     params.set('relationshipManager', rm.filter(Boolean).join(','));
+  }
+
+  if (filterValue.riskGrade) {
+    params.set('riskGrade', filterValue.riskGrade);
+  }
+
+  if (filterValue.maturityMonth) {
+    params.set('maturityMonth', filterValue.maturityMonth);
   }
 
   return params;

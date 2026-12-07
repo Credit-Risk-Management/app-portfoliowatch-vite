@@ -2,6 +2,7 @@ import { $global, $auth, $user, $organization } from '@src/signals';
 import { getCurrentUser } from '@src/api/auth.api';
 import {
   signInWithEmailAndPassword,
+  sendPasswordResetEmail,
   signInWithGoogle,
   signOut as firebaseSignOut,
   getIdToken,
@@ -100,9 +101,9 @@ export const initAuthListener = () => {
 /**
  * Login user with email and password
  */
-export const loginUser = async (email, password) => {
+export const loginUser = async (email, password, rememberMe = true) => {
   try {
-    const user = await signInWithEmailAndPassword(email, password);
+    const user = await signInWithEmailAndPassword(email, password, rememberMe);
 
     // Wait for auth state to be fully updated before returning
     // This ensures the user data is fetched from backend before redirecting
@@ -112,6 +113,23 @@ export const loginUser = async (email, password) => {
   } catch (error) {
     console.error('Login error:', error);
     return { success: false, error: error.message };
+  }
+};
+
+export const requestPasswordReset = async (email) => {
+  const trimmed = String(email || '').trim();
+  if (!trimmed) {
+    return { success: false, error: 'Enter your email address first.' };
+  }
+  try {
+    await sendPasswordResetEmail(trimmed);
+    return { success: true };
+  } catch (error) {
+    console.error('Password reset error:', error);
+    return {
+      success: false,
+      error: error?.message || 'Could not send reset email. Try again.',
+    };
   }
 };
 

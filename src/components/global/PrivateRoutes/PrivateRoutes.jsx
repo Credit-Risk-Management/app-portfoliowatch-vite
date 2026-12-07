@@ -32,7 +32,7 @@ const PrivateRoutes = () => {
   // Show loader while checking auth status
   if (authState.isLoading) {
     return (
-      <ContentWrapper fluid className="min-vh-100 bg-info-900 d-flex align-items-center justify-content-center">
+      <ContentWrapper fluid className="min-vh-100 d-flex align-items-center justify-content-center">
         <Loader />
       </ContentWrapper>
     );
@@ -45,7 +45,7 @@ const PrivateRoutes = () => {
 
   // User is authenticated, render protected content
   return (
-    <ContentWrapper fluid className="min-vh-100 bg-info-900">
+    <ContentWrapper fluid className="min-vh-100">
       <Outlet />
     </ContentWrapper>
   );

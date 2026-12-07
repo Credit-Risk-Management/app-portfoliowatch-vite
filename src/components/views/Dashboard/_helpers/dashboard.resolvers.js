@@ -1,29 +1,27 @@
 /* eslint-disable import/prefer-default-export */
-import { $dashboard, $borrowers, $comments } from '@src/signals';
+import { $dashboard, $comments } from '@src/signals';
 import borrowersApi from '@src/api/borrowers.api';
 import loansApi from '@src/api/loans.api';
 import commentsApi from '@src/api/comments.api';
 import { dangerAlert } from '@src/components/global/Alert/_helpers/alert.events';
 import { WATCH_SCORE_OPTIONS } from '@src/consts/consts';
-
 export const loadDashboardData = async () => {
   $dashboard.update({ isLoading: true });
   $comments.update({ isLoading: true });
 
   try {
     const [borrowersResponse, loanMetricsResponse, recentLoansResponse, commentsResponse] = await Promise.all([
-      borrowersApi.getAll(),
+      borrowersApi.getAll({ page: 1, limit: 1 }),
       loansApi.getLoanMetrics(),
       loansApi.getRecent(8),
       commentsApi.getAll(),
     ]);
 
-    const borrowers = borrowersResponse.data || [];
     const loanMetrics = loanMetricsResponse.data || {};
     const recentLoans = recentLoansResponse.data || [];
     const comments = commentsResponse.data || [];
 
-    $borrowers.update({ list: borrowers });
+    // Do not write dashboard sample fetch into $borrowers — the Borrowers list page owns that signal.
 
     // Sort comments by created_at descending and take the most recent 5
     const recentComments = comments
@@ -80,6 +78,15 @@ export const loadDashboardData = async () => {
         riskRatingAmountData: watchScoreAmountData || [],
         activeLoans: loanMetrics.totalActiveLoans || 0,
         totalBorrowers: borrowersResponse.count || 0,
+        needsAttentionCount: loanMetrics.needsAttentionCount ?? 0,
+        portfolioMix: loanMetrics.portfolioMix ?? null,
+        borrowersAddedThisQuarter: loanMetrics.borrowersAddedThisQuarter ?? 0,
+        loansMaturingWithin90Days: loanMetrics.loansMaturingWithin90Days ?? 0,
+        overdueDocsCount: loanMetrics.overdueDocsCount ?? 0,
+        pastDueLoansCount: loanMetrics.pastDueLoansCount ?? 0,
+        downgradedThisQuarterCount: loanMetrics.downgradedThisQuarterCount ?? 0,
+        riskGradeDistribution: loanMetrics.riskGradeDistribution ?? null,
+        maturityScheduleByMonth: loanMetrics.maturityScheduleByMonth ?? [],
       },
       recentLoans,
       isLoading: false,

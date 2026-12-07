@@ -74,7 +74,7 @@ function UniversalTextareaField({
         rows={autoSize ? 1 : (rows ?? 3)}
         value={textVal}
         placeholder={placeholder}
-        className={`bg-info-800 border-0 text-info-100 ${className || ''}`}
+        className={`bg-white border border-light-subtle text-dark ${className || ''}`}
         name={name}
         autoComplete={autoComplete}
         onChange={handleChange}
@@ -344,7 +344,7 @@ const UniversalInput = ({
 
   const resolvedControlClassName = controlClassName !== undefined
     ? controlClassName
-    : `bg-info-800 border-0 text-info-100 ${className || ''}`;
+    : `bg-white border border-light-subtle text-dark ${className || ''}`;
 
   const controlShared = {
     type: inputType,
@@ -374,7 +374,7 @@ const UniversalInput = ({
             {...props}
             onBlur={handleBlur}
           />
-          <InputGroup.Text className="bg-info-800 border-0 text-info-100">%</InputGroup.Text>
+          <InputGroup.Text className="bg-white border border-light-subtle text-dark">%</InputGroup.Text>
         </InputGroup>
       ) : (
         <Form.Control

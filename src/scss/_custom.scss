@@ -1,4 +1,6 @@
 // CUSTUM OVERRIDES //
+
+$portfolio-surface-border: rgba($primary-100, 0.4);
 .breakpointBadge {
   position: fixed;
   top: 10px;
@@ -76,13 +78,2133 @@
   }
 }
 
-// Layout helper so main content scrolls only below the fixed navigation bar
-.content-with-fixed-nav {
+.bg-app-canvas {
+  background-color: $light;
+}
+
+// White cards/inputs on lavender — default Bootstrap grey borders look muddy.
+.border-light-subtle {
+  border-color: rgba($primary-100, 0.55) !important;
+}
+
+.app-content .text-muted {
+  color: $light-700 !important;
+}
+
+.app-shell {
+  display: flex;
+  min-height: 100vh;
+}
+
+.app-sidebar {
   position: fixed;
-  top: 56px; // Match navigation height
+  top: 0;
   left: 0;
-  right: 0;
   bottom: 0;
-  overflow-y: auto;
+  width: 240px;
+  background: $white;
+  border-right: 1px solid rgba($primary-100, 0.55);
+  display: flex;
+  flex-direction: column;
+  padding: 20px 12px;
+  z-index: 1030;
+}
+
+.app-sidebar__brand {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 4px 8px 20px;
+  text-decoration: none;
+}
+
+.app-sidebar__logo {
+  display: block;
+  width: 100%;
+  max-width: 188px;
+  height: auto;
+  object-fit: contain;
+  object-position: center;
+}
+
+.app-sidebar__nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.app-sidebar__link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  color: $grey-700;
+  text-decoration: none;
+  font-weight: 500;
+  transition: background-color 0.15s ease, color 0.15s ease;
+
+  &:hover {
+    background-color: $primary-50;
+    color: $primary-800;
+  }
+}
+
+.app-sidebar__link--active {
+  background-color: $primary-50;
+  color: $primary-900;
+  font-weight: 600;
+}
+
+.app-sidebar__link-icon {
+  width: 16px;
+  opacity: 0.85;
+}
+
+.app-main {
+  margin-left: 240px;
+  width: calc(100% - 240px);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 1020;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 24px;
+  border-bottom: 1px solid rgba($primary-200, 0.35);
+  box-shadow: none;
+  background: linear-gradient(90deg, #f8fce8 0%, #efeafc 100%);
+}
+
+.app-content {
+  flex: 1;
+  padding: 0 0 24px;
   overflow-x: hidden;
+}
+
+.portfolio-page {
+  padding-top: 16px;
+  padding-bottom: 16px;
+
+  .shadow-sm,
+  .shadow {
+    box-shadow: none !important;
+  }
+}
+
+.portfolio-kpi-grid {
+  display: grid;
+  align-items: stretch;
+  gap: 8px;
+  grid-template-columns: 1fr;
+
+  @media (min-width: 640px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (min-width: 1200px) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.portfolio-kpi-grid--cols-5 {
+  @media (min-width: 1200px) {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+.portfolio-kpi-grid__item {
+  display: flex;
+  min-width: 0;
+  container-type: inline-size;
+}
+
+.metric-card {
+  border-radius: 12px !important;
+  box-shadow: none !important;
+}
+
+.metric-card--stretch {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.metric-card--default {
+  border: 1px solid $portfolio-surface-border !important;
+  background: $white !important;
+}
+
+.metric-card__body {
+  padding: 14px 16px 16px;
+}
+
+.metric-card__body--portfolio {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  height: 100%;
+}
+
+.metric-card__title {
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: $dark-300;
+}
+
+.metric-card__value {
+  margin-bottom: 0;
+  font-size: clamp(1.2rem, 0.95rem + 1.1vw, 1.65rem);
+  line-height: 1.15;
+  font-weight: 600;
+  color: $dark;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 639.98px) {
+  .metric-card__body--portfolio {
+    padding: 12px 14px 14px;
+  }
+
+  .metric-card__body--portfolio .borrower-snapshot-metric__value-tag,
+  .metric-card__body--portfolio .borrower-snapshot-metric__value-suffix {
+    font-size: 12px;
+  }
+}
+
+// Match standard KPI value size; shrink only when the card column is too narrow.
+.metric-card__value--date {
+  font-size: clamp(1.2rem, 0.95rem + 1.1vw, 1.65rem);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+@container (max-width: 11.25rem) {
+  .metric-card__value--date {
+    font-size: clamp(1.02rem, 0.55rem + 3.5cqi, 1.28rem);
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+  }
+}
+
+@container (max-width: 9.5rem) {
+  .metric-card__value--date {
+    font-size: clamp(0.92rem, 0.5rem + 3cqi, 1.12rem);
+  }
+}
+
+.metric-card__value--danger {
+  color: darken($danger, 8%);
+}
+
+.metric-card__detail-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: rgba($danger, 0.82);
+
+  li + li {
+    margin-top: 1px;
+  }
+}
+
+.metric-card__all-clear {
+  font-size: 12px;
+  line-height: 1.45;
+  color: #3b6d11;
+  font-weight: 600;
+}
+
+.metric-card__context {
+  margin-top: auto;
+  padding-top: 8px;
+  font-size: 11px;
+  line-height: 1.45;
+  min-height: calc(1.45em * 2);
+  color: $light-700;
+}
+
+.metric-card__context--placeholder {
+  color: transparent;
+  user-select: none;
+}
+
+.metric-card__context--danger {
+  color: rgba($danger, 0.82);
+
+  .metric-card__detail-list {
+    color: rgba($danger, 0.82);
+  }
+}
+
+.metric-card__context-sub {
+  margin-top: 2px;
+  font-size: 11px;
+  line-height: 1.45;
+  font-weight: 500;
+  color: $light-700;
+}
+
+.metric-card__context--warn {
+  color: darken($warning, 22%);
+}
+
+.portfolio-kpi-track {
+  display: block;
+  width: 100%;
+  height: 7px;
+  border-radius: 999px;
+  background: $grey-100;
+}
+
+.portfolio-kpi-track--empty {
+  background: rgba($grey-200, 0.85);
+}
+
+.portfolio-kpi-track--loading {
+  animation: portfolio-kpi-pulse 1.2s ease-in-out infinite;
+}
+
+.snapshot-metric-card--compact {
+  padding: 10px 14px;
+}
+
+.auth-page {
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  background: url('/auth-background.jpg') center center / cover no-repeat;
+  background-color: $light;
+
+  > * {
+    position: relative;
+    z-index: 1;
+  }
+}
+
+.auth-card {
+  border: 1px solid $grey-100;
+  border-radius: 12px;
+  background: $white;
+  box-shadow: 0 8px 24px rgba($dark, 0.06);
+}
+
+.auth-card__logo-wrap {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  margin: 0 auto 20px;
+}
+
+.auth-card__logo {
+  display: block;
+  width: min(100%, 220px);
+  height: auto;
+  margin: 0 auto;
+  object-fit: contain;
+  object-position: center;
+}
+
+.auth-form {
+  .auth-field-group {
+    margin-bottom: 1.25rem;
+  }
+
+  .form-label {
+    margin-bottom: 0.35rem;
+    font-size: $small-font-size;
+    font-weight: 600;
+  }
+}
+
+.auth-password-wrap {
+  position: relative;
+
+  .form-control {
+    padding-right: 2.75rem !important;
+  }
+}
+
+.auth-password-toggle {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: none;
+  background: transparent;
+  color: $grey-600;
+  padding: 4px;
+  line-height: 1;
+
+  &:hover:not(:disabled) {
+    color: $primary-700;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+  }
+}
+
+.auth-forgot-link {
+  font-size: $small-font-size;
+  font-weight: 500;
+  color: $primary-700 !important;
+  text-decoration: none !important;
+
+  &:hover {
+    color: $primary-900 !important;
+    text-decoration: underline !important;
+  }
+}
+
+.auth-remember-check {
+  .form-check-label {
+    font-size: $small-font-size;
+    color: $dark-400;
+  }
+}
+
+.signal-side-nav__item--active {
+  background-color: $primary-50;
+  color: $primary-900;
+  font-weight: 600;
+}
+
+.signal-side-nav__item--idle {
+  color: $dark-400;
+
+  &:hover {
+    background-color: $primary-50;
+    color: $primary-800;
+  }
+}
+
+.auth-footer__link {
+  font-size: $small-font-size;
+  color: $primary-700;
+  text-decoration: none;
+
+  &:hover {
+    color: $primary-900;
+    text-decoration: underline;
+  }
+}
+
+.snapshot-metric-card {
+  background: $white;
+  border: 1px solid $portfolio-surface-border;
+  border-radius: 12px;
+  padding: 12px 16px;
+  height: 100%;
+  box-shadow: none;
+}
+
+.attention-chip {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-width: 100%;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid $grey-100;
+  background: $white;
+  font-size: $small-font-size;
+  line-height: 1.25;
+  text-align: left;
+
+  &:hover {
+    border-color: $primary-200;
+    background: $primary-50;
+  }
+}
+
+.attention-chip--urgent {
+  border-left: 3px solid $danger;
+}
+
+.attention-chip--followup {
+  border-left: 3px solid $warning;
+}
+
+.attention-chip__dot {
+  color: $grey-400;
+}
+
+.metric-card--danger {
+  border: 1px solid rgba($danger, 0.45) !important;
+  background: $white !important;
+}
+
+.metric-card__title--danger {
+  color: rgba($danger, 0.88);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.metric-card__subtitle--danger {
+  color: rgba($danger, 0.82);
+}
+
+.metric-card__subtitle-highlight {
+  color: $success;
+  font-weight: 600;
+}
+
+
+.portfolio-kpi-viz {
+  margin-top: 0;
+}
+
+@keyframes portfolio-kpi-pulse {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+
+.metric-card__chart {
+  margin-top: 14px;
+  flex-shrink: 0;
+}
+
+.metric-card__body--portfolio .metric-card__chart {
+  flex-grow: 0;
+
+  .borrower-snapshot-viz {
+    margin-bottom: 0;
+  }
+}
+
+.metric-card__body--portfolio .borrower-snapshot-metric__value-num {
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+.metric-card__body--portfolio .borrower-snapshot-metric__value-tag {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.metric-card__body--portfolio .borrower-snapshot-metric__value-suffix {
+  font-size: 14px;
+  font-weight: 400;
+  color: $light-700;
+}
+
+
+.metric-card__subtitle {
+  margin-top: 8px;
+}
+
+.portfolio-mix-bar,
+.portfolio-risk-bar {
+  display: flex;
+  width: 100%;
+  height: 7px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: $grey-50;
+  gap: 1px;
+}
+
+.portfolio-mix-bar__seg {
+  display: block;
+  height: 100%;
+  min-width: 2px;
+}
+
+.portfolio-mix-bar__seg--ci {
+  background: $primary-500;
+}
+
+.portfolio-mix-bar__seg--cre {
+  background: $primary-200;
+}
+
+.portfolio-mix-bar__seg--other {
+  background: $grey-200;
+}
+
+.portfolio-risk-bar__seg {
+  display: block;
+  height: 100%;
+  min-width: 2px;
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+
+  &:hover {
+    opacity: 0.88;
+  }
+
+  &.is-active {
+    box-shadow: inset 0 0 0 1px rgba($dark, 0.35);
+  }
+}
+
+.portfolio-risk-bar__seg--pass {
+  background: rgba($success, 0.82);
+}
+
+.portfolio-risk-bar__seg--watch {
+  background: rgba($warning, 0.92);
+}
+
+.portfolio-risk-bar__seg--substandard {
+  background: rgba($danger, 0.78);
+}
+
+.portfolio-kpi-viz__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  margin-top: 8px;
+  font-size: 11px;
+  color: $dark-400;
+}
+
+.portfolio-kpi-viz__legend--single-line {
+  flex-wrap: nowrap;
+  gap: 6px 12px;
+  overflow-x: auto;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  .portfolio-kpi-viz__legend-item,
+  .portfolio-kpi-viz__legend-btn {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+}
+
+.portfolio-kpi-viz__legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.portfolio-kpi-viz__swatch {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.portfolio-kpi-viz__legend--interactive {
+  gap: 4px 8px;
+}
+
+.portfolio-kpi-viz__legend-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  font-size: 11px;
+  color: $dark-400;
+  cursor: pointer;
+
+  &:hover {
+    background: $primary-50;
+  }
+
+  &.is-active {
+    background: $primary-50;
+    color: $primary-900;
+  }
+}
+
+.portfolio-maturity-chart__plot {
+  margin: 0 -4px;
+}
+
+.portfolio-maturity-chart__axis {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 2px;
+  font-size: 10px;
+  color: $light-700;
+}
+
+
+$portfolio-table-inset-x: 20px;
+$borrower-table-inset-x: $portfolio-table-inset-x;
+
+.borrower-list-tabs {
+  gap: 4px;
+  padding: 0 12px;
+  width: 100%;
+
+  .nav-link {
+    border: none !important;
+    border-radius: 0;
+    color: $dark-300;
+    font-weight: 500;
+    padding: 6px 14px 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+
+    &.active {
+      position: relative;
+      z-index: 1;
+      color: $primary-800;
+      font-weight: 600;
+      background: transparent;
+      border-bottom: none !important;
+      box-shadow: inset 0 -4px 0 0 $primary-600;
+      margin-bottom: 0;
+    }
+  }
+}
+
+.borrower-list-tabs__count {
+  font-size: $small-font-size;
+  color: $light-700;
+  font-weight: 600;
+}
+
+.borrower-list-tabs-bar {
+  width: 100%;
+  border-bottom: 1px solid rgba($primary-100, 0.5);
+  align-items: stretch;
+  overflow-x: auto;
+  overflow-y: visible;
+}
+
+.borrower-list-tabs-bar__actions {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  align-self: stretch;
+  gap: 2px;
+  padding-right: $borrower-table-inset-x;
+}
+
+.borrower-list-toolbar-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  width: 36px;
+  height: 36px;
+  padding: 0 !important;
+  border: 0;
+  border-radius: 8px;
+  background: transparent !important;
+  color: $dark-400 !important;
+  line-height: 1;
+  text-decoration: none !important;
+  box-shadow: none !important;
+
+  svg {
+    width: 17px;
+    height: 17px;
+  }
+
+  &:hover,
+  &:focus-visible {
+    color: $dark !important;
+    background: rgba($grey-100, 0.85) !important;
+  }
+}
+
+.borrower-detail-header__row {
+  row-gap: 12px;
+}
+
+.borrower-detail-header__title {
+  flex: 1 1 240px;
+  max-width: 100%;
+}
+
+.borrower-detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  flex: 0 0 auto;
+}
+
+.borrower-detail-header__name {
+  font-size: clamp(1.35rem, 2.5vw, 1.5rem);
+  font-weight: 600;
+  line-height: 1.25;
+  margin: 0 0 6px;
+}
+
+$borrower-detail-secondary-text: #5c5a60;
+
+.borrower-detail-header__meta {
+  font-size: 13px;
+  font-weight: 400;
+  color: $borrower-detail-secondary-text;
+  line-height: 1.45;
+}
+
+.borrower-detail-breadcrumb {
+  margin-bottom: 0.5rem;
+
+  .breadcrumb-item a {
+    color: $primary-700;
+    text-decoration: none;
+    font-weight: 500;
+
+    &:hover {
+      color: $primary-900;
+      text-decoration: underline;
+    }
+  }
+
+  .breadcrumb-item.active {
+    color: $dark-400;
+  }
+}
+
+.borrower-snapshot-metric__value-num {
+  font-variant-numeric: tabular-nums;
+}
+
+.borrower-snapshot-metric__value-suffix {
+  font-size: 14px;
+  font-weight: 400;
+  color: $borrower-detail-secondary-text;
+}
+
+.borrower-snapshot-metric__value-tag {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.2;
+
+  &--high {
+    color: darken($danger, 6%);
+  }
+
+  &--medium {
+    color: darken($warning, 18%);
+  }
+
+  &--low {
+    color: $borrower-detail-secondary-text;
+  }
+}
+
+.borrower-snapshot-viz {
+  position: relative;
+  width: 100%;
+  flex-shrink: 0;
+}
+
+.borrower-snapshot-viz--progress,
+.borrower-snapshot-viz--timeline,
+.borrower-snapshot-viz--dscr {
+  height: 6px;
+  border-radius: 999px;
+  background: rgba($grey-100, 0.9);
+  overflow: hidden;
+}
+
+.borrower-snapshot-viz__fill {
+  height: 100%;
+  border-radius: 999px;
+
+  &--primary {
+    background: $primary-600;
+  }
+
+  &--success {
+    background: $success-600;
+  }
+
+  &--neutral {
+    background: rgba($dark-300, 0.55);
+  }
+}
+
+.borrower-snapshot-viz--dscr {
+  overflow: visible;
+
+  .borrower-snapshot-viz__fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+  }
+}
+
+.borrower-snapshot-viz__marker {
+  position: absolute;
+  top: -2px;
+  width: 2px;
+  height: 10px;
+  background: $dark;
+  transform: translateX(-1px);
+  border-radius: 1px;
+}
+
+.borrower-snapshot-viz--risk {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 3px;
+  min-height: 14px;
+}
+
+.borrower-snapshot-viz__risk-seg {
+  height: 10px;
+  border-radius: 2px;
+  background: $grey-100;
+
+  &--low {
+    background: rgba($success, 0.35);
+  }
+
+  &--medium {
+    background: rgba($warning, 0.45);
+  }
+
+  &--high {
+    background: rgba($danger, 0.35);
+  }
+
+  &--active {
+    box-shadow: inset 0 0 0 1px rgba($dark, 0.35);
+    transform: scaleY(1.15);
+  }
+}
+
+.borrower-snapshot-viz--compliance {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  min-height: 8px;
+}
+
+.borrower-snapshot-viz__compliance-seg {
+  height: 6px;
+  border-radius: 2px;
+  background: $grey-100;
+
+  &--complete {
+    background: rgba($dark-300, 0.45);
+  }
+
+  &--due {
+    background: rgba($warning, 0.75);
+  }
+
+  &--pending {
+    background: $grey-100;
+  }
+}
+
+// Borrower detail — tabs on lavender (overview) or one card with tabs + body (other tabs).
+.borrower-detail-workspace--overview {
+  margin-top: 0;
+
+  .borrower-detail-tabs-bar {
+    width: 100%;
+    background: transparent;
+    margin-bottom: 16px;
+    border-bottom: 1px solid rgba($primary-100, 0.5);
+  }
+
+  .borrower-detail-tabs {
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  .borrower-detail-tabs.borrower-list-tabs {
+    border-bottom: none;
+    padding-left: 0;
+    padding-right: 0;
+    width: 100%;
+
+    .nav-link {
+      padding: 6px 14px 10px;
+      color: $dark-300;
+
+      &.active {
+        color: $primary-800;
+        font-weight: 600;
+      }
+    }
+  }
+}
+
+.borrower-detail-workspace--panel {
+  border-radius: 12px;
+  overflow: hidden;
+
+  .borrower-detail-tabs.borrower-list-tabs .nav-link {
+    padding: 6px 14px 10px;
+  }
+
+  .borrower-detail-tabs__content--embedded {
+    padding-top: 16px;
+  }
+}
+
+.borrower-detail-tabs-bar {
+  flex-shrink: 0;
+
+  // Horizontal scroll only — `overflow-x-auto` alone forces vertical clipping and hid thick tab underlines.
+  overflow-x: auto;
+  overflow-y: visible;
+}
+
+.borrower-detail-workspace--panel .borrower-detail-tabs-bar {
+  border-bottom: 1px solid rgba($primary-100, 0.45);
+}
+
+.borrower-detail-tabs {
+  padding-left: 16px;
+  padding-right: 16px;
+
+  @include media-breakpoint-up(md) {
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+}
+
+.borrower-detail-tabs.borrower-list-tabs .nav-link.active {
+  position: relative;
+  z-index: 1;
+  border-bottom: none !important;
+  box-shadow: inset 0 -4px 0 0 $primary-600;
+}
+
+.borrower-detail-tabs__content--overview {
+  padding-top: 0;
+  padding-bottom: 8px;
+}
+
+.borrower-detail-tabs__content--embedded {
+  padding: 16px 16px 24px;
+
+  @include media-breakpoint-up(md) {
+    padding: 16px 24px 24px;
+  }
+}
+
+.borrower-overview-link {
+  color: $primary-700;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 400;
+
+  &:hover {
+    color: $primary-900;
+    text-decoration: underline;
+  }
+
+  &--ellipsis {
+    display: block;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.borrower-overview-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.borrower-overview-secondary {
+  --bs-gutter-x: 12px;
+}
+
+.borrower-overview-surface,
+.portfolio-surface-card {
+  box-shadow: none !important;
+  border: 1px solid $portfolio-surface-border !important;
+  border-radius: 12px;
+}
+
+// Shared portfolio detail section cards (borrower overview, loan, guarantor, …).
+.detail-section-card,
+.borrower-detail-card {
+  height: auto !important;
+  border-radius: 12px !important;
+  overflow: hidden;
+  margin: 0;
+  width: 100%;
+}
+
+.detail-section-card-header,
+.borrower-detail-card-header {
+  padding: 12px 20px 0;
+}
+
+.detail-section-card-header__row,
+.borrower-detail-card-header__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 24px;
+}
+
+.detail-section-card-header__title,
+.borrower-detail-card-header__title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.3;
+  color: $dark;
+}
+
+.detail-section-card-header__action,
+.borrower-detail-card-header__action {
+  color: $primary-700 !important;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.3;
+  text-decoration: none !important;
+  white-space: nowrap;
+  flex-shrink: 0;
+
+  &:hover {
+    color: $primary-900 !important;
+    text-decoration: underline !important;
+  }
+}
+
+.detail-section-card-header__actions,
+.borrower-detail-card-header__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.detail-section-card-header__divider,
+.borrower-detail-card-header__divider {
+  border: 0;
+  border-top: 1px solid rgba($primary-100, 0.45);
+  margin: 12px 0 0;
+  opacity: 1;
+}
+
+.detail-section-card__content,
+.borrower-detail-card__content {
+  padding: 16px 20px 18px;
+}
+
+.portfolio-field-label {
+  margin-bottom: 3px;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.35;
+  color: $borrower-detail-secondary-text;
+}
+
+.portfolio-field-value {
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.4;
+  color: $dark;
+}
+
+.borrower-overview-field {
+  min-width: 0;
+}
+
+.borrower-overview-field__label {
+  margin-bottom: 4px;
+  font-size: 13px;
+  font-weight: 400;
+  color: $borrower-detail-secondary-text;
+  line-height: 1.35;
+}
+
+.borrower-overview-field__value {
+  font-size: 14px;
+  font-weight: 400;
+  color: $dark;
+  line-height: 1.4;
+}
+
+.borrower-overview-field__value--ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.borrower-overview-muted-copy {
+  font-size: 13px;
+  font-weight: 400;
+  color: $borrower-detail-secondary-text;
+  line-height: 1.4;
+}
+
+.borrower-overview-details-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 20px;
+  row-gap: 16px;
+
+  @media (min-width: 900px) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.borrower-overview-details-field {
+  min-width: 0;
+}
+
+.borrower-overview-details-field__label {
+  margin: 0 0 3px;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.35;
+  color: $borrower-detail-secondary-text;
+}
+
+.borrower-overview-details-field__value {
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.4;
+  color: $dark;
+  min-width: 0;
+}
+
+.borrower-overview-details-field__contact-line {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.borrower-overview-details-field__contact-title {
+  color: $borrower-detail-secondary-text;
+}
+
+.borrower-overview-details-field__address {
+  display: block;
+  word-break: break-word;
+}
+
+.borrower-overview-copyable {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  min-width: 0;
+  vertical-align: top;
+
+  &--block {
+    display: flex;
+    width: 100%;
+  }
+
+  &__btn {
+    flex-shrink: 0;
+    padding: 2px 4px;
+    border: none;
+    background: transparent;
+    font-size: 12px;
+    line-height: 1;
+    color: $borrower-detail-secondary-text;
+    opacity: 0;
+    transition: opacity 0.15s ease;
+
+    &:focus-visible {
+      opacity: 1;
+      outline: 2px solid rgba($primary, 0.35);
+      outline-offset: 2px;
+      border-radius: 2px;
+    }
+  }
+
+  &:hover &__btn,
+  &:focus-within &__btn {
+    opacity: 1;
+  }
+}
+
+.borrower-overview-grid {
+  --bs-gutter-x: 20px;
+  --bs-gutter-y: 18px;
+
+  @include media-breakpoint-up(md) {
+    --bs-gutter-x: 24px;
+    --bs-gutter-y: 20px;
+  }
+
+  @include media-breakpoint-up(xl) {
+    --bs-gutter-x: 28px;
+  }
+}
+
+.borrower-overview-loan-summary {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.borrower-overview-loan-summary__title {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: $dark;
+}
+
+.borrower-overview-loan-summary__amount {
+  flex: 0 0 auto;
+  text-align: right;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: $dark;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.borrower-overview-loan-summary__meta {
+  margin-top: 6px;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.4;
+  color: $borrower-detail-secondary-text;
+}
+
+.borrower-risk-pill {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.2;
+  padding: 2px 8px;
+  white-space: nowrap;
+
+  &--high {
+    background-color: rgba($danger, 0.12);
+    color: darken($danger, 8%);
+  }
+
+  &--medium {
+    background-color: $warning-100;
+    color: $dark-500;
+  }
+
+  &--low,
+  &--neutral {
+    background-color: $grey-50;
+    color: $dark-400;
+    border: 1px solid $grey-100;
+  }
+}
+
+.borrower-compliance-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.borrower-compliance-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 12px;
+  min-height: 40px;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba($primary-100, 0.35);
+
+  &:first-child {
+    padding-top: 2px;
+  }
+
+  &:last-child {
+    border-bottom: none;
+    padding-bottom: 2px;
+    min-height: 42px;
+  }
+}
+
+.borrower-compliance-row__label {
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.4;
+  color: $dark;
+  padding-right: 8px;
+}
+
+.borrower-compliance-badge {
+  justify-self: end;
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.2;
+  padding: 2px 8px;
+  white-space: nowrap;
+  max-width: 100%;
+
+  &--due {
+    background-color: $warning-100;
+    color: $dark-500;
+  }
+
+  &--received {
+    background-color: $grey-50;
+    color: $dark-400;
+    border: 1px solid $grey-100;
+  }
+}
+
+.borrowers-filter-popover {
+  min-width: min(360px, 92vw);
+  max-width: 360px;
+  border-color: rgba($primary-100, 0.55) !important;
+}
+
+.borrowers-filter-trigger__count {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 14px;
+  height: 14px;
+  padding: 0 3px;
+  border-radius: 999px;
+  background: $primary-600;
+  color: $white;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.borrower-filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba($primary-100, 0.65);
+  background: $white;
+  color: $dark-400;
+  font-size: $small-font-size;
+
+  &:hover {
+    border-color: $primary-300;
+    background: $primary-50;
+    color: $primary-900;
+  }
+}
+
+.borrower-filter-chip__icon {
+  width: 10px;
+  opacity: 0.75;
+}
+
+// Portfolio data tables — horizontal inset, compact type (loans, borrowers, borrower detail tabs).
+@mixin portfolio-primary-table-density($edge-inset: $portfolio-table-inset-x) {
+  font-size: 14px;
+  line-height: 1.35;
+
+  thead > tr > * {
+    font-size: 13px;
+    font-weight: 600;
+    padding: 10px 12px !important;
+    vertical-align: middle;
+  }
+
+  tbody > tr > td {
+    padding: 10px 12px !important;
+    vertical-align: middle;
+  }
+
+  thead > tr > *:first-child,
+  tbody > tr > td:first-child {
+    padding-left: calc(12px + #{$edge-inset}) !important;
+  }
+
+  thead > tr > *:last-child,
+  tbody > tr > td:last-child {
+    padding-right: calc(12px + #{$edge-inset}) !important;
+  }
+}
+
+.portfolio-table-toolbar {
+  padding: 12px $portfolio-table-inset-x;
+  border-bottom: 1px solid rgba($primary-100, 0.35);
+}
+
+.portfolio-table-toolbar__search {
+  max-width: 420px;
+}
+
+.portfolio-table-loan-id-link {
+  max-width: 9.5rem;
+  font-size: 13px;
+  font-weight: 500;
+  color: $primary-700 !important;
+  text-decoration: none !important;
+
+  &:hover {
+    color: $primary-900 !important;
+    text-decoration: underline !important;
+  }
+}
+
+.portfolio-table-view-link {
+  font-size: 13px;
+  font-weight: 500;
+  color: $primary-700 !important;
+  text-decoration: none !important;
+
+  &:hover {
+    color: $primary-900 !important;
+    text-decoration: underline !important;
+  }
+}
+
+.portfolio-table-filter-btn {
+  position: relative;
+  height: 36px;
+  padding: 0 12px !important;
+  font-size: 13px;
+  font-weight: 500;
+  border-radius: 8px;
+  white-space: nowrap;
+
+  svg {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+  }
+}
+
+.portfolio-table-filter-btn__count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: $primary-600;
+  color: $white;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.portfolio-table-borrower-cell__meta {
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.35;
+  color: $dark-300;
+}
+
+.portfolio-table-borrower-cell--loans .portfolio-table-borrower-cell__name {
+  font-size: 14px;
+  font-weight: 400;
+}
+
+$portfolio-table-header-bg: #f3f2f6;
+$loans-table-cell-px: 16px;
+$loans-table-liquidity-view-gap: 24px;
+
+.portfolio-table-shell .primary-table {
+  thead td,
+  thead th {
+    background-color: $portfolio-table-header-bg !important;
+    border-bottom: 1px solid rgba($primary-100, 0.45) !important;
+  }
+}
+
+.portfolio-table-shell.loans-list-shell .primary-table {
+  font-size: 14px;
+
+  thead > tr > * {
+    font-size: 12px;
+    font-weight: 500;
+    color: $dark-300;
+    padding: 10px $loans-table-cell-px !important;
+    vertical-align: middle;
+  }
+
+  thead .signal-table__header-label,
+  thead .signal-table__header-label b {
+    font-weight: 500;
+    color: $dark-300;
+  }
+
+  tbody > tr > td {
+    font-size: 14px;
+    font-weight: 400;
+    padding: 10px $loans-table-cell-px !important;
+    vertical-align: middle;
+  }
+
+  thead > tr > *:first-child,
+  tbody > tr > td:first-child,
+  thead > tr > *:last-child,
+  tbody > tr > td:last-child {
+    padding-left: $loans-table-cell-px !important;
+    padding-right: $loans-table-cell-px !important;
+  }
+
+  thead > tr > td:nth-child(8),
+  tbody > tr > td:nth-child(8) {
+    padding-right: calc(#{$loans-table-cell-px} + #{$loans-table-liquidity-view-gap}) !important;
+  }
+}
+
+.loans-list-shell .primary-table thead > tr > td:nth-child(5),
+.loans-list-shell .primary-table thead > tr > td:nth-child(6),
+.loans-list-shell .primary-table thead > tr > td:nth-child(7),
+.loans-list-shell .primary-table thead > tr > td:nth-child(8) {
+  text-align: right;
+
+  .signal-table__header-label {
+    justify-content: flex-end;
+    width: 100%;
+  }
+}
+
+.loans-table-watch-score {
+  font-size: 14px;
+  font-weight: 400;
+
+  &__num {
+    font-weight: 500;
+  }
+
+  &__label {
+    font-weight: 400;
+  }
+
+  &--default {
+    color: $dark-500;
+
+    .loans-table-watch-score__label {
+      color: $dark-500;
+    }
+  }
+
+  &--watch {
+    color: $warning-700;
+
+    .loans-table-watch-score__label {
+      color: $warning-700;
+    }
+  }
+
+  &--high-risk {
+    color: $danger-700;
+
+    .loans-table-watch-score__label {
+      color: $danger-700;
+    }
+  }
+}
+
+.portfolio-table-shell,
+.borrower-table-shell {
+  .borrower-list-tabs-bar {
+    padding-top: 4px;
+  }
+
+  .borrower-list-tabs {
+    padding-left: $portfolio-table-inset-x;
+    padding-right: 12px;
+  }
+
+  .borrower-filter-chips {
+    padding-left: $portfolio-table-inset-x !important;
+    padding-right: $portfolio-table-inset-x !important;
+  }
+
+  .table-pagination-footer {
+    padding-left: $portfolio-table-inset-x !important;
+    padding-right: $portfolio-table-inset-x !important;
+  }
+
+  .primary-table {
+    @include portfolio-primary-table-density;
+
+    .badge {
+      font-size: 12px;
+      font-weight: 400;
+      padding: 0.35em 0.65em;
+    }
+  }
+}
+
+.portfolio-table-borrower-cell--loans {
+  gap: 2px;
+  max-width: none;
+}
+
+.managers-table-toolbar-search {
+  width: min(280px, 42vw);
+}
+
+.managers-table-name-cell {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.managers-table-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  background: $grey-50;
+  color: $dark-300;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1;
+}
+
+.managers-table-name-cell__text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+}
+
+.managers-table-name-cell__title {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: $dark-500;
+  word-break: break-word;
+}
+
+.managers-table-name-cell__email {
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.35;
+  color: $dark-300;
+  word-break: break-word;
+}
+
+.managers-table-status-pill {
+  font-size: 12px !important;
+  padding: 0.35em 0.65em !important;
+  background-color: $grey-50 !important;
+  color: $dark-400 !important;
+  border: 0;
+}
+
+.managers-table-shell .primary-table thead > tr > td:nth-child(4),
+.managers-table-shell .primary-table thead > tr > td:nth-child(5),
+.managers-table-shell .primary-table tbody > tr > td:nth-child(4),
+.managers-table-shell .primary-table tbody > tr > td:nth-child(5) {
+  text-align: right;
+
+  .signal-table__header-label {
+    justify-content: flex-end;
+    width: 100%;
+  }
+}
+
+.managers-table-shell .primary-table thead > tr > * {
+  font-size: 12px;
+  font-weight: 500;
+  color: $dark-300;
+}
+
+.managers-table-shell .primary-table thead .signal-table__header-label,
+.managers-table-shell .primary-table thead .signal-table__header-label b {
+  font-weight: 500;
+  color: $dark-300;
+}
+
+.borrower-detail-workspace--panel .borrower-detail-tabs__content--embedded .primary-table {
+  @include portfolio-primary-table-density;
+}
+
+.detail-section-card__content .primary-table {
+  @include portfolio-primary-table-density(0);
+}
+
+.portfolio-table-loan-id {
+  display: inline-block;
+  max-width: 9.5rem;
+  font-size: 13px;
+  letter-spacing: -0.01em;
+  vertical-align: bottom;
+}
+
+.portfolio-table-borrower-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+  max-width: 14rem;
+}
+
+.portfolio-table-borrower-cell__name {
+  font-size: 14px;
+  line-height: 1.35;
+  word-break: break-word;
+}
+
+.portfolio-table-numeric {
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.signal-table__header-label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 6px;
+  line-height: 1.35;
+  font-weight: inherit;
+}
+
+.signal-table__sort-icon {
+  flex-shrink: 0;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 0.75rem;
+  height: 0.75rem;
+  line-height: 1;
+  vertical-align: middle;
+  transform: translateY(0.5px);
+}
+
+.app-topbar__search {
+  flex: 1;
+  max-width: 360px;
+}
+
+.app-topbar__avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: $white;
+  border: 1px solid rgba($primary-200, 0.8);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: $primary-800;
+}
+
+.app-topbar__org-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: $white;
+  border: 1px solid rgba($primary-200, 0.45);
+  font-weight: 600;
+  color: $dark-400;
+}
+
+.app-topbar__org-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: $success;
+}
+
+// Reports — saved list + detail (flat surfaces, matches portfolio tables)
+$reports-card-padding-x: 16px;
+
+.reports-workspace--split {
+  align-items: stretch;
+  min-height: min(72vh, 720px);
+}
+
+.reports-saved-card {
+  width: 100%;
+  max-width: 300px;
+  display: flex;
+  flex-direction: column;
+
+  @media (max-width: 991.98px) {
+    max-width: none;
+    min-height: 0;
+  }
+}
+
+.reports-saved-card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 14px $reports-card-padding-x;
+  border-bottom: 1px solid rgba($primary-100, 0.35);
+  flex-shrink: 0;
+}
+
+.reports-saved-card__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.reports-saved-card__title {
+  font-size: 14px;
+  font-weight: 600;
+  color: $dark-500;
+}
+
+.reports-saved-card__count {
+  font-size: 12px;
+  font-weight: 500;
+  color: $dark-300;
+}
+
+.reports-detail-card {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.reports-detail-panel,
+.reports-detail-empty {
+  flex: 1 1 auto;
+  padding: 16px $reports-card-padding-x 20px;
+}
+
+.reports-saved-list__item {
+  display: block;
+  padding: 14px $reports-card-padding-x;
+  border-bottom: 1px solid rgba($primary-100, 0.3);
+  border-left: 3px solid transparent;
+  transition: background-color 0.12s ease;
+
+  &:hover {
+    background: rgba($primary-50, 0.35);
+  }
+
+  &--selected {
+    background: rgba($primary-50, 0.55);
+    border-left-color: $primary-600;
+  }
+}
+
+.reports-saved-list__name {
+  font-size: 14px;
+  font-weight: 500;
+  color: $dark-500;
+  line-height: 1.35;
+}
+
+.reports-saved-list__filters {
+  margin-top: 4px;
+  font-size: 12px;
+  line-height: 1.35;
+  color: $dark-300;
+}
+
+.reports-saved-list__meta {
+  margin-top: 4px;
+  font-size: 12px;
+  line-height: 1.35;
+  color: $dark-300;
+}
+
+.reports-saved-list__delete {
+  font-size: 13px;
+  color: $dark-300 !important;
+  opacity: 0.65;
+
+  &:hover {
+    color: $danger-700 !important;
+    opacity: 1;
+  }
+}
+
+.reports-page-empty {
+  width: 100%;
+}
+
+.reports-page-empty__inner {
+  padding: 56px 24px 64px;
+}
+
+.reports-page-empty__icon {
+  display: block;
+  margin: 0 auto 16px;
+  font-size: 40px;
+  color: $grey-100;
+}
+
+.reports-page-empty__title {
+  font-size: 16px;
+  font-weight: 500;
+  color: $dark-500;
+}
+
+.reports-page-empty__body {
+  font-size: 13px;
+  line-height: 1.45;
+  color: $dark-300;
+  max-width: 360px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.reports-detail-empty {
+  text-align: left;
+}
+
+.reports-detail-empty__title {
+  font-size: 16px;
+  font-weight: 500;
+  color: $dark-500;
+}
+
+.reports-detail-empty__body {
+  font-size: 13px;
+  line-height: 1.45;
+  color: $dark-300;
+}
+
+.reports-detail-panel__title {
+  font-size: 18px;
+  font-weight: 500;
+  color: $dark-500;
+  margin: 0;
+}
+
+.reports-detail-panel__saved {
+  font-size: 12px;
+  font-weight: 400;
+  color: $dark-300;
+}
+
+.reports-filter-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba($primary-50, 0.85);
+  border: 1px solid rgba($primary-100, 0.65);
+  font-size: 12px;
+  font-weight: 500;
+  color: $primary-800;
+  line-height: 1.35;
+}
+
+.reports-detail-stats__label {
+  font-size: 12px;
+  font-weight: 500;
+  color: $dark-300;
+  margin-bottom: 4px;
+}
+
+.reports-detail-stats__value {
+  font-size: 22px;
+  font-weight: 600;
+  color: $dark-500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.reports-watch-chart__title {
+  font-size: 13px;
+  font-weight: 600;
+  color: $dark-400;
+}
+
+.reports-watch-chart__row {
+  display: grid;
+  grid-template-columns: minmax(72px, 100px) 1fr auto;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+}
+
+.reports-watch-chart__label {
+  font-size: 12px;
+  color: $dark-300;
+}
+
+.reports-watch-chart__track {
+  height: 28px;
+  border-radius: 6px;
+  background: rgba($primary-50, 0.35);
+  overflow: hidden;
+}
+
+.reports-watch-chart__bar {
+  height: 100%;
+  min-width: 0;
+  border-radius: 6px;
+  transition: width 0.2s ease;
+
+  &--low {
+    background: rgba($grey-100, 0.55);
+  }
+
+  &--typical {
+    background: rgba($primary-100, 0.55);
+  }
+
+  &--watch {
+    background: rgba($warning, 0.55);
+  }
+}
+
+.reports-watch-chart__amount {
+  font-size: 13px;
+  font-weight: 500;
+  color: $dark-400;
+  text-align: right;
+}
+
+.reports-loans-table.portfolio-table-shell {
+  margin-bottom: 0 !important;
 }

@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { Row, Col, Button, ListGroup, Badge } from 'react-bootstrap';
 import { useNavigate } from 'react-router-dom';
+import DetailSectionCard from '@src/components/global/DetailSectionCard/DetailSectionCard';
 import UniversalCard from '@src/components/global/UniversalCard';
 import { $managerDetail } from '@src/signals';
 import { formatDateNumeric } from '@src/utils/formatDate';
@@ -28,7 +29,7 @@ const ManagerDetailsCard = () => {
   return (
     <Row>
       <Col lg={12} className="mb-24">
-        <UniversalCard headerText="Manager Details" bodyContainer="container-fluid">
+        <DetailSectionCard title="Manager Details">
           <div className="mb-24">
             <h6 className="text-info-100 fw-400 mb-16">Contact Information</h6>
             <Row className="mb-16">
@@ -142,7 +143,7 @@ const ManagerDetailsCard = () => {
               )}
             </div>
           </div>
-        </UniversalCard>
+        </DetailSectionCard>
       </Col>
     </Row>
   );

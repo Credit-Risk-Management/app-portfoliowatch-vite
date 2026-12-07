@@ -69,11 +69,11 @@ export function GuarantorDocuments() {
   }
   return (
     <SignalTable
+      embedded
       $filter={$guarantorDocumentsFilter}
       $view={$guarantorDocumentsView}
       headers={GUARANTOR_DOCUMENTS_TABLE_HEADERS}
       rows={documentsTableRows}
-      className="shadow"
       totalCount={$guarantorDocumentsDetails.value?.totalCount || 0}
       currentPage={$guarantorDocumentsFilter.value.page}
       onRowClick={handleDocumentRowClick}

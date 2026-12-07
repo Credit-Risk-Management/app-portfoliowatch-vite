@@ -1,4 +1,5 @@
 export { default as BorrowerDetailsTab } from './BorrowerDetailsTab/BorrowerDetailsTab';
+export { default as BorrowerOverviewTab } from './BorrowerOverviewTab/BorrowerOverviewTab';
 export { default as BorrowerTriggersTab } from './BorrowerTriggersTab/BorrowerTriggersTab';
 export { default as BorrowerFinancialsTab } from './BorrowerFinancialsTab/BorrowerFinancialsTab';
 export { default as BorrowerDocumentsTab } from './BorrowerDocumentsTab/BorrowerDocumentsTab';

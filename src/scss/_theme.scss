@@ -106,8 +106,8 @@ small {
   border-radius: 0 !important;
   transition: all 0.2s !important;
   &:hover {
-    background-color: $info-700 !important;
-    color: $white !important;
+    background-color: $primary-50 !important;
+    color: $primary-900 !important;
   }
 }
 
@@ -128,16 +128,47 @@ small {
 }
 
 input::placeholder {
-  color: $info-600 !important;
+  color: $grey-400 !important;
 }
 
 
-// Default tables use Bootstrap / page background. Dark teal cells are opt-in only
-// (SignalTable wrapper + `.table-surface--dark` on react-bootstrap <Table>).
-.signal-table td,
-.primary-table td {
-  background-color: $info-800 !important;
-  color: $white !important;
+// Data tables on lavender canvas: white paper, borders from the light/primary scale (not warm grey).
+.signal-table,
+.primary-table {
+  --bs-table-bg: #{$white};
+  --bs-table-striped-bg: #{$white};
+  --bs-table-hover-bg: #{$light-100};
+
+  thead td,
+  thead th {
+    background-color: $white !important;
+    color: $dark-300 !important;
+    border-color: transparent !important;
+    border-bottom: 1px solid rgba($primary-100, 0.65) !important;
+  }
+
+  tbody td {
+    background-color: $white !important;
+    color: $dark-400 !important;
+    border-color: transparent !important;
+    border-bottom: 1px solid rgba($primary-100, 0.35) !important;
+  }
+
+  tbody tr:last-child td {
+    border-bottom: none !important;
+  }
+
+  &.table-striped > tbody > tr:nth-of-type(odd) > * {
+    background-color: $white !important;
+  }
+
+  &.table-striped > tbody > tr:nth-of-type(even) > * {
+    background-color: $white !important;
+  }
+
+  &.table-hover tbody tr:hover td {
+    background-color: $light-100 !important;
+  }
 }
 
 .table-secondary table thead th,

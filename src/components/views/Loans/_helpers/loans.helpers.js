@@ -1,4 +1,7 @@
 import { $borrowers } from '@src/signals';
+import { WATCH_SCORE_OPTIONS } from '@src/consts/consts';
+import { formatCurrency } from '@src/utils/formatCurrency';
+import { formatDateNumeric } from '@src/utils/formatDate';
 
 /**
  * Finds and returns a client/borrower by ID
@@ -9,6 +12,56 @@ export { formatRatio } from '@src/utils/formatRatio';
 export { formatDateNumeric as formatDate } from '@src/utils/formatDate';
 
 export { getRelationshipManagerOptions } from '@src/utils/relationshipManagers.utils';
+
+/** e.g. `3 · Typical` for loans table WATCH column */
+export const formatWatchScoreTableCell = (watchScore) => {
+  if (watchScore == null || watchScore === '') return '—';
+  const option = WATCH_SCORE_OPTIONS[watchScore];
+  if (!option) return '—';
+  const shortName = option.label.replace(/^\d+\s*-\s*/, '').trim();
+  return `${watchScore} · ${shortName}`;
+};
+
+/** Split WATCH cell into medium-weight score and regular-weight label. */
+export const getWatchScoreTableCellParts = (watchScore) => {
+  if (watchScore == null || watchScore === '') return null;
+  const option = WATCH_SCORE_OPTIONS[watchScore];
+  if (!option) return null;
+  const shortName = option.label.replace(/^\d+\s*-\s*/, '').trim();
+  return {
+    score: String(watchScore),
+    label: `· ${shortName}`,
+  };
+};
+
+/** Loans table: amber for watch-tier scores, red for high risk, else #151517. */
+export const getLoansTableWatchScoreClassName = (watchScore) => {
+  const base = 'loans-table-watch-score';
+  if (watchScore == null || watchScore === '') return `${base} ${base}--default`;
+  const option = WATCH_SCORE_OPTIONS[watchScore];
+  const shortName = (option?.label || '').replace(/^\d+\s*-\s*/, '').trim().toLowerCase();
+  if (shortName.includes('high risk')) return `${base} ${base}--high-risk`;
+  if (shortName.includes('watch') || shortName.includes('concerning')) return `${base} ${base}--watch`;
+  const score = Number(watchScore);
+  if (score === 5) return `${base} ${base}--high-risk`;
+  if (score === 4) return `${base} ${base}--watch`;
+  return `${base} ${base}--default`;
+};
+
+const EMPTY_CELL = '—';
+
+export const formatLoansTableCurrency = (amount) => {
+  if (amount === null || amount === undefined || amount === '') return EMPTY_CELL;
+  const num = Number(amount);
+  if (Number.isNaN(num)) return EMPTY_CELL;
+  return formatCurrency(num);
+};
+
+export const formatLoansTableDate = (dateString) => {
+  if (!dateString) return EMPTY_CELL;
+  const formatted = formatDateNumeric(dateString);
+  return formatted === '-' ? EMPTY_CELL : formatted;
+};
 
 export const formatBorrowerPickerLine = (c) => {
   const name = (c.name || '').trim() || 'Unnamed borrower';

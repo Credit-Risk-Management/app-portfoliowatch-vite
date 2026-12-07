@@ -1,9 +1,8 @@
 import { $notificationsView } from '@src/signals';
 import * as resolvers from './notifications.resolvers';
 
-export const handleFilterChange = async (newFilter) => {
+export const handleFilterChange = (newFilter) => {
   $notificationsView.update({ filter: newFilter });
-  await resolvers.fetchNotifications(1, newFilter);
 };
 
 export const handlePageChange = async (newPage) => {

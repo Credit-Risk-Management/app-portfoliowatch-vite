@@ -79,8 +79,21 @@ const AddManagerModal = () => (
           <SelectInput
             name="managerId"
             signal={$relationshipManagersForm}
-            options={helpers.getManagerOptionsWithNone($relationshipManagers.value?.list || [])}
-            value={(helpers.getManagerOptionsWithNone($relationshipManagers.value?.list || []).find((opt) => opt.value === $relationshipManagersForm.value.managerId) || helpers.getManagerOptionsWithNone($relationshipManagers.value?.list || [])[0])?.value}
+            options={helpers.getManagerOptionsWithNone(
+              $relationshipManagers.value?.allList?.length
+                ? $relationshipManagers.value.allList
+                : ($relationshipManagers.value?.list || []),
+            )}
+            value={(helpers.getManagerOptionsWithNone(
+              $relationshipManagers.value?.allList?.length
+                ? $relationshipManagers.value.allList
+                : ($relationshipManagers.value?.list || []),
+            ).find((opt) => opt.value === $relationshipManagersForm.value.managerId)
+              || helpers.getManagerOptionsWithNone(
+                $relationshipManagers.value?.allList?.length
+                  ? $relationshipManagers.value.allList
+                  : ($relationshipManagers.value?.list || []),
+              )[0])?.value}
             onChange={(option) => $relationshipManagersForm.update({ managerId: option?.value || '' })}
           />
         </Col>

@@ -23,8 +23,7 @@ const Search = ({
 
   return (
     <div
-      className="d-flex align-items-center bg-info-800 pe-8"
-      style={{ borderRadius: '10px' }}
+      className="pw-field-shell pw-field-shell--search"
       hidden={hidden}
     >
       <div className="flex-grow-1">
@@ -33,7 +32,7 @@ const Search = ({
           signal={signal}
           type="text"
           placeholder={placeholder}
-          className="bg-transparent border-0 text-info-100"
+          controlClassName="bg-transparent border-0 text-dark shadow-none"
           onChange={(e) => {
             signal.update({ [name]: e.target.value });
             if (onChange) {
@@ -45,14 +44,14 @@ const Search = ({
       {showClear && (
         <button
           type="button"
-          className="btn btn-link p-8 ms-4 lh-1 border-0 shadow-none text-info-50 text-info-600"
+          className="btn btn-link p-8 ms-4 lh-1 border-0 shadow-none text-muted"
           aria-label="Clear search"
           onClick={handleClear}
         >
           <FontAwesomeIcon icon={faTimes} />
         </button>
       )}
-      <FontAwesomeIcon icon={faSearch} className="ms-4 text-info-50 text-info-600" />
+      <FontAwesomeIcon icon={faSearch} className="ms-4 me-8 text-muted" />
     </div>
   );
 };

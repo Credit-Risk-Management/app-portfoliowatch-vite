@@ -15,16 +15,24 @@ export const LOAN_RISK_RATING_OPTIONS = [
   { value: 5, label: WATCH_SCORE_OPTIONS[5].label },
 ];
 
+export const LOANS_DEFAULT_PAGE_LIMIT = 25;
+
+export const resolveLoansPageLimit = (limit) => {
+  const parsed = Number(limit);
+  const allowed = [10, 25, 50, 100];
+  return allowed.includes(parsed) ? parsed : LOANS_DEFAULT_PAGE_LIMIT;
+};
+
 export const TABLE_HEADERS = [
   { key: 'loanId', value: 'Loan ID', sortKey: 'loanId' },
-  { key: 'watchScore', value: 'WATCH Score', sortKey: 'watchScore' },
+  { key: 'watchScore', value: 'WATCH score', sortKey: 'watchScore' },
   { key: 'borrowerName', value: 'Borrower', sortKey: 'borrowerName' },
+  { key: 'docs', value: 'Docs' },
   { key: 'principalAmount', value: 'Principal', sortKey: 'principalAmount' },
   { key: 'paymentAmount', value: 'Payment', sortKey: 'paymentAmount' },
-  { key: 'nextPaymentDueDate', value: 'Next Due Date', sortKey: 'nextPaymentDueDate' },
+  { key: 'nextPaymentDueDate', value: 'Next due', sortKey: 'nextPaymentDueDate' },
   { key: 'liquidity', value: 'Liquidity', sortKey: 'liquidity' },
-  { key: 'relationshipManager', value: 'Relationship Manager' },
-  { key: 'actions', value: 'Actions' },
+  { key: 'actions', value: '' },
 ];
 
 export const RISK_RATING_LABELS = {

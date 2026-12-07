@@ -15,7 +15,10 @@ const SignalSideNav = ({
   toggleable = false,
   toggleBreakpoint = 'md',
   toggleButtonText = 'Menu',
+  /** `dark` (legacy teal) or `light` (lender workspace). */
+  variant = 'dark',
 }) => {
+  const isLight = variant === 'light';
   const { activeKey, expandedKeys = [] } = $view.value;
   const [searchParams, setSearchParams] = useSearchParams();
   const isUpdatingFromUrlRef = useRef(false);
@@ -100,16 +103,22 @@ const SignalSideNav = ({
               handleItemClick(item.key, !!hasChildren, parentKey);
             }
           }}
-          className={`d-flex align-items-center p-8 mb-8 rounded cursor-pointer justify-content-between ${isActiveItem
-            ? 'bg-info-100 text-info-900 fw-bold'
-            : 'text-info-100 hover-bg-info-700'}`}
+          className={`d-flex align-items-center p-8 mb-8 rounded cursor-pointer justify-content-between signal-side-nav__item ${
+            isActiveItem
+              ? isLight
+                ? 'signal-side-nav__item--active'
+                : 'bg-info-100 text-info-900 fw-bold'
+              : isLight
+                ? 'signal-side-nav__item--idle'
+                : 'text-info-100 hover-bg-info-700'
+          }`}
           style={{
             transition: 'background-color 0.2s ease',
           }}
         >
           <span className="d-flex align-items-center">
             {item.icon && <FontAwesomeIcon icon={item.icon} className="me-12" />}
-            <span className={hasChildren && isExpanded ? 'text-info-200' : ''}>{item.title}</span>
+            <span className={hasChildren && isExpanded && !isLight ? 'text-info-200' : ''}>{item.title}</span>
           </span>
           {hasChildren && (
             <FontAwesomeIcon
@@ -130,19 +139,27 @@ const SignalSideNav = ({
     );
   };
 
+  const shellClassName = isLight
+    ? 'signal-side-nav signal-side-nav--light bg-white border border-light-subtle shadow-sm rounded p-16'
+    : 'bg-info-800 border border-info-400 rounded p-16';
+
+  const titleClassName = isLight
+    ? 'text-muted small fw-semibold text-uppercase mb-12'
+    : 'lead text-light mb-16';
+
   const cardContent = (
-    <div className="bg-info-800 border border-info-400 rounded p-16" style={{ minHeight: '500px' }}>
+    <div className={shellClassName} style={{ minHeight: '500px' }}>
       {headerContent && (
         <div className="d-flex justify-content-start mb-16">
           {headerContent}
         </div>
       )}
-      <div className="lead text-light mb-16">{sectionTitle}</div>
+      <div className={titleClassName}>{sectionTitle}</div>
       <div className="flex-column">
         {navItems.map((item) => renderNavItem(item))}
       </div>
       {footerContent && (
-        <div className="d-flex justify-content-start mt-56 pt-16 border-top border-info-400">
+        <div className={`d-flex justify-content-start mt-56 pt-16 border-top ${isLight ? 'border-light-subtle' : 'border-info-400'}`}>
           {footerContent}
         </div>
       )}

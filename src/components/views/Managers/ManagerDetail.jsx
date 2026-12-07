@@ -1,7 +1,7 @@
 import { useParams, useNavigate } from 'react-router-dom';
 import { Container, Row, Col, Button } from 'react-bootstrap';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import UniversalCard from '@src/components/global/UniversalCard';
+import DetailSectionCard from '@src/components/global/DetailSectionCard/DetailSectionCard';
 import MetricCard from '@src/components/global/MetricCard';
 import {
   faArrowLeft,
@@ -57,7 +57,7 @@ const ManagerDetail = () => {
 
   return (
     <>
-      <Container className="py-16 py-md-24">
+      <Container fluid className="portfolio-page px-16 px-md-24 py-16 py-md-24">
         <Button
           onClick={() => navigate('/relationship-managers')}
           className="btn-sm border-dark text-dark-800 bg-grey-50 mb-12 mb-md-16"
@@ -111,9 +111,9 @@ const ManagerDetail = () => {
             lg={3}
             className="mb-12 mb-md-16"
           >
-            <UniversalCard headerText="Recent Loan Activity">
+            <DetailSectionCard title="Recent Loan Activity">
               <RecentLoansList loans={recentLoans} />
-            </UniversalCard>
+            </DetailSectionCard>
           </Col>
 
           <Col xs={12} md={6} lg={9}>

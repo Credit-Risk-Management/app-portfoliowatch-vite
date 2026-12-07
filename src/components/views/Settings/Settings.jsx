@@ -20,7 +20,7 @@ const Settings = () => {
   useEffect(() => {
     // Redirect non-admin users to dashboard
     if (!isAdmin) {
-      navigate('/dashboard');
+      navigate('/borrowers');
     }
   }, [isAdmin, navigate]);
 

@@ -1,3 +1,16 @@
+import { PAGE_LIMIT_OPTIONS } from '@src/consts/consts';
+
+/** Debounce search typing before list refetch (avoids overlapping API calls). */
+export const BORROWERS_SEARCH_DEBOUNCE_MS = 350;
+
+export const BORROWERS_DEFAULT_PAGE_LIMIT = 25;
+
+export const resolveBorrowersPageLimit = (rawLimit) => {
+  const limit = Number(rawLimit);
+  const allowed = PAGE_LIMIT_OPTIONS.map((option) => option.value);
+  return allowed.includes(limit) ? limit : BORROWERS_DEFAULT_PAGE_LIMIT;
+};
+
 export const CLIENT_TYPE_OPTIONS = [
   { value: 'Business', label: 'Business' },
   { value: 'SBA CA', label: 'SBA CA' },
@@ -5,16 +18,38 @@ export const CLIENT_TYPE_OPTIONS = [
   { value: 'CRE', label: 'CRE' },
 ];
 
-/** Borrowers list: quarterly package badge filter (matches API `quarterlyPackageComplete`). */
-export const QUARTERLY_PACKAGE_FILTER_OPTIONS = [
-  { value: 'true', label: 'On file (current period)' },
-  { value: 'false', label: 'Not on file' },
-];
-
-/** Borrowers list: impact questionnaire badge filter (matches API `impactQuestionnaireComplete`). */
-export const IMPACT_QUESTIONNAIRE_FILTER_OPTIONS = [
-  { value: 'true', label: 'Submitted' },
-  { value: 'false', label: 'Not submitted' },
+/**
+ * Borrowers list compliance checklist (maps to API boolean query params).
+ * One active option per group; multiple groups combine with OR.
+ */
+export const COMPLIANCE_FILTER_GROUPS = [
+  {
+    key: 'quarterlyPackageComplete',
+    label: 'Quarterly (Q)',
+    shortLabel: 'Quarterly',
+    options: [
+      { value: 'true', label: 'On file' },
+      { value: 'false', label: 'Not on file' },
+    ],
+  },
+  {
+    key: 'impactQuestionnaireComplete',
+    label: 'Impact questionnaire (I-Q)',
+    shortLabel: 'Impact',
+    options: [
+      { value: 'true', label: 'Submitted' },
+      { value: 'false', label: 'Not submitted' },
+    ],
+  },
+  {
+    key: 'taxReturn2025Complete',
+    label: '2025 tax return',
+    shortLabel: '2025 tax return',
+    options: [
+      { value: 'true', label: 'On file' },
+      { value: 'false', label: 'Not on file' },
+    ],
+  },
 ];
 
 export const INDUSTRY_TYPE_OPTIONS = [
@@ -28,10 +63,9 @@ export const INDUSTRY_TYPE_OPTIONS = [
 ];
 
 export const TABLE_HEADERS = [
-  { key: 'name', value: 'Name', sortKey: 'name' },
-  { key: 'borrowerType', value: 'Type' },
-  { key: 'relationshipManager', value: 'Manager' },
-  { key: 'loanCount', value: 'Loans' },
-  { key: 'totalBalance', value: 'Total Balance' },
-  { key: 'actions', value: 'Actions' },
+  { key: 'name', value: 'Borrower', sortKey: 'name' },
+  { key: 'clientRiskRating', value: 'Risk', sortKey: 'clientRiskRating' },
+  { key: 'docs', value: 'Docs' },
+  { key: 'totalBalance', value: 'Balance', sortKey: 'totalBalance' },
+  { key: 'actions', value: '' },
 ];

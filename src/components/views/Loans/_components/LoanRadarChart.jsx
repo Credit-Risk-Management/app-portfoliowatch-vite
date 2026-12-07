@@ -1,5 +1,5 @@
 import { Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, ResponsiveContainer } from 'recharts';
-import UniversalCard from '@src/components/global/UniversalCard';
+import DetailSectionCard from '@src/components/global/DetailSectionCard/DetailSectionCard';
 import { $loan, $watchScoreBreakdown } from '@src/consts/consts';
 import { Col, Row, OverlayTrigger, Tooltip } from 'react-bootstrap';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -17,13 +17,13 @@ const LoanRadarChart = () => {
   // If no breakdown data is available, show loading or empty state
   if (!hasData) {
     return (
-      <UniversalCard headerText="WATCH Score Performance Overview" bodyContainer="">
+      <DetailSectionCard title="WATCH Score Performance Overview">
         <div className="text-center py-48">
           <p className="text-muted">
             {$watchScoreBreakdown.value?.isLoading ? 'Loading WATCH Score data...' : 'WATCH Score data not available'}
           </p>
         </div>
-      </UniversalCard>
+      </DetailSectionCard>
     );
   }
 
@@ -140,7 +140,7 @@ const LoanRadarChart = () => {
   const radarColor = getWatchScoreColor(finalScore);
 
   return (
-    <UniversalCard headerText="WATCH Score Performance Overview">
+    <DetailSectionCard title="WATCH Score Performance Overview">
       <div style={{ height: '1000px' }}>
         {/* Display overall score and label */}
         <ResponsiveContainer width="100%" height={400}>
@@ -312,7 +312,7 @@ const LoanRadarChart = () => {
           </Row>
         </div>
       </div>
-    </UniversalCard>
+    </DetailSectionCard>
   );
 };
 

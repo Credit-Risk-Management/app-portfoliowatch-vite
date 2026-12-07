@@ -46,7 +46,7 @@ const SignalAccordion = ({
 
   return (
     <div
-      className={`signal-accordion rounded overflow-hidden border border-info-500 bg-white shadow-sm ${!hasFooter ? 'signal-accordion--no-footer' : ''}`}
+      className={`signal-accordion portfolio-surface-card rounded overflow-hidden bg-white ${!hasFooter ? 'signal-accordion--no-footer' : ''}`}
     >
       {title && (
         <div className="signal-accordion__header text-white fw-bold text-center py-12 px-16">

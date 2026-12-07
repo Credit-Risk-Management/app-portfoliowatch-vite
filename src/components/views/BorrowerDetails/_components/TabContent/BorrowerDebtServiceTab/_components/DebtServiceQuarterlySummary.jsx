@@ -1,5 +1,5 @@
 import { Row, Col, Badge, OverlayTrigger, Tooltip } from 'react-bootstrap';
-import UniversalCard from '@src/components/global/UniversalCard';
+import DetailSectionCard from '@src/components/global/DetailSectionCard/DetailSectionCard';
 import {
   dscrColorClass,
   formatSummaryCurrency,
@@ -118,7 +118,7 @@ const SummarySection = ({
 };
 
 const DebtServiceQuarterlySummary = ({ sections }) => (
-  <UniversalCard headerText="Debt Service Summary" className="mb-16">
+  <DetailSectionCard title="Debt Service Summary" className="mb-16">
     {sections.map((section, index) => (
       <SummarySection
         key={section.key}
@@ -142,7 +142,7 @@ const DebtServiceQuarterlySummary = ({ sections }) => (
         }
       />
     ))}
-  </UniversalCard>
+  </DetailSectionCard>
 );
 
 export default DebtServiceQuarterlySummary;

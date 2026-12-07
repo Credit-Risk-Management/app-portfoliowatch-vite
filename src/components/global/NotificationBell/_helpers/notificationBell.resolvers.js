@@ -1,5 +1,10 @@
 import { $notifications } from '@src/signals';
 import notificationsApi from '@src/api/notifications.api';
+import {
+  filterMockNotifications,
+  mockUnreadCount,
+  useStaticNotificationMocks,
+} from '@src/utils/notifications.mocks';
 import { RECENT_NOTIFICATIONS_LIMIT } from './notificationBell.consts';
 
 /**
@@ -11,9 +16,15 @@ export const refreshBellState = async () => {
       notificationsApi.getUnreadCount(),
       notificationsApi.getAll({ limit: RECENT_NOTIFICATIONS_LIMIT }),
     ]);
+    let unreadCount = countRes.data?.count ?? 0;
+    let bellPreview = listRes.data || [];
+    if (bellPreview.length === 0 && useStaticNotificationMocks()) {
+      bellPreview = filterMockNotifications('all').slice(0, RECENT_NOTIFICATIONS_LIMIT);
+      unreadCount = mockUnreadCount();
+    }
     $notifications.update({
-      unreadCount: countRes.data?.count ?? 0,
-      bellPreview: listRes.data || [],
+      unreadCount,
+      bellPreview,
     });
   } catch (error) {
     console.error('Failed to refresh notification bell:', error);

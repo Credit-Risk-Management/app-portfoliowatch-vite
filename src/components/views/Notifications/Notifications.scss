@@ -1,23 +1,183 @@
+@import '../../../scss/vars';
+
 .notifications-page {
-  .notification-item {
-    padding: 16px;
-    transition: background-color 0.2s;
-    
-    &.unread {
-      background-color: #f0f7ff;
-    }
-    
-    &:hover {
-      background-color: #f8f9fa;
-    }
-    
-    a {
-      color: inherit;
-      
-      &:hover {
-        text-decoration: none;
-      }
-    }
+  max-width: none;
+}
+
+.notifications-card {
+  &.portfolio-table-shell {
+    margin-bottom: 0 !important;
   }
 }
 
+.notifications-card__tabs-bar {
+  padding-top: 4px;
+}
+
+.notifications-card__body {
+  padding: 8px 0 12px;
+}
+
+.notifications-loading {
+  font-size: 14px;
+  color: $dark-300;
+}
+
+.notifications-empty {
+  padding: 56px 24px 64px;
+}
+
+.notifications-empty__icon {
+  display: block;
+  margin: 0 auto 16px;
+  font-size: 40px;
+  color: $grey-100;
+}
+
+.notifications-empty__title {
+  font-size: 16px;
+  font-weight: 500;
+  color: $dark-500;
+}
+
+.notifications-empty__body {
+  font-size: 13px;
+  line-height: 1.45;
+  color: $dark-300;
+  max-width: 360px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.notifications-list__section {
+  padding: 0 16px;
+
+  &:not(:first-child) {
+    margin-top: 8px;
+  }
+}
+
+.notifications-list__date-label {
+  margin: 12px 0 4px;
+  padding: 0 4px;
+  font-size: 12px;
+  font-weight: 500;
+  color: $dark-300;
+}
+
+.notifications-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 4px;
+  border-bottom: 1px solid rgba($primary-100, 0.28);
+
+  &:last-child {
+    border-bottom: none;
+  }
+
+  &:hover {
+    background: rgba($primary-50, 0.2);
+    border-radius: 8px;
+  }
+}
+
+.notifications-row__leading {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  flex-shrink: 0;
+  padding-top: 4px;
+}
+
+.notifications-row__dot {
+  width: 8px;
+  height: 8px;
+  margin-top: 14px;
+  border-radius: 50%;
+  background: $primary-600;
+  flex-shrink: 0;
+
+  &--placeholder {
+    background: transparent;
+  }
+}
+
+.notifications-row__icon-tile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: $grey-50;
+  color: $dark-300;
+  font-size: 15px;
+  flex-shrink: 0;
+}
+
+.notifications-row__title {
+  font-size: 14px;
+  font-weight: 400;
+  color: $dark-500;
+  line-height: 1.35;
+
+  &--unread {
+    font-weight: 500;
+  }
+}
+
+.notifications-row__title-link {
+  color: inherit;
+
+  &:hover .notifications-row__title {
+    color: $dark-500;
+  }
+}
+
+.notifications-row__subline {
+  margin-top: 4px;
+  font-size: 12px;
+  line-height: 1.35;
+  color: $dark-300;
+}
+
+.notifications-row__borrower-link {
+  font-size: 12px;
+  font-weight: 500;
+  color: $primary-700 !important;
+  text-decoration: none !important;
+
+  &:hover {
+    color: $primary-900 !important;
+    text-decoration: underline !important;
+  }
+}
+
+.notifications-row__mark-read {
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  color: $primary-700 !important;
+  text-decoration: none !important;
+  margin-top: 6px;
+
+  &:hover {
+    color: $primary-900 !important;
+    text-decoration: underline !important;
+  }
+}
+
+.notifications-row__trailing {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  min-width: 88px;
+  padding-top: 2px;
+}
+
+.notifications-row__time {
+  font-size: 12px;
+  color: $dark-300;
+  white-space: nowrap;
+}

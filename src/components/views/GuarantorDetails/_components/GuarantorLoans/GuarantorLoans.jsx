@@ -27,10 +27,10 @@ export function GuarantorLoans() {
   });
   return (
     <SignalTable
+      embedded
       $view={$guarantorsLoansView}
       headers={TABLE_HEADERS}
       rows={rows}
-      className="shadow"
       totalCount={loans.length}
       currentPage={1}
       itemsPerPageAmount={10}

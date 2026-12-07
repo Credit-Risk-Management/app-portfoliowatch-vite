@@ -15,7 +15,7 @@ import {
   faExclamationTriangle,
 } from '@fortawesome/free-solid-svg-icons';
 import PageHeader from '@src/components/global/PageHeader';
-import UniversalCard from '@src/components/global/UniversalCard';
+import DetailSectionCard from '@src/components/global/DetailSectionCard/DetailSectionCard';
 import SignalAccordion from '@src/components/global/SignalAccordion';
 import SignalTable from '@src/components/global/SignalTable';
 import { $loan, WATCH_SCORE_OPTIONS, $watchScoreBreakdown } from '@src/consts/consts';
@@ -256,7 +256,7 @@ const LoanDetail = () => {
 
   return (
     <Loadable signal={$loan} template="fullscreen">
-      <Container className="py-16 py-md-24">
+      <Container fluid className="portfolio-page px-16 px-md-24 py-16 py-md-24">
         <div className="d-flex justify-content-between align-items-center">
           <Button
             onClick={() => (showBackToBorrower ? navigate(`/borrowers/${fromBorrowerId}`) : navigate('/loans'))}
@@ -374,7 +374,7 @@ const LoanDetail = () => {
         />
         <Row>
           <Col xs={12} md={3} className="mb-12 mb-md-16">
-            <UniversalCard headerText="Loan Details">
+            <DetailSectionCard title="Loan Details">
               <div style={{ height: '982px' }}>
                 <div className="text-info-100 fw-200 mt-8">Principal Balance</div>
                 <div className="text-success-500 d-flex align-items-end mb-8"><h4 className="mb-0">{formatCurrency($loan.value?.loan?.principalAmount)}</h4></div>
@@ -405,13 +405,13 @@ const LoanDetail = () => {
                 <div className="text-info-100 fw-200 mt-8">Internal Risk Rating</div>
                 <div className="text-info-50 lead fw-500">{$loan.value?.loan?.currentRiskRating}</div>
               </div>
-            </UniversalCard>
+            </DetailSectionCard>
           </Col>
           <Col xs={12} md={6} className="mb-12 mb-md-16">
             <LoanRadarChart />
           </Col>
           <Col xs={12} md={3} className="mb-12 mb-md-16">
-            <UniversalCard headerText="Borrower Details">
+            <DetailSectionCard title="Borrower Details">
               <div style={{ height: '982px' }}>
                 <div>
                   {$loan.value?.loan?.borrower ? (
@@ -506,12 +506,12 @@ const LoanDetail = () => {
                   )}
                 </div>
               </div>
-            </UniversalCard>
+            </DetailSectionCard>
           </Col>
         </Row>
         <Row>
           <Col xs={12} md={12}>
-            <UniversalCard headerText="Covenants" bodyContainer="container-fluid" className="mt-12 mt-md-16">
+            <DetailSectionCard title="Covenants" className="mt-12 mt-md-16">
               <Row>
                 <Col xs={12} md={6} className="mb-12 mb-md-0">
                   <div className="text-info-100 fw-200 mt-16 mb-4">Debt Service Coverage</div>
@@ -570,10 +570,9 @@ const LoanDetail = () => {
                   </div>
                 </Col>
               </Row>
-            </UniversalCard>
-            <UniversalCard
-              headerText="Global Cash Flow Analysis"
-              bodyContainer="container-fluid"
+            </DetailSectionCard>
+            <DetailSectionCard
+              title="Global Cash Flow Analysis"
               className="mt-12 mt-md-16"
             >
               <Row className="g-3 mt-12 mb-12">
@@ -614,19 +613,19 @@ const LoanDetail = () => {
                   </div>
                 </Col>
               </Row>
-            </UniversalCard>
-            <UniversalCard headerText="Guarantors" bodyContainer="container-fluid" className="mt-12 mt-md-16">
+            </DetailSectionCard>
+            <DetailSectionCard title="Guarantors" className="mt-12 mt-md-16">
               <Row className="mt-12 mb-12">
 
                 <SignalTable
+                  embedded
                   headers={guarantorsTableHeaders}
                   rows={guarantorsTableRows}
-                  className="shadow"
                   onRowClick={(guarantor) => navigate(`/guarantors/${guarantor.id}`)}
                 />
               </Row>
-            </UniversalCard>
-            <UniversalCard headerText="Collateral Values" className="mt-12 mt-md-16">
+            </DetailSectionCard>
+            <DetailSectionCard title="Collateral Values" className="mt-12 mt-md-16">
               {$loanDetailCollateral.value && $loanDetailCollateral.value.length > 0 ? (
                 <div className="mt-16">
                   <SignalAccordion
@@ -657,8 +656,8 @@ const LoanDetail = () => {
                   No collateral values submitted yet. Click the &quot;Submit Collateral Value&quot; button above to add collateral.
                 </div>
               )}
-            </UniversalCard>
-            <UniversalCard headerText="Industry Analysis" className="mt-12 mt-md-16">
+            </DetailSectionCard>
+            <DetailSectionCard title="Industry Analysis" className="mt-12 mt-md-16">
               <Row>
                 <Col xs={12} md={8} className="mb-12 mb-md-0">
                   <Button
@@ -713,10 +712,10 @@ const LoanDetail = () => {
                   </div>
                 </Col>
               </Row>
-            </UniversalCard>
-            <UniversalCard headerText="Comments" className="mt-12 mt-md-16">
+            </DetailSectionCard>
+            <DetailSectionCard title="Comments" className="mt-12 mt-md-16">
               <LoanComments loanId={loanId} />
-            </UniversalCard>
+            </DetailSectionCard>
           </Col>
         </Row>
 

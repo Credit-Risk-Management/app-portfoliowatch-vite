@@ -15,6 +15,7 @@ export const $user = Signal({
   name: null,
   organizationId: null,
   role: null,
+  isSuperAdmin: false,
 });
 export const $organization = Signal({
   id: null,
@@ -34,7 +35,7 @@ export const $borrowers = Signal({
 
 export const $borrowersFilter = Signal({
   page: 1,
-  limit: 10,
+  limit: 25,
   sortKey: 'name',
   sortDirection: 'asc',
   searchTerm: '',
@@ -44,6 +45,14 @@ export const $borrowersFilter = Signal({
   quarterlyPackageComplete: '',
   /** '' | 'true' | 'false' — any submitted impact questionnaire link */
   impactQuestionnaireComplete: '',
+  /** '' | 'true' | 'false' — FY 2025 business tax return on file (as-of 12/31/2025) */
+  taxReturn2025Complete: '',
+  /** all | attention | missing_docs | maturing — list workspace tabs */
+  listSegment: 'all',
+  /** pass | watch | substandard — from portfolio risk bar */
+  riskGrade: '',
+  /** YYYY-MM — from maturity chart */
+  maturityMonth: '',
 });
 
 export const $borrowersView = Signal({
@@ -82,13 +91,19 @@ export const $loans = Signal({
 
 export const $loansFilter = Signal({
   page: 1,
-  limit: 10,
+  limit: 25,
   sortKey: undefined,
   sortDirection: undefined,
   searchTerm: '',
   interestType: '',
   watchScore: '',
   relationshipManager: '',
+  /** '' | 'true' | 'false' — quarterly package on file for current reporting period */
+  quarterlyPackageComplete: '',
+  /** '' | 'true' | 'false' — any submitted impact questionnaire link */
+  impactQuestionnaireComplete: '',
+  /** '' | 'true' | 'false' — FY 2025 business tax return on file (as-of 12/31/2025) */
+  taxReturn2025Complete: '',
 });
 
 export const $loansView = Signal({
@@ -153,18 +168,22 @@ export const $documentsView = Signal({
 });
 
 export const $relationshipManagers = Signal({
+  allList: [],
   list: [],
+  pageList: [],
   selectedManager: null,
   isTableLoading: false,
   totalCount: 0,
+  tabCounts: { active: 0, inactive: 0, all: 0 },
 });
 
 export const $relationshipManagersFilter = Signal({
   page: 1,
-  sortKey: undefined,
-  sortDirection: undefined,
+  limit: 25,
+  sortKey: 'name',
+  sortDirection: 'asc',
   searchTerm: '',
-  isActive: true,
+  statusSegment: 'active',
 });
 
 export const $relationshipManagersView = Signal({
@@ -259,6 +278,9 @@ export const $borrowerFinancialsView = Signal({
   refreshTrigger: 0, // Used to trigger refresh after updates
   pendingDeleteFinancial: null,
   isDeletingBorrowerFinancial: false,
+  pendingExtractFinancial: null,
+  pendingRerunFinancial: null,
+  pendingRerunCalculationsFinancial: null,
 });
 
 export const $borrowerFinancialsForm = Signal({

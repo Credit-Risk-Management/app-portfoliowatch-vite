@@ -3,7 +3,7 @@ import { Signal } from '@fyclabs/tools-fyc-react/signals';
 // Signals for borrower detail component state
 export const $borrowerDetailView = Signal({
   showEditBorrowerModal: false,
-  activeKey: 'details',
+  activeKey: 'overview',
   /** Bumped when guarantor delete confirm opens from the Guarantors tab (re-renders layout + modal). */
   guarantorDeleteModalNonce: 0,
 });

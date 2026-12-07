@@ -10,7 +10,7 @@ const PageHeader = ({
   AdditionalComponents = null,
   onActionClick = () => { },
 }) => (
-  <div className="pb-24">
+  <div className="pb-12">
     {breadcrumbs.length > 0 && (
       <Breadcrumb className="mb-8">
         {breadcrumbs.map((crumb, index) => (
@@ -25,10 +25,10 @@ const PageHeader = ({
       </Breadcrumb>
     )}
     <div className="d-flex flex-column flex-md-row justify-content-md-between align-items-start align-items-md-center">
-      <h4 className="mb-3 mb-md-0 text-light">{title}</h4>
+      <h4 className="mb-3 mb-md-0 text-dark">{title}</h4>
       <div className="d-flex align-items-center gap-8">
         {actionButton && (
-          <Button variant="outline-primary-100" onClick={onActionClick}>
+          <Button type="button" variant="link" className="pw-btn pw-btn--secondary" onClick={onActionClick}>
             {actionButtonIcon && (
               <FontAwesomeIcon icon={actionButtonIcon} className="me-4" />
             )}

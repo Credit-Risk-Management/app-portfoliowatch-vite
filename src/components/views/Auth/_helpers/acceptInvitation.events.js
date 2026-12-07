@@ -120,7 +120,7 @@ export const handleAcceptWithEmail = async (token, navigate) => {
     $acceptInvitationView.update({ isAccepting: false });
 
     // Redirect to dashboard
-    navigate('/dashboard');
+    navigate('/borrowers');
   } catch (err) {
     const errorMessage = err?.response?.data?.message || err?.message || 'Failed to accept invitation';
     $acceptInvitationView.update({
@@ -204,7 +204,7 @@ export const handleAcceptWithGoogle = async (token, navigate) => {
     $acceptInvitationView.update({ isAccepting: false });
 
     // Redirect to dashboard
-    navigate('/dashboard');
+    navigate('/borrowers');
   } catch (err) {
     const errorMessage = err?.response?.data?.message || err?.message || 'Failed to accept invitation';
     $acceptInvitationView.update({
@@ -284,7 +284,7 @@ export const handleAcceptSignedIn = async (token, navigate) => {
     $acceptInvitationView.update({ isAccepting: false });
 
     // Redirect to dashboard
-    navigate('/dashboard');
+    navigate('/borrowers');
   } catch (err) {
     const errorMessage = err?.response?.data?.message || err?.message || 'Failed to accept invitation';
     $acceptInvitationView.update({

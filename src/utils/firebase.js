@@ -42,9 +42,17 @@ const getLocalStorage = () => Object.keys(window.localStorage)
 /**
  * Sign in with email and password
  */
-export const signInWithEmailAndPassword = async (email, password) => {
+export const signInWithEmailAndPassword = async (email, password, rememberMe = true) => {
+  const persistence = rememberMe
+    ? firebase.auth.Auth.Persistence.LOCAL
+    : firebase.auth.Auth.Persistence.SESSION;
+  await auth.setPersistence(persistence);
   const result = await auth.signInWithEmailAndPassword(email, password);
   return result.user;
+};
+
+export const sendPasswordResetEmail = async (email) => {
+  await auth.sendPasswordResetEmail(email);
 };
 
 /**

@@ -1,6 +1,7 @@
 import Select from 'react-select';
 import { $form } from '@src/signals';
 import { reactSelectStyles } from '../_helpers/reactSelectStyles';
+import { PW_FIELD_SELECT_CLASS } from '@src/consts/uiSurfaces';
 
 const SelectInput = ({
   name,
@@ -31,7 +32,7 @@ const SelectInput = ({
   return (
     <Select
       id={name}
-      className={className ?? 'bg-info-800 rounded-pill'}
+      className={className ?? PW_FIELD_SELECT_CLASS}
       menuPortalTarget={isPortal ? document.body : undefined}
       value={isMulti
         ? options.filter((option) => value?.includes(option.value))

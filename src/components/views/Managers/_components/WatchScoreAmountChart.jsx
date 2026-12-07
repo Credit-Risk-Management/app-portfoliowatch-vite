@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { PieChart, Pie, Cell, ResponsiveContainer } from 'recharts';
-import UniversalCard from '@src/components/global/UniversalCard';
+import DetailSectionCard from '@src/components/global/DetailSectionCard/DetailSectionCard';
 import { WatchScoreLegend } from '@src/components/views/Dashboard/_components';
 import { $managerDetail } from '@src/signals';
 import * as consts from '../_helpers/managerDetail.consts';
@@ -8,10 +8,10 @@ import * as events from '../_helpers/managerDetail.events';
 
 const WatchScoreAmountChart = () => {
   const navigate = useNavigate();
-  const { metrics } = $managerDetail.value;
+  const { metrics, manager } = $managerDetail.value;
 
   return (
-    <UniversalCard headerText="Loans by WATCH Score (Principal Amount)" bodyContainer="">
+    <DetailSectionCard title="Loans by WATCH Score (Principal Amount)" className="h-100">
       <ResponsiveContainer width="100%" height={240}>
         <PieChart>
           <Pie
@@ -33,8 +33,11 @@ const WatchScoreAmountChart = () => {
           </Pie>
         </PieChart>
       </ResponsiveContainer>
-      <WatchScoreLegend data={metrics.watchScoreAmountData || []} />
-    </UniversalCard>
+      <WatchScoreLegend
+        data={metrics.watchScoreAmountData || []}
+        relationshipManagerId={manager?.id}
+      />
+    </DetailSectionCard>
   );
 };
 

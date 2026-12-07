@@ -16,7 +16,9 @@ const EditManagerModal = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [$relationshipManagersView.value.showEditModal]);
 
-  const managers = $relationshipManagers.value?.list || [];
+  const managers = $relationshipManagers.value?.allList?.length
+    ? $relationshipManagers.value.allList
+    : ($relationshipManagers.value?.list || []);
   const managerOptionsWithNone = helpers.getManagerOptionsWithNone(managers, $relationshipManagersForm.value.id);
 
   return (

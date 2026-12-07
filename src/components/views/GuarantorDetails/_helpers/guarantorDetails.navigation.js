@@ -1,5 +1,5 @@
 /** Default route when there is no in-app history to go back to (e.g. opened `/guarantors/:id` directly). */
-export const GUARANTOR_DETAIL_BACK_FALLBACK = '/dashboard';
+export const GUARANTOR_DETAIL_BACK_FALLBACK = '/borrowers';
 
 /**
  * Prefer browser back when the stack has a prior entry; otherwise go to a safe in-app route.

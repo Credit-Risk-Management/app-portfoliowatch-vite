@@ -29,6 +29,13 @@ const SignalTable = ({
   /** Table row `cursor` (inline). Use `'default'` when rows are not clickable. */
   rowCursor = 'pointer',
   filterToUrlParams,
+  syncUrl = true,
+  /** When true, omit outer card chrome (parent supplies the surface). */
+  embedded = false,
+  pageLimitControl = null,
+  paginationTone = 'dark',
+  paginationEntityName = '',
+  paginationPageLabelFormat = 'numbers',
 }) => {
   const handleToggleColumn = (header) => {
     if (typeof onColumnToggle === 'function') {
@@ -62,7 +69,7 @@ const SignalTable = ({
   );
 
   useEffect(() => {
-    if (!$filter) return;
+    if (!$filter || !syncUrl) return;
 
     const urlParams = new URLSearchParams(window.location.search);
     const urlSortKey = urlParams.get('sortKey');
@@ -76,15 +83,19 @@ const SignalTable = ({
       sortKey: urlSortKey || $filter.value?.sortKey,
       sortDirection: urlSortDirection || $filter.value?.sortDirection,
     });
-  }, [$filter]);
+  }, [$filter, syncUrl]);
+
+  const surfaceClassName = embedded
+    ? 'signal-table-surface p-0 overflow-hidden bg-white border-0 shadow-none'
+    : 'signal-table-surface portfolio-surface-card portfolio-table-shell p-0 overflow-hidden bg-white shadow-none';
 
   return (
-    <div className="p-0 overflow-hidden bg-info-800 border border-info-500" style={{ borderRadius: 12 }}>
-      <Table striped responsive style={{ fontSize: 16 }} hover className="primary-table">
+    <div className={surfaceClassName} style={embedded ? undefined : { borderRadius: 12 }}>
+      <Table responsive hover className="primary-table signal-table align-middle mb-0">
         <thead>
           <tr>
             {hasCheckboxes && (
-              <td className="border-0 fw-800 py-16" aria-label="Check Box">
+              <td className="border-0 fw-800" aria-label="Check Box">
                 <Form.Check
                   checked={$view?.value?.isSelectAllChecked}
                   onChange={(e) => {
@@ -102,7 +113,7 @@ const SignalTable = ({
             {headers.map(({ key, value, sortKey, isHidden }, idx) => (!isHidden ? (
               <td
                 key={key}
-                className="border-0 fw-800 text-nowrap py-16"
+                className="border-0 fw-800 text-nowrap"
                 role="button"
                 tabIndex={idx}
                 onClick={() => {
@@ -114,16 +125,18 @@ const SignalTable = ({
                     sortKey: isAscending ? undefined : sortKey,
                     sortDirection: isAscending ? undefined : isDescending ? 'asc' : 'desc',
                   });
-                  const params = filterToUrlParams
-                    ? filterToUrlParams($filter.value)
-                    : filterValueToUrlSearchParams($filter.value);
-                  window.history.pushState(null, '', `?${params.toString()}`);
-                  window.localStorage.setItem('filterQueryString', params.toString());
+                  if (syncUrl) {
+                    const params = filterToUrlParams
+                      ? filterToUrlParams($filter.value)
+                      : filterValueToUrlSearchParams($filter.value);
+                    window.history.pushState(null, '', `?${params.toString()}`);
+                    window.localStorage.setItem('filterQueryString', params.toString());
+                  }
                   onHeaderClick({ key, value, sortKey }, idx);
                 }}
               >
-                <b className="d-flex justify-content-start align-items-center">
-                  <span className={`${sortKey ? 'me-8' : ''}`}>{value}</span>
+                <b className="signal-table__header-label">
+                  <span>{value}</span>
                   {sortKey && (
                     <FontAwesomeIcon
                       icon={
@@ -133,8 +146,9 @@ const SignalTable = ({
                             : faSortDown
                           : faSort
                       }
-                      className="my-auto me-8"
+                      className="signal-table__sort-icon"
                       size="xs"
+                      fixedWidth
                     />
                   )}
                 </b>
@@ -143,7 +157,7 @@ const SignalTable = ({
             ))}
             {canFilterColumns && (
               <OverlayTrigger rootClose trigger="click" overlay={columnTogglerPopover}>
-                <td className="border-0 pe-24 py-16 cursor-pointer" aria-label="Column Filters">
+                <td className="border-0 pe-24 cursor-pointer" aria-label="Column Filters">
                   <div className="w-100 d-flex justify-content-end">
                     <FontAwesomeIcon icon={faGear} />
                   </div>
@@ -175,7 +189,7 @@ const SignalTable = ({
               className={rowClassName}
             >
               {hasCheckboxes && (
-                <td className="border-0 py-16">
+                <td className="border-0">
                   <Form.Check
                     checked={$view?.value?.selectedItems?.some(({ id }) => id === row.id)}
                     onClick={(e) => {
@@ -219,6 +233,11 @@ const SignalTable = ({
           currentPageItemsCount={currentPageItemsCount || 0}
           currentPage={currentPage}
           filterToUrlParams={filterToUrlParams}
+          syncUrl={syncUrl}
+          pageLimitControl={pageLimitControl}
+          tone={paginationTone}
+          entityName={paginationEntityName}
+          pageLabelFormat={paginationPageLabelFormat}
         />
       )}
     </div>
