@@ -29,8 +29,8 @@ $portfolio-surface-border: rgba($primary-100, 0.4);
 }
 
 .bg-gradient-secondary-primary-50 {
-  background: var(--Gradient1, linear-gradient(91deg, #F7FFD7 19.94%, #E1D4FF 94%));
-  background-size: 125% 125%;
+  background: var(--Gradient1, #{$pw-brand-gradient});
+  background-size: 100% 100%;
   background-position: 0 0;
 }
 
@@ -187,16 +187,64 @@ $portfolio-surface-border: rgba($primary-100, 0.4);
   flex: 1;
   padding: 0 0 24px;
   overflow-x: hidden;
+
+  // Lender workspace: no turquoise/info utility text (use neutrals for a11y).
+  .text-info,
+  .text-info-400,
+  .text-info-500,
+  .text-info-600,
+  .text-info-700,
+  .text-info-800,
+  .text-info-900 {
+    color: $dark-300 !important;
+  }
+
+  .text-info-50,
+  .text-info-100 {
+    color: $portfolio-table-body-text !important;
+  }
+
+  .text-info-200,
+  .text-info-300 {
+    color: $portfolio-table-header-text !important;
+  }
+}
+
+// Modals portaled to <body> — same neutral type (no turquoise info utilities).
+.modal {
+  .text-info {
+    color: $dark-300 !important;
+  }
+
+  .text-info-50,
+  .text-info-100 {
+    color: $grey-50 !important;
+  }
+
+  .text-info-200,
+  .text-info-300 {
+    color: $grey-100 !important;
+  }
+
+  .text-info-700,
+  .text-info-900 {
+    color: $dark-300 !important;
+  }
 }
 
 .portfolio-page {
-  padding-top: 16px;
+  padding-top: 0;
   padding-bottom: 16px;
 
   .shadow-sm,
   .shadow {
     box-shadow: none !important;
   }
+}
+
+// Entity detail: match list pages (no py-16 / py-md-24 top). Tighter under app-topbar.
+.app-content .portfolio-page.portfolio-page--detail {
+  padding-top: 16px;
 }
 
 .portfolio-kpi-grid {
@@ -382,7 +430,7 @@ $portfolio-surface-border: rgba($primary-100, 0.4);
 }
 
 .auth-page {
-  position: relative;
+  @include pw-marketing-page-background;
   width: 100%;
   min-height: 100vh;
   min-height: 100dvh;
@@ -390,13 +438,6 @@ $portfolio-surface-border: rgba($primary-100, 0.4);
   align-items: center;
   justify-content: center;
   padding: 24px 16px;
-  background: url('/auth-background.jpg') center center / cover no-repeat;
-  background-color: $light;
-
-  > * {
-    position: relative;
-    z-index: 1;
-  }
 }
 
 .auth-card {
@@ -763,7 +804,7 @@ $borrower-table-inset-x: $portfolio-table-inset-x;
     border-radius: 0;
     color: $dark-300;
     font-weight: 500;
-    padding: 6px 14px 10px;
+    padding: 10px 14px 12px;
     display: inline-flex;
     align-items: center;
     gap: 8px;
@@ -788,20 +829,32 @@ $borrower-table-inset-x: $portfolio-table-inset-x;
 }
 
 .borrower-list-tabs-bar {
+  position: relative;
+  z-index: 2;
   width: 100%;
   border-bottom: 1px solid rgba($primary-100, 0.5);
-  align-items: stretch;
-  overflow-x: auto;
-  overflow-y: visible;
+  align-items: flex-end;
+  // Do not set overflow-x here — paired with visible-y it still clips thick tab underlines.
+  overflow: visible;
+
+  > .flex-grow-1 {
+    display: flex;
+    align-items: flex-end;
+    min-width: 0;
+    overflow-x: auto;
+    overflow-y: visible;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+  }
 }
 
 .borrower-list-tabs-bar__actions {
   flex-shrink: 0;
   display: flex;
   align-items: center;
-  align-self: stretch;
-  gap: 2px;
-  padding-right: $borrower-table-inset-x;
+  align-self: flex-end;
+  gap: 8px;
+  padding: 0 $borrower-table-inset-x 12px 12px;
 }
 
 .borrower-list-toolbar-btn {
@@ -883,6 +936,11 @@ $borrower-detail-secondary-text: #5c5a60;
   .breadcrumb-item.active {
     color: $dark-400;
   }
+}
+
+.borrower-snapshot-metric__value--risk,
+.borrower-snapshot-metric__value--compliance {
+  gap: 2px;
 }
 
 .borrower-snapshot-metric__value-num {
@@ -1102,10 +1160,537 @@ $borrower-detail-secondary-text: #5c5a60;
 }
 
 .borrower-detail-tabs__content--embedded {
-  padding: 16px 16px 24px;
+  padding: 16px $portfolio-table-inset-x 24px;
+}
 
-  @include media-breakpoint-up(md) {
-    padding: 16px 24px 24px;
+// Guarantors (and similar card grids): individual cards on lavender — no outer white shell.
+.borrower-detail-tabs__content--canvas {
+  padding: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+.borrower-debt-service-tab {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+// White card on lavender canvas (tables, toolbars, debt service blocks, etc.).
+.borrower-detail-tab-card {
+  border: 1px solid $portfolio-surface-border;
+  border-radius: 12px;
+  overflow: hidden;
+  background: $white;
+  max-width: 100%;
+
+  .borrower-tab-panel-header {
+    padding: 16px $portfolio-table-inset-x 0;
+    margin-bottom: 0;
+  }
+
+  .borrower-tab-panel-header:has(+ .portfolio-table-shell--flush),
+  .borrower-tab-panel-header:has(+ .alert) {
+    margin-bottom: 0;
+
+    .borrower-tab-panel-header__divider {
+      margin-bottom: 0;
+    }
+  }
+
+  .borrower-tab-panel-header + .alert {
+    margin: 12px $portfolio-table-inset-x 0;
+  }
+
+  &.borrower-financials-tab > .borrower-financials-tab__toolbar {
+    padding: 16px $portfolio-table-inset-x 0;
+  }
+
+  .borrower-financials-tab__toolbar:has(+ .portfolio-table-shell--flush) {
+    margin-bottom: 12px;
+  }
+
+  .borrower-tab-empty {
+    padding: 12px $portfolio-table-inset-x 20px;
+  }
+
+  &__empty {
+    padding: 12px $portfolio-table-inset-x 20px;
+  }
+
+  // Full-bleed grey header within the card — do not negative-margin past the card (overflow clips).
+  &--flush-table .portfolio-table-shell--flush {
+    margin-left: 0;
+    margin-right: 0;
+    width: 100%;
+    max-width: 100%;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: transparent !important;
+    overflow-x: auto;
+  }
+
+  &--flush-table .primary-table {
+    width: 100%;
+    min-width: 640px;
+  }
+}
+
+.borrower-detail-workspace--split-panel {
+  // Tab underline + 16px lavender band (from --overview tabs-bar), then the white card — not flush against the rule.
+  .borrower-detail-content-panel.borrower-detail-tabs__content--embedded {
+    padding-top: 0;
+  }
+
+  .borrower-detail-content-panel {
+    border: 1px solid $portfolio-surface-border;
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  // Portfolio list tables inside the panel: full-bleed header band (matches Loans / Borrowers pages).
+  .portfolio-table-shell--flush {
+    margin-left: calc(-1 * #{$portfolio-table-inset-x});
+    margin-right: calc(-1 * #{$portfolio-table-inset-x});
+    width: calc(100% + #{2 * $portfolio-table-inset-x});
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+
+  // Section title / toolbar above a flush table — keep top inset only there.
+  .borrower-loans-tab > .borrower-tab-panel-header,
+  .borrower-triggers-tab > .borrower-tab-panel-header,
+  .borrower-triggers-tab > .alert,
+  .borrower-financials-tab > .borrower-financials-tab__toolbar,
+  .borrower-debt-service-tab > .borrower-debt-service-summary > .borrower-tab-panel-header,
+  .borrower-debt-service-tab > .borrower-tab-panel-header,
+  .borrower-documents-tab > .borrower-tab-panel-header,
+  .borrower-documents-tab > .borrower-documents-tab__table-toolbar {
+    padding-top: 16px;
+  }
+
+  .borrower-financials-tab__toolbar:has(+ .portfolio-table-shell--flush),
+  .borrower-documents-tab__table-toolbar:has(+ .portfolio-table-shell--flush) {
+    margin-bottom: 12px;
+  }
+
+  // No gap between panel header rule and grey thead when table follows immediately.
+  .borrower-tab-panel-header:has(+ .portfolio-table-shell--flush) {
+    margin-bottom: 0;
+
+    .borrower-tab-panel-header__divider {
+      margin-bottom: 0;
+    }
+  }
+
+}
+
+.borrower-tab-panel-header {
+  margin-bottom: 12px;
+
+  &__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    min-height: 32px;
+  }
+
+  &__title-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  &__title {
+    margin: 0;
+    font-family: $font-family-sans-serif;
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 1.3;
+    color: $dark;
+  }
+
+  &__count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 8px;
+    border-radius: 999px;
+    background: #f1efe8;
+    color: $dark-300;
+    font-family: $font-family-sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1;
+  }
+
+  &__meta {
+    margin-left: auto;
+    font-size: 13px;
+    color: $borrower-detail-secondary-text;
+
+    strong {
+      color: $dark;
+      font-weight: 600;
+    }
+  }
+
+  &__action {
+    flex-shrink: 0;
+  }
+
+  &__divider {
+    border: 0;
+    border-top: 1px solid rgba($primary-100, 0.45);
+    margin: 12px 0 0;
+    opacity: 1;
+  }
+}
+
+.borrower-tab-empty {
+  padding: 32px 0;
+  text-align: center;
+  font-size: 14px;
+}
+
+.borrower-loans-table__loan-type {
+  font-size: 13px;
+  color: $borrower-detail-secondary-text;
+  margin-top: 2px;
+}
+
+.borrower-trigger-change {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+
+  &--down {
+    background: rgba($danger, 0.1);
+    color: $danger-700;
+  }
+
+  &--up {
+    background: rgba($success, 0.12);
+    color: $success-800;
+  }
+
+  &--flat {
+    background: $grey-100;
+    color: $dark-300;
+  }
+}
+
+.borrower-financials-tab {
+  &__toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+
+  &__toolbar-start {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+
+  &__links-toggle {
+    &::after {
+      margin-left: 8px;
+    }
+
+    &--open,
+    &.show,
+    &[aria-expanded='true'] {
+      background: $white !important;
+      border-color: $grey-300 !important;
+      color: $dark-500 !important;
+      box-shadow: none !important;
+
+      &:hover,
+      &:focus {
+        background: $white !important;
+        border-color: $grey-400 !important;
+        color: $dark-500 !important;
+      }
+    }
+  }
+
+  &__links-menu {
+    min-width: 280px;
+    padding: 4px 6px 6px;
+    border-color: $portfolio-surface-border;
+  }
+
+  &__links-menu-header {
+    font-size: 12px;
+    font-weight: 400;
+    color: $borrower-detail-secondary-text;
+    padding: 8px 16px 6px;
+    white-space: normal;
+  }
+
+  &__links-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 36px;
+    margin: 2px 0;
+    padding: 8px 10px !important;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 400;
+    color: $dark;
+    line-height: 1.25;
+    cursor: pointer;
+
+    &:hover,
+    &:focus {
+      background: #f5f4f2 !important;
+      color: $dark !important;
+    }
+
+    &:active,
+    &.active {
+      background: #f5f4f2 !important;
+      color: $dark !important;
+    }
+  }
+
+  &__links-item-label {
+    flex: 1;
+    min-width: 0;
+    font-weight: 400;
+    color: $dark;
+  }
+
+  &__links-item-copy {
+    flex-shrink: 0;
+    font-size: 13px;
+    font-weight: 500;
+    color: $primary-700;
+  }
+
+  &__links-item-copied {
+    width: 100%;
+    font-size: 14px;
+    font-weight: 500;
+    color: $success-700;
+  }
+
+  &__documents {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  &__document-line {
+    font-size: 13px;
+    font-weight: 400;
+    color: $borrower-detail-secondary-text;
+    line-height: 1.35;
+  }
+
+  &__cell--emphasis {
+    font-weight: 600;
+    color: $dark;
+  }
+
+  &__enter-in-app {
+    color: $primary-700 !important;
+    font-size: 13px;
+    font-weight: 500;
+    text-decoration: none !important;
+
+    &:hover {
+      color: $primary-900 !important;
+      text-decoration: underline !important;
+    }
+  }
+}
+
+.borrower-guarantor-card {
+  border: 1px solid $portfolio-surface-border !important;
+  border-radius: 12px !important;
+  background: #fff !important;
+  box-shadow: none !important;
+
+  &__body {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 20px 24px !important;
+  }
+
+  &__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  &__header-main {
+    min-width: 0;
+  }
+
+  &__name {
+    margin: 0 0 4px;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.35;
+    color: $dark;
+  }
+
+  &__contact {
+    margin: 0;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.4;
+    color: $borrower-detail-secondary-text;
+  }
+
+  &__actions {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 12px;
+  }
+
+  &__action.detail-section-card-header__action {
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.3;
+  }
+
+  .detail-section-card-header__action.borrower-guarantor-card__action--edit {
+    color: #6b4fc2 !important;
+
+    &:hover {
+      color: darken(#6b4fc2, 8%) !important;
+    }
+  }
+
+  .detail-section-card-header__action.borrower-guarantor-card__action--delete {
+    color: $danger-600 !important;
+
+    &:hover {
+      color: $danger-700 !important;
+    }
+  }
+
+  &__divider {
+    margin: 0;
+    border: 0;
+    border-top: 1px solid #eeece9;
+    opacity: 1;
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 20px;
+  }
+
+  &__cta {
+    margin-top: 4px;
+    min-height: 42px;
+    padding: 10px 16px !important;
+    border: 1px solid #dedcd7 !important;
+    border-radius: 8px !important;
+    font-size: 13px;
+    font-weight: 500;
+    color: $dark !important;
+    background: #fff !important;
+    box-shadow: none !important;
+
+    &:hover {
+      background: #faf9f7 !important;
+      border-color: darken(#dedcd7, 6%) !important;
+      color: $dark !important;
+    }
+  }
+
+  &--add {
+    border-style: dashed !important;
+    cursor: pointer;
+    min-height: 220px;
+
+    .card-body {
+      color: $borrower-detail-secondary-text;
+    }
+  }
+
+  &__add-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    margin-bottom: 8px;
+    border-radius: 999px;
+    color: $primary-700;
+    font-size: 18px;
+  }
+
+  &__add-label {
+    color: $primary-700;
+    font-weight: 500;
+    font-size: 14px;
+  }
+}
+
+.borrower-guarantor-field {
+  &__label {
+    margin-bottom: 4px;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.35;
+    color: $borrower-detail-secondary-text;
+  }
+
+  &__value {
+    font-variant-numeric: tabular-nums;
+    color: $dark;
+  }
+
+  &__value--primary {
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+
+    * {
+      font-size: inherit !important;
+      font-weight: inherit !important;
+      line-height: inherit !important;
+      color: inherit !important;
+    }
+
+    .badge {
+      font-size: 11px !important;
+      font-weight: 400 !important;
+    }
+  }
+
+  &__value--secondary {
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.35;
   }
 }
 
@@ -1540,7 +2125,7 @@ $borrower-detail-secondary-text: #5c5a60;
 
   thead > tr > * {
     font-size: 13px;
-    font-weight: 600;
+    font-weight: 500;
     padding: 10px 12px !important;
     vertical-align: middle;
   }
@@ -1586,12 +2171,24 @@ $borrower-detail-secondary-text: #5c5a60;
 .portfolio-table-view-link {
   font-size: 13px;
   font-weight: 500;
-  color: $primary-700 !important;
+  color: #6b4fc2 !important;
   text-decoration: none !important;
+  box-shadow: none !important;
 
   &:hover {
-    color: $primary-900 !important;
+    color: darken(#6b4fc2, 8%) !important;
     text-decoration: underline !important;
+  }
+
+  &:focus {
+    outline: none;
+    box-shadow: none !important;
+  }
+
+  &:focus-visible {
+    outline: 2px solid rgba(#6b4fc2, 0.4);
+    outline-offset: 2px;
+    border-radius: 2px;
   }
 }
 
@@ -1638,15 +2235,13 @@ $borrower-detail-secondary-text: #5c5a60;
   font-weight: 400;
 }
 
-$portfolio-table-header-bg: #f3f2f6;
 $loans-table-cell-px: 16px;
 $loans-table-liquidity-view-gap: 24px;
 
 .portfolio-table-shell .primary-table {
   thead td,
   thead th {
-    background-color: $portfolio-table-header-bg !important;
-    border-bottom: 1px solid rgba($primary-100, 0.45) !important;
+    border-bottom: 1px solid $portfolio-table-row-border !important;
   }
 }
 
@@ -1656,7 +2251,7 @@ $loans-table-liquidity-view-gap: 24px;
   thead > tr > * {
     font-size: 12px;
     font-weight: 500;
-    color: $dark-300;
+    color: $portfolio-table-header-text;
     padding: 10px $loans-table-cell-px !important;
     vertical-align: middle;
   }
@@ -1664,7 +2259,7 @@ $loans-table-liquidity-view-gap: 24px;
   thead .signal-table__header-label,
   thead .signal-table__header-label b {
     font-weight: 500;
-    color: $dark-300;
+    color: $portfolio-table-header-text;
   }
 
   tbody > tr > td {
@@ -1699,6 +2294,534 @@ $loans-table-liquidity-view-gap: 24px;
     width: 100%;
   }
 }
+
+@mixin borrower-detail-table-right-cols($cols...) {
+  @each $col in $cols {
+    .primary-table thead > tr > td:nth-child(#{$col}),
+    .primary-table tbody > tr > td:nth-child(#{$col}) {
+      text-align: right;
+
+      .signal-table__header-label {
+        justify-content: flex-end;
+        width: 100%;
+      }
+    }
+  }
+}
+
+// Borrower detail → Loans tab (7 columns). Do not use loans-list-shell — it targets the 8-col Loans page.
+.borrower-loans-table-shell {
+  .primary-table {
+    width: 100%;
+    table-layout: fixed;
+    font-size: 14px;
+
+    thead > tr > * {
+      font-size: 12px;
+      font-weight: 500;
+      color: $portfolio-table-header-text;
+      padding: 10px $loans-table-cell-px !important;
+      vertical-align: middle;
+      white-space: normal !important;
+    }
+
+    tbody > tr > td {
+      font-size: 14px;
+      font-weight: 400;
+      padding: 10px $loans-table-cell-px !important;
+      vertical-align: middle;
+    }
+
+    thead .signal-table__header-label,
+    thead .signal-table__header-label b {
+      font-weight: 500;
+      color: $portfolio-table-header-text;
+    }
+
+    .borrower-loans-col--loan {
+      width: 19%;
+    }
+
+    .borrower-loans-col--data {
+      width: calc(81% / 6);
+    }
+  }
+}
+
+.borrower-detail-loans-table {
+  .primary-table thead > tr > td,
+  .primary-table tbody > tr > td {
+    text-align: left !important;
+
+    .signal-table__header-label {
+      justify-content: flex-start !important;
+      width: 100%;
+    }
+  }
+
+  .primary-table thead > tr > td:last-child,
+  .primary-table tbody > tr > td:last-child {
+    text-align: right !important;
+
+    .signal-table__header-label {
+      justify-content: flex-end !important;
+    }
+  }
+
+  .borrower-loans-table__loan-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    min-height: 100%;
+  }
+
+  .borrower-loans-table__actions {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .loans-table-watch-score--high-risk {
+    color: #a32d2d;
+
+    .loans-table-watch-score__num,
+    .loans-table-watch-score__label {
+      color: #a32d2d;
+    }
+
+    .loans-table-watch-score__label {
+      font-size: 12px;
+      font-weight: 400;
+    }
+  }
+}
+
+.borrower-triggers-table-shell {
+  .primary-table {
+    width: 100%;
+    table-layout: fixed;
+    font-size: 14px;
+
+    thead > tr > * {
+      font-size: 12px;
+      font-weight: 500;
+      color: $portfolio-table-header-text;
+      padding: 10px $loans-table-cell-px !important;
+      vertical-align: middle;
+      white-space: normal !important;
+    }
+
+    tbody > tr > td {
+      font-size: 14px;
+      font-weight: 400;
+      padding: 10px $loans-table-cell-px !important;
+      vertical-align: middle;
+    }
+
+    thead .signal-table__header-label,
+    thead .signal-table__header-label b {
+      font-weight: 500;
+      color: $portfolio-table-header-text;
+    }
+
+    .borrower-triggers-col--metric {
+      width: 58%;
+    }
+
+    .borrower-triggers-col--value {
+      width: calc(42% / 3);
+    }
+  }
+}
+
+.borrower-triggers-tab__subtitle {
+  margin: 4px 0 0;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.35;
+  color: #5c5a60;
+}
+
+.borrower-detail-triggers-table {
+  .primary-table thead > tr > td:first-child,
+  .primary-table tbody > tr > td:first-child {
+    text-align: left !important;
+
+    .signal-table__header-label {
+      justify-content: flex-start !important;
+      width: 100%;
+    }
+  }
+
+  .primary-table thead > tr > td:nth-child(n + 2),
+  .primary-table tbody > tr > td:nth-child(n + 2) {
+    text-align: right !important;
+
+    .signal-table__header-label {
+      justify-content: flex-end !important;
+      width: 100%;
+    }
+  }
+
+  .borrower-triggers-table__current {
+    font-weight: 600;
+    color: $dark;
+  }
+
+  .borrower-triggers-table__change-cell {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  tbody tr:hover > td {
+    background: transparent !important;
+  }
+}
+
+.borrower-detail-financials-table {
+  @include borrower-detail-table-right-cols(4, 5, 6, 7);
+
+  .table-pagination-footer {
+    padding-left: $loans-table-cell-px !important;
+    padding-right: $loans-table-cell-px !important;
+  }
+}
+
+.borrower-debt-table-shell {
+  .primary-table {
+    width: 100%;
+    table-layout: fixed;
+    font-size: 14px;
+    line-height: 1.35;
+
+    thead > tr > * {
+      font-size: 12px;
+      font-weight: 500;
+      color: $portfolio-table-header-text;
+      padding: 10px $loans-table-cell-px !important;
+      vertical-align: middle;
+      white-space: normal !important;
+      line-height: 1.35;
+    }
+
+    tbody > tr > td {
+      font-size: 14px;
+      font-weight: 400;
+      padding: 10px $loans-table-cell-px !important;
+      vertical-align: middle;
+      line-height: 1.35;
+    }
+
+    thead > tr > *:first-child,
+    tbody > tr > td:first-child,
+    thead > tr > *:last-child,
+    tbody > tr > td:last-child {
+      padding-left: $loans-table-cell-px !important;
+      padding-right: $loans-table-cell-px !important;
+    }
+
+    thead .signal-table__header-label,
+    thead .signal-table__header-label b {
+      font-weight: 500;
+      color: $portfolio-table-header-text;
+    }
+
+    .portfolio-table-view-link.btn,
+    .detail-section-card-header__action.btn {
+      line-height: 1.35;
+      padding: 0 !important;
+      border: 0;
+      vertical-align: middle;
+    }
+
+    tbody tr:hover > td {
+      background: $white !important;
+    }
+  }
+}
+
+// Debt service — same alignment as Borrower Loans: data left, actions right only.
+.borrower-detail-debt-summary-table {
+  .primary-table thead > tr > td,
+  .primary-table tbody > tr > td {
+    text-align: left !important;
+
+    .signal-table__header-label {
+      justify-content: flex-start !important;
+      width: 100%;
+    }
+  }
+
+  .borrower-debt-col--period {
+    width: 22%;
+  }
+
+  .borrower-debt-col--metric {
+    width: calc(58% / 4);
+  }
+
+  .borrower-debt-col--status {
+    width: 20%;
+  }
+
+  .borrower-debt-summary-table__status-cell {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+  }
+}
+
+.borrower-detail-debt-history-table {
+  .primary-table thead > tr > td,
+  .primary-table tbody > tr > td {
+    text-align: left !important;
+
+    .signal-table__header-label {
+      justify-content: flex-start !important;
+      width: 100%;
+    }
+  }
+
+  .primary-table thead > tr > td:last-child,
+  .primary-table tbody > tr > td:last-child {
+    text-align: right !important;
+
+    .signal-table__header-label {
+      justify-content: flex-end !important;
+      width: 100%;
+    }
+  }
+
+  .borrower-debt-col--date {
+    width: 14%;
+  }
+
+  .borrower-debt-col--amount {
+    width: 16%;
+  }
+
+  .borrower-debt-col--debts {
+    width: 8%;
+  }
+
+  .borrower-debt-col--submitted {
+    width: 34%;
+  }
+
+  .borrower-debt-col--actions {
+    width: 12%;
+  }
+
+  .borrower-debt-history-table__submitted-by {
+    display: block;
+    text-align: left;
+    line-height: 1.35;
+    word-break: break-word;
+  }
+
+  .borrower-debt-history-table__actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+  }
+}
+
+.borrower-detail-documents-table {
+  .table-pagination-footer {
+    padding-left: $portfolio-table-inset-x !important;
+    padding-right: $portfolio-table-inset-x !important;
+  }
+}
+
+.portfolio-table-footer {
+  padding: 12px 16px !important;
+  border-top: 1px solid #EEECE9 !important;
+  background: $white;
+}
+
+.portfolio-table-footer__summary,
+.portfolio-table-footer__pager-label,
+.portfolio-table-footer__page-limit-label {
+  font-size: 13px;
+  font-weight: 400;
+  color: #5c5a60;
+}
+
+.portfolio-table-footer__controls {
+  gap: 16px;
+}
+
+.portfolio-table-footer__pager {
+  gap: 8px;
+}
+
+.portfolio-table-footer__pager-btn {
+  box-sizing: border-box;
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #DEDCD7;
+  border-radius: 50%;
+  background: $white;
+  color: $dark-300;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+
+  &:hover:not(:disabled) {
+    background: #faf9f7;
+    border-color: darken(#DEDCD7, 6%);
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+
+  &:focus {
+    outline: none;
+  }
+
+  &:focus-visible {
+    outline: 2px solid rgba($primary-600, 0.35);
+    outline-offset: 2px;
+  }
+}
+
+.portfolio-table-footer__pager-icon {
+  font-size: 11px;
+}
+
+.portfolio-table-footer__page-limit {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  cursor: pointer;
+}
+
+.portfolio-table-footer__page-limit-label {
+  white-space: nowrap;
+}
+
+.portfolio-table-footer__page-limit-select {
+  appearance: none;
+  box-sizing: border-box;
+  height: 28px;
+  min-width: 52px;
+  padding: 0 24px 0 8px;
+  margin: 0;
+  border: 1px solid #DEDCD7;
+  border-radius: 6px;
+  background-color: $white;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath fill='%23666' d='M1 1l4 4 4-4' stroke='%23666' stroke-width='1' fill='none'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 8px center;
+  font-size: 13px;
+  font-weight: 400;
+  color: #5c5a60;
+  cursor: pointer;
+  line-height: 1.25;
+
+  &:focus {
+    outline: none;
+    box-shadow: none;
+  }
+
+  &:focus-visible {
+    outline: 2px solid rgba(#5c5a60, 0.35);
+    outline-offset: 2px;
+  }
+}
+
+.borrowers-list-shell {
+  .primary-table {
+    tbody > tr > td {
+      padding-top: 12px !important;
+      padding-bottom: 12px !important;
+    }
+  }
+
+  .borrowers-table-name-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .borrowers-table-name-cell__title {
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.35;
+    color: $dark-500;
+  }
+
+  .borrowers-table-name-cell__meta {
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.35;
+    color: #5c5a60;
+  }
+
+  .borrowers-table-balance {
+    display: block;
+    width: 100%;
+    text-align: right;
+  }
+
+  .borrowers-table-view-link {
+    font-weight: 500;
+  }
+}
+
+.borrower-documents-table__cell {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+  max-width: 420px;
+}
+
+.borrower-documents-table__pdf-badge {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 36px;
+  border-radius: 4px;
+  background: #fde8e8;
+  color: #c53030;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1;
+}
+
+.borrower-documents-table__text {
+  min-width: 0;
+}
+
+.borrower-documents-table__title {
+  font-size: 14px;
+  font-weight: 600;
+  color: $dark;
+  line-height: 1.35;
+}
+
+.borrower-documents-table__filename {
+  font-size: 13px;
+  font-weight: 400;
+  color: $borrower-detail-secondary-text;
+  line-height: 1.35;
+  word-break: break-word;
+}
+
 
 .loans-table-watch-score {
   font-size: 14px;
@@ -1740,7 +2863,8 @@ $loans-table-liquidity-view-gap: 24px;
 .portfolio-table-shell,
 .borrower-table-shell {
   .borrower-list-tabs-bar {
-    padding-top: 4px;
+    padding-top: 12px;
+    padding-bottom: 0;
   }
 
   .borrower-list-tabs {
@@ -1825,14 +2949,6 @@ $loans-table-liquidity-view-gap: 24px;
   word-break: break-word;
 }
 
-.managers-table-status-pill {
-  font-size: 12px !important;
-  padding: 0.35em 0.65em !important;
-  background-color: $grey-50 !important;
-  color: $dark-400 !important;
-  border: 0;
-}
-
 .managers-table-shell .primary-table thead > tr > td:nth-child(4),
 .managers-table-shell .primary-table thead > tr > td:nth-child(5),
 .managers-table-shell .primary-table tbody > tr > td:nth-child(4),
@@ -1848,17 +2964,28 @@ $loans-table-liquidity-view-gap: 24px;
 .managers-table-shell .primary-table thead > tr > * {
   font-size: 12px;
   font-weight: 500;
-  color: $dark-300;
+  color: $portfolio-table-header-text;
 }
 
 .managers-table-shell .primary-table thead .signal-table__header-label,
 .managers-table-shell .primary-table thead .signal-table__header-label b {
   font-weight: 500;
-  color: $dark-300;
+  color: $portfolio-table-header-text;
 }
 
 .borrower-detail-workspace--panel .borrower-detail-tabs__content--embedded .primary-table {
   @include portfolio-primary-table-density;
+}
+
+// Debt service tables bring their own inset + row rhythm (do not mix with portfolio-primary-table-density).
+.borrower-detail-workspace--panel .borrower-detail-tabs__content--embedded .borrower-debt-table-shell .primary-table {
+  thead > tr > *,
+  tbody > tr > td {
+    padding-top: 10px !important;
+    padding-bottom: 10px !important;
+    padding-left: $loans-table-cell-px !important;
+    padding-right: $loans-table-cell-px !important;
+  }
 }
 
 .detail-section-card__content .primary-table {
@@ -1901,6 +3028,11 @@ $loans-table-liquidity-view-gap: 24px;
   gap: 6px;
   line-height: 1.35;
   font-weight: inherit;
+
+  &--end {
+    justify-content: flex-end;
+    width: 100%;
+  }
 }
 
 .signal-table__sort-icon {
@@ -1924,14 +3056,103 @@ $loans-table-liquidity-view-gap: 24px;
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: $white;
-  border: 1px solid rgba($primary-200, 0.8);
+  background: #e8e8ec;
+  border: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   font-size: 12px;
-  font-weight: 700;
-  color: $primary-800;
+  font-weight: 600;
+  color: #5c5a60;
+}
+
+.app-account-dropdown__toggle {
+  padding: 0 !important;
+  border: none !important;
+  box-shadow: none !important;
+  line-height: 1;
+  vertical-align: middle;
+
+  &::after {
+    display: none !important;
+    content: none !important;
+  }
+}
+
+.app-account-dropdown__menu {
+  min-width: 260px;
+  padding: 0 !important;
+  margin-top: 8px;
+  border: 1px solid rgba($primary-100, 0.55);
+  border-radius: 10px;
+  box-shadow: 0 8px 28px rgba(30, 20, 50, 0.1);
+  overflow: hidden;
+}
+
+.app-account-dropdown__header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px !important;
+  white-space: normal;
+  background: $white;
+}
+
+.app-account-dropdown__avatar {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #e8e8ec;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 600;
+  color: #5c5a60;
+}
+
+.app-account-dropdown__name {
+  font-size: 14px;
+  font-weight: 600;
+  color: $dark;
+  line-height: 1.35;
+}
+
+.app-account-dropdown__email {
+  font-size: 13px;
+  font-weight: 400;
+  color: #5c5a60;
+  line-height: 1.35;
+}
+
+.app-account-dropdown__divider {
+  margin: 0;
+  border-color: rgba($primary-100, 0.45);
+  opacity: 1;
+}
+
+.app-account-dropdown__item {
+  padding: 12px 16px;
+  font-size: 14px;
+  font-weight: 400;
+  color: $dark;
+
+  &:hover,
+  &:focus {
+    background: rgba($grey-100, 0.85);
+    color: $dark;
+  }
+}
+
+.app-account-dropdown__logout {
+  color: #b42318 !important;
+
+  &:hover,
+  &:focus {
+    background: rgba(#dc3545, 0.06) !important;
+    color: #b42318 !important;
+  }
 }
 
 .app-topbar__org-pill {

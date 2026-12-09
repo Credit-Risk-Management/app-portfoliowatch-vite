@@ -1,8 +1,11 @@
 import { useEffectAsync } from '@fyclabs/tools-fyc-react/utils';
-import { Table, Badge, Button, Dropdown, ButtonGroup } from 'react-bootstrap';
-import { faPlus, faTimes, faEllipsisV, faPaperPlane } from '@fortawesome/free-solid-svg-icons';
+import { Table, Button } from 'react-bootstrap';
+import { faPlus, faTimes, faTrash, faPaperPlane, faUserSlash, faUserCheck } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { $users, $settingsView, $user } from '@src/signals';
+import DetailSectionCard from '@src/components/global/DetailSectionCard/DetailSectionCard';
+import ContextMenu from '@src/components/global/ContextMenu';
+import UniversalModal from '@src/components/global/UniversalModal';
 import {
   fetchUsers,
   handleResendInvitation,
@@ -13,8 +16,35 @@ import {
 } from '@src/components/views/Users/_helpers/users.events';
 import * as consts from '@src/components/views/Users/_helpers/users.consts';
 import * as helpers from '@src/components/views/Users/_helpers/users.helpers';
-import UniversalCard from '@src/components/global/UniversalCard';
-import UniversalModal from '@src/components/global/UniversalModal';
+
+const RolePill = ({ role }) => (
+  <span
+    className={`account-user-pill ${role === 'ADMIN' ? 'account-user-pill--admin' : 'account-user-pill--user'}`}
+  >
+    {helpers.getRoleLabel(role)}
+  </span>
+);
+
+const MemberStatusPill = ({ isSuspended }) => (
+  <span
+    className={`account-user-pill ${isSuspended ? 'account-user-pill--suspended' : 'account-user-pill--active'}`}
+  >
+    {isSuspended ? 'Suspended' : 'Active'}
+  </span>
+);
+
+const InvitationStatusPill = ({ label }) => {
+  const modifier = label === 'Pending'
+    ? 'account-user-pill--pending'
+    : label === 'Expired'
+      ? 'account-user-pill--expired'
+      : 'account-user-pill--accepted';
+  return (
+    <span className={`account-user-pill ${modifier}`}>
+      {label}
+    </span>
+  );
+};
 
 const UsersInvitationsTab = () => {
   useEffectAsync(async () => {
@@ -102,180 +132,184 @@ const UsersInvitationsTab = () => {
     switch (type) {
       case 'suspend':
         return {
-          title: 'Suspend User',
+          title: 'Suspend user',
           message: `Are you sure you want to suspend ${userName}? They will no longer be able to access the application.`,
-          btnClass: 'bg-warning-200 border-warning-900 text-warning-900',
+          rightBtnClass: 'pw-btn pw-btn--primary',
           btnText: 'Suspend',
         };
       case 'unsuspend':
         return {
-          title: 'Unsuspend User',
+          title: 'Unsuspend user',
           message: `Are you sure you want to unsuspend ${userName}? They will regain access to the application.`,
-          btnClass: 'bg-success-200 border-success-900 text-success-900',
+          rightBtnClass: 'pw-btn pw-btn--primary',
           btnText: 'Unsuspend',
         };
       case 'delete':
         return {
-          title: 'Delete User',
+          title: 'Delete user',
           message: `Are you sure you want to delete ${userName}? This action cannot be undone and will permanently remove all their data.`,
-          btnClass: 'bg-danger-200 border-danger-900 text-danger-900',
+          rightBtnClass: 'pw-btn pw-btn--danger',
           btnText: 'Delete',
         };
       default:
-        return { title: '', message: '', btnClass: '', btnText: '' };
+        return { title: '', message: '', rightBtnClass: 'pw-btn pw-btn--primary', btnText: '' };
     }
   };
 
   const modalContent = getModalContent();
 
+  const inviteAction = (
+    <Button
+      type="button"
+      variant="primary"
+      className="pw-btn pw-btn--primary"
+      size="sm"
+      onClick={() => $settingsView.update({ showInviteModal: true })}
+    >
+      <FontAwesomeIcon icon={faPlus} className="me-8" />
+      Invite user
+    </Button>
+  );
+
   return (
     <>
-      <UniversalCard headerText="Organization Users" className="mb-24">
-        <div className="d-flex justify-content-end align-items-center mb-24">
-          <Button
-            variant="primary-400"
-            size="sm"
-            onClick={() => $settingsView.update({ showInviteModal: true })}
-            className="align-self-end"
-          >
-            <FontAwesomeIcon icon={faPlus} className="me-8" />
-            Invite User
-          </Button>
-        </div>
-        <Table hover striped responsive className="primary-table text-info-100">
-          <thead>
-            <tr>
-              {consts.TABLE_HEADERS.map((header) => (
-                <th key={header.key} className="bg-info-700 text-light">{header.label}</th>
-              ))}
-              <th className="bg-info-700 text-light">Status</th>
-              <th className="bg-info-700 text-light">Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {members.length === 0 ? (
+      <DetailSectionCard
+        title="Organization users"
+        action={inviteAction}
+        className="mb-16"
+        contentClassName="account-users-table-content p-0"
+      >
+        <div className="table-responsive">
+          <Table hover className="primary-table signal-table align-middle mb-0">
+            <thead>
               <tr>
-                <td colSpan={consts.TABLE_HEADERS.length + 2} className="text-center">
-                  No members found
-                </td>
+                {consts.TABLE_HEADERS.map((header) => (
+                  <th key={header.key}>{header.label}</th>
+                ))}
+                <th>Status</th>
+                <th className="text-end">Actions</th>
               </tr>
-            ) : (
-              members.map((member) => (
-                <tr key={member.id}>
-                  <td>{member.user?.name || '-'}</td>
-                  <td>{member.user?.email || '-'}</td>
-                  <td>
-                    <Badge bg={member.role === 'ADMIN' ? 'primary' : 'warning-600'}>
-                      {helpers.getRoleLabel(member.role)}
-                    </Badge>
-                  </td>
-                  <td>{helpers.formatDate(member.createdAt)}</td>
-                  <td>
-                    {member.isSuspended ? (
-                      <Badge bg="danger">Suspended</Badge>
-                    ) : (
-                      <Badge bg="success-700">Active</Badge>
-                    )}
-                  </td>
-                  <td>
-                    {member.userId !== currentUserId && (
-                      <Dropdown>
-                        <Dropdown.Toggle variant="outline-secondary" size="sm" id={`dropdown-${member.id}`}>
-                          <FontAwesomeIcon icon={faEllipsisV} />
-                        </Dropdown.Toggle>
-
-                        <Dropdown.Menu>
-                          {member.isSuspended ? (
-                            <Dropdown.Item
-                              onClick={() => handleUnsuspendClick(member.userId, member.user?.name)}
-                            >
-                              Unsuspend
-                            </Dropdown.Item>
-                          ) : (
-                            <Dropdown.Item
-                              onClick={() => handleSuspendClick(member.userId, member.user?.name)}
-                            >
-                              Suspend
-                            </Dropdown.Item>
-                          )}
-                          <Dropdown.Divider />
-                          <Dropdown.Item
-                            onClick={() => handleDeleteClick(member.userId, member.user?.name)}
-                            className="text-danger"
-                          >
-                            Delete User
-                          </Dropdown.Item>
-                        </Dropdown.Menu>
-                      </Dropdown>
-                    )}
+            </thead>
+            <tbody>
+              {members.length === 0 ? (
+                <tr>
+                  <td colSpan={consts.TABLE_HEADERS.length + 2} className="text-center text-muted py-24">
+                    No members found
                   </td>
                 </tr>
-              ))
-            )}
-          </tbody>
-        </Table>
-      </UniversalCard>
+              ) : (
+                members.map((member) => (
+                  <tr key={member.id}>
+                    <td className="fw-medium text-dark">{member.user?.name || '—'}</td>
+                    <td>{member.user?.email || '—'}</td>
+                    <td>
+                      <RolePill role={member.role} />
+                    </td>
+                    <td>{helpers.formatDate(member.createdAt)}</td>
+                    <td>
+                      <MemberStatusPill isSuspended={member.isSuspended} />
+                    </td>
+                    <td className="text-end">
+                      {member.userId !== currentUserId && (
+                        <ContextMenu
+                          tone="light"
+                          items={[
+                            member.isSuspended
+                              ? { label: 'Unsuspend', icon: faUserCheck, action: 'unsuspend' }
+                              : { label: 'Suspend', icon: faUserSlash, action: 'suspend' },
+                            { label: 'Delete user', icon: faTrash, action: 'delete' },
+                          ]}
+                          onItemClick={(item) => {
+                            if (item.action === 'suspend') {
+                              handleSuspendClick(member.userId, member.user?.name);
+                            } else if (item.action === 'unsuspend') {
+                              handleUnsuspendClick(member.userId, member.user?.name);
+                            } else if (item.action === 'delete') {
+                              handleDeleteClick(member.userId, member.user?.name);
+                            }
+                          }}
+                        />
+                      )}
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </Table>
+        </div>
+      </DetailSectionCard>
 
-      <UniversalCard headerText="Pending Invitations">
-        <Table striped bordered hover responsive className="primary-table text-info-100">
-          <thead>
-            <tr>
-              {consts.INVITATION_TABLE_HEADERS.map((header) => (
-                <th key={header.key} className="bg-info-700 text-light">{header.label}</th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {invitations.length === 0 ? (
+      <DetailSectionCard
+        title="Pending invitations"
+        contentClassName="account-users-table-content p-0"
+      >
+        <div className="table-responsive">
+          <Table hover className="primary-table signal-table align-middle mb-0">
+            <thead>
               <tr>
-                <td colSpan={consts.INVITATION_TABLE_HEADERS.length} className="text-center">
-                  No pending invitations
-                </td>
+                {consts.INVITATION_TABLE_HEADERS.filter((h) => h.key !== 'actions').map((header) => (
+                  <th key={header.key}>{header.label}</th>
+                ))}
+                <th className="text-end">Actions</th>
               </tr>
-            ) : (
-              invitations
-                .filter((inv) => !inv.acceptedAt)
-                .map((invitation) => {
-                  const status = helpers.getInvitationStatus(invitation);
-                  return (
-                    <tr key={invitation.id}>
-                      <td>{invitation.email}</td>
-                      <td>
-                        <Badge bg={invitation.role === 'ADMIN' ? 'primary' : 'secondary'}>
-                          {helpers.getRoleLabel(invitation.role)}
-                        </Badge>
-                      </td>
-                      <td>{helpers.formatDate(invitation.createdAt)}</td>
-                      <td>
-                        <Badge bg={status.variant}>{status.label}</Badge>
-                      </td>
-                      <td>
-                        {status.label === 'Pending' && (
-                          <ButtonGroup size="sm">
-                            <Button
-                              variant="outline-primary"
-                              onClick={() => handleResendInvitation(invitation.id)}
-                              title="Resend invitation email"
-                            >
-                              <FontAwesomeIcon icon={faPaperPlane} /> Resend
-                            </Button>
-                            <Button
-                              variant="outline-danger"
-                              onClick={() => handleRevokeInvitation(invitation.id)}
-                              title="Revoke invitation"
-                            >
-                              <FontAwesomeIcon icon={faTimes} /> Revoke
-                            </Button>
-                          </ButtonGroup>
-                        )}
-                      </td>
-                    </tr>
-                  );
-                })
-            )}
-          </tbody>
-        </Table>
-      </UniversalCard>
+            </thead>
+            <tbody>
+              {invitations.filter((inv) => !inv.acceptedAt).length === 0 ? (
+                <tr>
+                  <td colSpan={consts.INVITATION_TABLE_HEADERS.length} className="text-center text-muted py-24">
+                    No pending invitations
+                  </td>
+                </tr>
+              ) : (
+                invitations
+                  .filter((inv) => !inv.acceptedAt)
+                  .map((invitation) => {
+                    const status = helpers.getInvitationStatus(invitation);
+                    return (
+                      <tr key={invitation.id}>
+                        <td>{invitation.email}</td>
+                        <td>
+                          <RolePill role={invitation.role} />
+                        </td>
+                        <td>{helpers.formatDate(invitation.createdAt)}</td>
+                        <td>
+                          <InvitationStatusPill label={status.label} />
+                        </td>
+                        <td className="text-end">
+                          {status.label === 'Pending' ? (
+                            <div className="d-inline-flex flex-wrap justify-content-end gap-8">
+                              <Button
+                                type="button"
+                                variant="outline-secondary"
+                                className="pw-btn pw-btn--secondary"
+                                size="sm"
+                                onClick={() => handleResendInvitation(invitation.id)}
+                                title="Resend invitation email"
+                              >
+                                <FontAwesomeIcon icon={faPaperPlane} className="me-8" />
+                                Resend
+                              </Button>
+                              <Button
+                                type="button"
+                                variant="outline-danger"
+                                size="sm"
+                                onClick={() => handleRevokeInvitation(invitation.id)}
+                                title="Revoke invitation"
+                              >
+                                <FontAwesomeIcon icon={faTimes} className="me-8" />
+                                Revoke
+                              </Button>
+                            </div>
+                          ) : null}
+                        </td>
+                      </tr>
+                    );
+                  })
+              )}
+            </tbody>
+          </Table>
+        </div>
+      </DetailSectionCard>
 
       <UniversalModal
         show={confirmModal.show}
@@ -283,9 +317,10 @@ const UsersInvitationsTab = () => {
         headerText={modalContent.title}
         size="md"
         leftBtnText="Cancel"
+        leftBtnClass="pw-btn pw-btn--secondary"
         leftBtnOnClick={handleCloseModal}
         rightBtnText={modalContent.btnText}
-        rightBtnClass={modalContent.btnClass}
+        rightBtnClass={modalContent.rightBtnClass}
         rightBtnOnClick={handleConfirmAction}
       >
         <p className="mb-0">{modalContent.message}</p>

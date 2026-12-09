@@ -1,13 +1,49 @@
-import { Card, Row, Col, Button } from 'react-bootstrap';
+import { Row, Col, Button, Card } from 'react-bootstrap';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faArrowRight, faPlus, faEdit, faTrash } from '@fortawesome/free-solid-svg-icons';
+import { faPlus } from '@fortawesome/free-solid-svg-icons';
 import { useNavigate } from 'react-router-dom';
 import { $borrower } from '@src/consts/consts';
 import { formatCurrency } from '@src/utils/formatCurrency';
 import { GuarantorNetWorthWithMemoFlag } from '@src/components/views/GuarantorDetails/_utils/GuarantorNetWorthWithMemoFlag';
 import { getLatestGuarantorFinancial } from '@src/components/views/GuarantorDetails/_utils/guarantorFinancialsSource.helpers';
 import { openDeleteGuarantorConfirmFromBorrowerTab } from '@src/components/views/GuarantorDetails/_helpers/guarantorDetails.events';
+import { BorrowerDetailCardHeaderAction } from '../../BorrowerDetailCard/BorrowerDetailCard';
 import * as guarantorModalEvents from './_helpers/guarantorModal.events';
+
+const GuarantorField = ({ label, children, emphasis = 'secondary' }) => (
+  <div className="borrower-guarantor-field">
+    <div className="borrower-guarantor-field__label">{label}</div>
+    <div className={`borrower-guarantor-field__value borrower-guarantor-field__value--${emphasis}`}>
+      {children}
+    </div>
+  </div>
+);
+
+function formatGuarantorContactLine(guarantor) {
+  return [guarantor.email, guarantor.phone].filter(Boolean).join(' · ');
+}
+
+const AddGuarantorCard = ({ onClick, subtitle = 'Add guarantor' }) => (
+  <Card
+    className="borrower-guarantor-card borrower-guarantor-card--add h-100"
+    role="button"
+    tabIndex={0}
+    onClick={onClick}
+    onKeyDown={(e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        onClick();
+      }
+    }}
+  >
+    <Card.Body className="d-flex flex-column align-items-center justify-content-center text-center py-32">
+      <span className="borrower-guarantor-card__add-icon" aria-hidden>
+        <FontAwesomeIcon icon={faPlus} />
+      </span>
+      <span className="borrower-guarantor-card__add-label">{subtitle}</span>
+    </Card.Body>
+  </Card>
+);
 
 export function BorrowerGuarantorsTab() {
   const navigate = useNavigate();
@@ -21,7 +57,7 @@ export function BorrowerGuarantorsTab() {
 
   if ($borrower.value.isLoading) {
     return (
-      <div className="text-info-100 fw-200">Loading borrower guarantors...</div>
+      <div className="borrower-tab-empty text-muted">Loading guarantors…</div>
     );
   }
 
@@ -30,163 +66,90 @@ export function BorrowerGuarantorsTab() {
 
   if (isEmpty) {
     return (
-      <Row className="g-4">
+      <Row className="g-3 borrower-guarantors-tab">
         <Col xs={12} md={8} lg={6}>
-          <Card
-            className="bg-info-800 border-info-600 border-dashed h-100 cursor-pointer"
-            role="button"
-            tabIndex={0}
+          <AddGuarantorCard
             onClick={guarantorModalEvents.openAddBorrowerGuarantorModal}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                guarantorModalEvents.openAddBorrowerGuarantorModal();
-              }
-            }}
-          >
-            <Card.Body className="d-flex flex-column align-items-center justify-content-center py-24 text-center">
-              <FontAwesomeIcon icon={faPlus} className="text-info-50 fs-1 mb-12" />
-              <h5 className="text-info-50 fw-bold mb-8">Add a guarantor</h5>
-              <p className="text-info-200 small mb-16 mb-md-0">
-                No guarantors are linked to this borrower yet. Add contact details for a guarantor to get started.
-              </p>
-              <Button
-                variant="outline-primary-100"
-                size="sm"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  guarantorModalEvents.openAddBorrowerGuarantorModal();
-                }}
-              >
-                <FontAwesomeIcon icon={faPlus} className="me-8" />
-                Add guarantor
-              </Button>
-            </Card.Body>
-          </Card>
+            subtitle="Add a guarantor"
+          />
         </Col>
       </Row>
     );
   }
 
   return (
-    <Row className="g-4">
+    <Row className="g-3 borrower-guarantors-tab">
       {guarantors.map((guarantor) => {
         const latestFinancial = getLatestGuarantorFinancial(guarantor.financials);
 
         return (
-          <Col key={guarantor.id} xs={12} lg={6} className="mb-3">
-            <Card className="bg-info-800 border-info-600 h-100">
-              <Card.Body className="d-flex flex-column">
-                <div className="d-flex justify-content-between align-items-center mb-12 gap-8 flex-wrap">
-                  <h5 className="text-info-50 mb-0 fw-bold text-break">
-                    Guarantor: {guarantor.name}
-                  </h5>
-                  <div className="d-flex align-items-center gap-2 flex-shrink-0">
-                    <Button
-                      variant="outline-primary-100"
-                      size="sm"
-                      className="me-4"
+          <Col key={guarantor.id} xs={12} lg={6}>
+            <Card className="borrower-guarantor-card h-100">
+              <Card.Body className="borrower-guarantor-card__body">
+                <div className="borrower-guarantor-card__header">
+                  <div className="borrower-guarantor-card__header-main">
+                    <h3 className="borrower-guarantor-card__name">{guarantor.name}</h3>
+                    {formatGuarantorContactLine(guarantor) ? (
+                      <p className="borrower-guarantor-card__contact">
+                        {formatGuarantorContactLine(guarantor)}
+                      </p>
+                    ) : null}
+                  </div>
+                  <div className="borrower-guarantor-card__actions">
+                    <BorrowerDetailCardHeaderAction
+                      className="borrower-guarantor-card__action borrower-guarantor-card__action--edit"
                       onClick={() => guarantorModalEvents.openEditBorrowerGuarantorModal(guarantor)}
-                      aria-label={`Edit ${guarantor.name}`}
                     >
-                      <FontAwesomeIcon icon={faEdit} className="me-8" />
                       Edit
-                    </Button>
-                    <Button
-                      variant="outline-danger"
-                      size="sm"
+                    </BorrowerDetailCardHeaderAction>
+                    <BorrowerDetailCardHeaderAction
+                      className="borrower-guarantor-card__action borrower-guarantor-card__action--delete"
                       onClick={() => openDeleteGuarantorConfirmFromBorrowerTab({
                         guarantorId: guarantor.id,
                         borrowerId: borrower.id,
                         name: guarantor.name,
                       })}
-                      aria-label={`Delete ${guarantor.name}`}
                     >
-                      <FontAwesomeIcon icon={faTrash} className="me-8" />
                       Delete
-                    </Button>
+                    </BorrowerDetailCardHeaderAction>
                   </div>
                 </div>
 
-                <Row className="mb-16 g-2  justify-content-between">
-                  <Col xs={12} md={4}>
-                    <div className="text-info-200 small fw-300">Email</div>
-                    <div className="text-info-50 fw-600 ">
-                      {guarantor.email || 'N/A'}
-                    </div>
-                  </Col>
-                  <Col xs={12} md={4}>
-                    <div className="text-info-200 small fw-300">Phone</div>
-                    <div className="text-info-50 fw-600">
-                      {guarantor.phone || 'N/A'}
-                    </div>
-                  </Col>
-                </Row>
-                <Row className="mb-16 g-2">
-                  <Col xs={12} md={4}>
-                    <div className="text-info-200 small fw-300">Net Worth</div>
+                <hr className="borrower-guarantor-card__divider" aria-hidden />
+
+                <div className="borrower-guarantor-card__grid">
+                  <GuarantorField label="Net worth" emphasis="primary">
                     <GuarantorNetWorthWithMemoFlag
                       netWorth={latestFinancial?.netWorth}
                       notes={latestFinancial?.notes}
                     />
-                  </Col>
-                  <Col xs={12} md={4}>
-                    <div className="text-info-200 small fw-300">Total Assets</div>
-                    <div className="text-info-50 fw-500 fs-5">
-                      {formatCurrency(latestFinancial?.totalAssets || 'N/A')}
-                    </div>
-                  </Col>
-                  <Col xs={12} md={4}>
-                    <div className="text-info-200 small fw-300">Total Liabilities</div>
-                    <div className="text-info-50 fw-500 fs-5">
-                      {formatCurrency(latestFinancial?.totalLiabilities || 'N/A')}
-                    </div>
-                  </Col>
-
-                </Row>
-                <Row className="mb-16 g-2 justify-content-between">
-                  <Col xs={12} md={4}>
-                    <div className="text-info-200 small fw-300">Annual Debt Service</div>
-                    <div className="text-info-50 fw-500 fs-5">
-                      {formatCurrency(latestFinancial?.annualDebtService || 'N/A')}
-                    </div>
-                  </Col>
-                </Row>
-
-                <div className="mt-auto">
-                  <Button
-                    variant="outline-primary-100"
-                    size="sm"
-                    onClick={() => handleViewDetails(guarantor.id)}
-                    className="w-100"
-                  >
-                    View Guarantor Details
-                    <FontAwesomeIcon icon={faArrowRight} className="ms-8" />
-                  </Button>
+                  </GuarantorField>
+                  <GuarantorField label="Annual debt service" emphasis="primary">
+                    {formatCurrency(latestFinancial?.annualDebtService) || '—'}
+                  </GuarantorField>
+                  <GuarantorField label="Total assets" emphasis="secondary">
+                    {formatCurrency(latestFinancial?.totalAssets) || '—'}
+                  </GuarantorField>
+                  <GuarantorField label="Total liabilities" emphasis="secondary">
+                    {formatCurrency(latestFinancial?.totalLiabilities) || '—'}
+                  </GuarantorField>
                 </div>
+
+                <Button
+                  type="button"
+                  variant="outline-secondary"
+                  className="borrower-guarantor-card__cta pw-btn pw-btn--secondary w-100"
+                  onClick={() => handleViewDetails(guarantor.id)}
+                >
+                  View guarantor details →
+                </Button>
               </Card.Body>
             </Card>
           </Col>
         );
       })}
-      <Col xs={12} lg={6} className="mb-3">
-        <Card
-          className="bg-info-800 border-info-600 border-dashed h-100 cursor-pointer"
-          role="button"
-          tabIndex={0}
-          onClick={guarantorModalEvents.openAddBorrowerGuarantorModal}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
-              guarantorModalEvents.openAddBorrowerGuarantorModal();
-            }
-          }}
-        >
-          <Card.Body className="d-flex flex-column align-items-center justify-content-center py-24 text-center h-100">
-            <FontAwesomeIcon icon={faPlus} className="text-info-50 fs-3 mb-8" />
-            <span className="text-info-50 fw-600">Add another guarantor</span>
-          </Card.Body>
-        </Card>
+      <Col xs={12} lg={6}>
+        <AddGuarantorCard onClick={guarantorModalEvents.openAddBorrowerGuarantorModal} />
       </Col>
     </Row>
   );

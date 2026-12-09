@@ -5,7 +5,6 @@ import { faFolderOpen, faLink } from '@fortawesome/free-solid-svg-icons';
 import SelectInput from '@src/components/global/Inputs/SelectInput';
 import Search from '@src/components/global/Inputs/Search/Search';
 import ContextMenu from '@src/components/global/ContextMenu';
-import { PAGE_LIMIT_OPTIONS } from '@src/consts/consts';
 import { useParams } from 'react-router-dom';
 import { useEffectAsync } from '@fyclabs/tools-fyc-react/utils';
 import PageHeader from '@src/components/global/PageHeader';
@@ -104,12 +103,20 @@ const OnboardingRunDetail = () => {
 
   const RunDetailActions = () => (
     <div className="d-flex flex-wrap gap-8">
-      <Button variant="outline-primary-100" size="sm" onClick={() => openUploadModal(runId)}>
+      <Button
+        type="button"
+        variant="outline-secondary"
+        className="pw-btn pw-btn--secondary"
+        size="sm"
+        onClick={() => openUploadModal(runId)}
+      >
         Upload folders
       </Button>
       {manualPipeline && (
         <Button
-          variant="outline-primary-100"
+          type="button"
+          variant="outline-secondary"
+          className="pw-btn pw-btn--secondary"
           size="sm"
           disabled={actionsBusy}
           onClick={() => handleStartDiff(runId)}
@@ -122,7 +129,9 @@ const OnboardingRunDetail = () => {
       )}
       {manualPipeline && (
         <Button
-          variant="outline-primary-100"
+          type="button"
+          variant="outline-secondary"
+          className="pw-btn pw-btn--secondary"
           size="sm"
           disabled={actionsBusy}
           onClick={() => handleStartImport(runId)}
@@ -318,20 +327,6 @@ const OnboardingRunDetail = () => {
             }}
           />
         </Col>
-        <Col xs={12} lg={2} className="d-flex align-items-center justify-content-lg-end gap-2">
-          <span className="text-info-100 text-nowrap small me-4">Rows per page</span>
-          <SelectInput
-            options={PAGE_LIMIT_OPTIONS}
-            value={$onboardingItemFilter.value.limit}
-            onChange={() => $onboardingItemFilter.update({ page: 1 })}
-            placeholder="Limit"
-            signal={$onboardingItemFilter}
-            name="limit"
-            isMulti={false}
-            isSearchable={false}
-            notClearable
-          />
-        </Col>
       </Row>
       <SignalTable
         $filter={$onboardingItemFilter}
@@ -345,6 +340,11 @@ const OnboardingRunDetail = () => {
         currentPageItemsCount={pageItems.length}
         itemsPerPageAmount={itemPageLimit}
         rowCursor="default"
+        paginationTone="light"
+        paginationLayout="portfolio"
+        paginationEntityLabel="items"
+        paginationIncludeEntityInRange={false}
+        paginationPageLimitStorageKey="onboarding-run-items"
       />
       <OnboardingFileClassifications />
       <UploadFolderModal />

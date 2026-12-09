@@ -2,20 +2,22 @@
 import { useMemo } from 'react';
 import { Button } from 'react-bootstrap';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faPlus, faTrash, faEdit, faDollarSign, faEye } from '@fortawesome/free-solid-svg-icons';
+import { faPlus } from '@fortawesome/free-solid-svg-icons';
 import SignalTable from '@src/components/global/SignalTable';
-import ContextMenu from '@src/components/global/ContextMenu';
+import { PortfolioTableShell } from '@src/components/global/PortfolioTableShell';
 import { $debtServiceHistory, $debtServiceHistoryView, $borrowerFinancials } from '@src/signals';
 import { $borrower } from '@src/consts/consts';
 import { formatCurrency } from '@src/utils/formatCurrency';
 import { useEffectAsync } from '@fyclabs/tools-fyc-react/utils';
 import { fetchDebtServiceHistory, fetchLatestDebtService, fetchFinancialHistory } from './_helpers/debtService.resolvers';
 import { $debtServiceContainerDetails, $debtServiceContainerView } from './_helpers/debtService.consts';
-import { handleAddNew, handleEdit, handleDelete, handleViewDetails, handleCloseModal } from './_helpers/debtService.events';
+import { handleAddNew, handleViewDetails, handleCloseModal } from './_helpers/debtService.events';
 import DebtServiceModalUpsert from './_components/DebtServiceModalUpsert';
 import DebtServiceModalView from './_components/DebtServiceModalView';
 import DebtServiceModalDelete from './_components/DebtServiceModalDelete';
 import DebtServiceQuarterlySummary from './_components/DebtServiceQuarterlySummary';
+import BorrowerTabPanelHeader from '../../BorrowerTabPanelHeader';
+import { BorrowerDetailCardHeaderAction } from '../../BorrowerDetailCard/BorrowerDetailCard';
 import { buildQuarterlyDebtServiceSummary } from './_helpers/debtService.helpers';
 
 export function BorrowerDebtServiceTab() {
@@ -46,14 +48,25 @@ export function BorrowerDebtServiceTab() {
     $borrower.value?.borrower?.loans,
   ]);
 
+  const debtHistoryTableColgroup = (
+    <colgroup>
+      <col className="borrower-debt-col borrower-debt-col--date" />
+      <col className="borrower-debt-col borrower-debt-col--amount" />
+      <col className="borrower-debt-col borrower-debt-col--amount" />
+      <col className="borrower-debt-col borrower-debt-col--debts" />
+      <col className="borrower-debt-col borrower-debt-col--submitted" />
+      <col className="borrower-debt-col borrower-debt-col--actions" />
+    </colgroup>
+  );
+
   // Table headers
   const tableHeaders = [
-    { key: 'asOfDate', value: 'As Of Date', sortKey: 'asOfDate' },
-    { key: 'totalCurrentBalance', value: 'Total Balance', sortKey: 'totalCurrentBalance' },
-    { key: 'totalMonthlyPayment', value: 'Total Annual Payment', sortKey: 'totalMonthlyPayment' },
-    { key: 'debtCount', value: '# of Debts' },
-    { key: 'submittedBy', value: 'Submitted By', sortKey: 'submittedBy' },
-    { key: 'actions', value: 'Actions' },
+    { key: 'asOfDate', value: 'As of', sortKey: 'asOfDate' },
+    { key: 'totalCurrentBalance', value: 'Total balance', sortKey: 'totalCurrentBalance' },
+    { key: 'totalMonthlyPayment', value: 'Annual payment', sortKey: 'totalMonthlyPayment' },
+    { key: 'debtCount', value: 'Debts' },
+    { key: 'submittedBy', value: 'Submitted by', sortKey: 'submittedBy' },
+    { key: 'actions', value: '' },
   ];
 
   // Transform data into table rows
@@ -71,35 +84,36 @@ export function BorrowerDebtServiceTab() {
             month: 'short',
             day: 'numeric',
           }),
-          totalCurrentBalance: <span className="text-warning-500 fw-500">{formatCurrency(record.totalCurrentBalance)}</span>,
-          totalMonthlyPayment: <span className="text-warning-500 fw-500">{formatCurrency(annualPayment)}</span>,
+          totalCurrentBalance: (
+            <span className="portfolio-table-numeric">
+              {formatCurrency(record.totalCurrentBalance)}
+            </span>
+          ),
+          totalMonthlyPayment: (
+            <span className="portfolio-table-numeric">
+              {formatCurrency(annualPayment)}
+            </span>
+          ),
           debtCount: (
             <Button
               variant="link"
-              className="p-0 text-info-100 text-decoration-underline"
+              className="p-0 portfolio-table-view-link"
               onClick={() => handleViewDetails(record)}
             >
               {record.debtLineItems?.length || 0}
             </Button>
           ),
-          submittedBy: record.submittedBy || '-',
-          actions: () => (
-            <ContextMenu
-              items={[
-                { label: 'View Details', icon: faEye, action: 'view' },
-                { label: 'Edit', icon: faEdit, action: 'edit' },
-                { label: 'Delete', icon: faTrash, action: 'delete' },
-              ]}
-              onItemClick={(item) => {
-                if (item.action === 'view') {
-                  handleViewDetails(record);
-                } else if (item.action === 'edit') {
-                  handleEdit(record);
-                } else if (item.action === 'delete') {
-                  handleDelete(record);
-                }
-              }}
-            />
+          submittedBy: (
+            <span className="borrower-debt-history-table__submitted-by">
+              {record.submittedBy || '—'}
+            </span>
+          ),
+          actions: (
+            <div className="borrower-debt-history-table__actions">
+              <BorrowerDetailCardHeaderAction onClick={() => handleViewDetails(record)}>
+                View
+              </BorrowerDetailCardHeaderAction>
+            </div>
           ),
         };
       });
@@ -109,44 +123,58 @@ export function BorrowerDebtServiceTab() {
 
   if ($debtServiceContainerView.value?.isLoading) {
     return (
-      <div className="text-center py-64">
-        <p className="text-info-100">Loading debt service history...</p>
-      </div>
+      <div className="borrower-tab-empty text-muted">Loading debt service history…</div>
     );
   }
 
   return (
-    <div>
-      <DebtServiceQuarterlySummary sections={quarterlySummary.sections} />
+    <div className="borrower-debt-service-tab">
+      <section className="borrower-detail-tab-card borrower-detail-tab-card--flush-table">
+        <DebtServiceQuarterlySummary sections={quarterlySummary.sections} />
+      </section>
 
-      <div className="d-flex justify-content-between align-items-center mb-16">
-        <h4 className="text-info-50">Debt Service History</h4>
-        <Button variant="primary-100" size="sm" onClick={handleAddNew}>
-          <FontAwesomeIcon icon={faPlus} className="me-8" />
-          Add Debt Service
-        </Button>
-      </div>
-
-      {tableRows.length === 0 ? (
-        <div className="text-center py-64">
-          <FontAwesomeIcon icon={faDollarSign} className="text-info-300 mb-16" size="3x" />
-          <h5 className="text-info-100 mb-16">No Debt Service Records</h5>
-          <p className="text-info-200">Add a debt service record to track borrower obligations.</p>
-          <Button variant="primary-100" size="sm" onClick={handleAddNew}>
-            <FontAwesomeIcon icon={faPlus} className="me-8" />
-            Add First Record
-          </Button>
-        </div>
-      ) : (
-        <SignalTable
-          headers={tableHeaders}
-          rows={tableRows}
-          totalCount={$debtServiceHistory.value?.totalCount || 0}
-          currentPage={1}
-          itemsPerPageAmount={10}
-          hasPagination={false}
+      <section className="borrower-detail-tab-card borrower-detail-tab-card--flush-table">
+        <BorrowerTabPanelHeader
+          title="Debt service history"
+          action={(
+            <Button
+              type="button"
+              variant="primary"
+              className="pw-btn pw-btn--primary"
+              size="sm"
+              onClick={handleAddNew}
+            >
+              <FontAwesomeIcon icon={faPlus} className="me-8" />
+              Add debt service
+            </Button>
+          )}
         />
-      )}
+
+        {tableRows.length === 0 ? (
+          <div className="borrower-tab-empty text-muted borrower-detail-tab-card__empty">
+            No debt service records. Add a debt service record to track borrower obligations.
+          </div>
+        ) : (
+          <PortfolioTableShell
+            flush
+            className="borrower-detail-debt-history-table borrower-debt-table-shell"
+          >
+            <SignalTable
+              embedded
+              responsive={false}
+              paginationTone="light"
+              colgroup={debtHistoryTableColgroup}
+              headers={tableHeaders}
+              rows={tableRows}
+              rowCursor="default"
+              totalCount={$debtServiceHistory.value?.totalCount || 0}
+              currentPage={1}
+              itemsPerPageAmount={10}
+              hasPagination={false}
+            />
+          </PortfolioTableShell>
+        )}
+      </section>
 
       {/* Add/Edit Modal */}
       <DebtServiceModalUpsert

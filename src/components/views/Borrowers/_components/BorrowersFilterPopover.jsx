@@ -43,13 +43,7 @@ const BorrowersFilterPopover = ({ setSearchParams, relationshipManagerOptions })
   };
 
   const handleClearDraft = () => {
-    setDraft({
-      borrowerType: [],
-      relationshipManager: [],
-      quarterlyPackageComplete: '',
-      impactQuestionnaireComplete: '',
-      taxReturn2025Complete: '',
-    });
+    setDraft(draftFromBorrowersFilter({}));
   };
 
   const popover = (
@@ -136,13 +130,14 @@ const BorrowersFilterPopover = ({ setSearchParams, relationshipManagerOptions })
     >
       <Button
         type="button"
-        variant="link"
-        className="borrower-list-toolbar-btn borrowers-filter-trigger"
+        variant="outline-secondary"
+        className="portfolio-table-filter-btn pw-btn pw-btn--secondary d-inline-flex align-items-center gap-8"
         aria-label={activeCount > 0 ? `Filter (${activeCount} active)` : 'Filter'}
       >
         <FilterOutlineIcon />
+        <span>Filter</span>
         {activeCount > 0 ? (
-          <span className="borrowers-filter-trigger__count" aria-hidden>
+          <span className="portfolio-table-filter-btn__count" aria-hidden>
             {activeCount}
           </span>
         ) : null}

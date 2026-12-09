@@ -1,16 +1,35 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 import { useMemo } from 'react';
-import { Row, Col } from 'react-bootstrap';
-import { faEye, faTrash } from '@fortawesome/free-solid-svg-icons';
+import { Button } from 'react-bootstrap';
 import SignalTable from '@src/components/global/SignalTable';
-import ContextMenu from '@src/components/global/ContextMenu';
-import SelectInput from '@src/components/global/Inputs/SelectInput';
-import { $borrower, PAGE_LIMIT_OPTIONS, resolvePageLimit } from '@src/consts/consts';
+import { PortfolioTableShell } from '@src/components/global/PortfolioTableShell';
+import { $borrower } from '@src/consts/consts';
+import { resolvePortfolioPageSize } from '@src/utils/portfolioTablePagination';
 import { $documents, $documentsView } from '@src/signals';
 import { useEffectAsync } from '@fyclabs/tools-fyc-react/utils';
-import { formatFileSize, formatUploadDate, getLoanNumber, DOCUMENTS_TABLE_HEADERS, handleDownloadDocument } from '@src/utils/documents.utils';
+import {
+  formatUploadDate,
+  getLoanNumber,
+  handleDownloadDocument,
+} from '@src/utils/documents.utils';
 import { $borrowerDocumentsFilter, $borrowerDocumentsView } from '@src/components/views/BorrowerDetails/_helpers/borrowerDetail.consts';
 import { fetchBorrowerDocuments } from '@src/components/views/BorrowerDetails/_helpers/borrowerDetail.resolvers';
+import BorrowerTabPanelHeader from '../../BorrowerTabPanelHeader';
+import * as financialEvents from '../BorrowerFinancialsTab/_helpers/borrowerFinancialsTab.events';
+import { BorrowerDetailCardHeaderAction } from '../../BorrowerDetailCard/BorrowerDetailCard';
+import {
+  formatDocumentFileSizeDisplay,
+  getBorrowerDocumentDisplay,
+  openBorrowerDocumentView,
+} from './_helpers/borrowerDocumentsTab.helpers';
+
+const DOCUMENTS_DISPLAY_HEADERS = [
+  { key: 'documentName', value: 'Document' },
+  { key: 'loanNumber', value: 'Loan' },
+  { key: 'uploadedAt', value: 'Uploaded' },
+  { key: 'fileSize', value: 'Size' },
+  { key: 'actions', value: '' },
+];
 
 export function BorrowerDocumentsTab() {
   const borrowerId = $borrower.value?.borrower?.id;
@@ -26,7 +45,7 @@ export function BorrowerDocumentsTab() {
     if (!documentsList.length) return;
 
     const page = $borrowerDocumentsFilter.value.page || 1;
-    const pageLimit = resolvePageLimit($borrowerDocumentsFilter.value.limit);
+    const pageLimit = resolvePortfolioPageSize($borrowerDocumentsFilter.value.limit);
     const pagesCount = Math.max(1, Math.ceil(documentsList.length / pageLimit));
 
     if (page > pagesCount) {
@@ -41,7 +60,7 @@ export function BorrowerDocumentsTab() {
 
   const loans = $borrower.value?.borrower?.loans || [];
   const documentsList = $documents.value?.list || [];
-  const pageLimit = resolvePageLimit($borrowerDocumentsFilter.value.limit);
+  const pageLimit = resolvePortfolioPageSize($borrowerDocumentsFilter.value.limit);
   const filterPage = $borrowerDocumentsFilter.value.page || 1;
   const pagesCount = Math.max(1, Math.ceil(documentsList.length / pageLimit));
   const currentPage = Math.min(filterPage, pagesCount);
@@ -50,40 +69,64 @@ export function BorrowerDocumentsTab() {
     currentPage * pageLimit,
   );
 
+  const downloadDocument = (doc) => {
+    if (doc.source === 'borrowerFinancial' || doc.storageUrl) {
+      const link = document.createElement('a');
+      link.href = doc.storageUrl;
+      link.download = doc.fileName || doc.documentName || 'document';
+      link.target = '_blank';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    } else {
+      handleDownloadDocument(doc.id, doc.fileName || doc.documentName);
+    }
+  };
+
   const documentsTableRows = useMemo(
-    () => paginatedDocuments.map((doc) => ({
-      ...doc,
-      documentName: doc.documentName,
-      loanNumber: getLoanNumber(doc.loanId, loans),
-      uploadedAt: formatUploadDate(doc.uploadedAt),
-      fileSize: formatFileSize(Number(doc.fileSize)),
-      actions: (
-        <ContextMenu
-          items={[
-            { label: 'View', icon: faEye, action: 'download' },
-            { label: 'Delete', icon: faTrash, action: 'delete' },
-          ]}
-          onItemClick={(item) => {
-            if (item.action === 'download') {
-              if (doc.source === 'borrowerFinancial' || doc.storageUrl) {
-                const link = document.createElement('a');
-                link.href = doc.storageUrl;
-                link.download = doc.documentName || doc.fileName || 'document';
-                link.target = '_blank';
-                document.body.appendChild(link);
-                link.click();
-                document.body.removeChild(link);
-              } else {
-                handleDownloadDocument(doc.id, doc.documentName);
-              }
-            } else if (item.action === 'delete') {
-              $documents.update({ selectedDocument: doc });
-              $documentsView.update({ showDeleteModal: true });
-            }
-          }}
-        />
-      ),
-    })),
+    () => paginatedDocuments.map((doc) => {
+      const { title, filename } = getBorrowerDocumentDisplay(doc);
+      const loanLabel = getLoanNumber(doc.loanId, loans);
+      const loanDisplay = loanLabel === '-' ? '—' : loanLabel;
+
+      return {
+        ...doc,
+        documentName: (
+          <div className="borrower-documents-table__cell">
+            <span className="borrower-documents-table__pdf-badge" aria-hidden>
+              PDF
+            </span>
+            <div className="borrower-documents-table__text">
+              <div className="borrower-documents-table__title">{title}</div>
+              <div className="borrower-documents-table__filename">{filename}</div>
+            </div>
+          </div>
+        ),
+        loanNumber: loanDisplay,
+        uploadedAt: formatUploadDate(doc.uploadedAt),
+        fileSize: formatDocumentFileSizeDisplay(doc.fileSize),
+        actions: (
+          <div className="d-flex align-items-center justify-content-end gap-3 flex-wrap">
+            <BorrowerDetailCardHeaderAction
+              onClick={(e) => {
+                e.stopPropagation();
+                openBorrowerDocumentView(doc, downloadDocument);
+              }}
+            >
+              View
+            </BorrowerDetailCardHeaderAction>
+            <BorrowerDetailCardHeaderAction
+              onClick={(e) => {
+                e.stopPropagation();
+                downloadDocument(doc);
+              }}
+            >
+              Download
+            </BorrowerDetailCardHeaderAction>
+          </div>
+        ),
+      };
+    }),
     [paginatedDocuments, loans],
   );
 
@@ -91,52 +134,53 @@ export function BorrowerDocumentsTab() {
 
   if (isLoading) {
     return (
-      <div className="text-center py-32">
-        <p className="text-info-100">Loading documents...</p>
-      </div>
-    );
-  }
-
-  if (documentsTableRows.length === 0) {
-    return (
-      <div className="text-center py-32">
-        <p className="text-info-100 lead">No documents found for this borrower.</p>
-      </div>
+      <div className="borrower-tab-empty text-muted">Loading documents…</div>
     );
   }
 
   return (
-    <div>
-      <Row className="mb-8 align-items-center justify-content-end">
-        <Col xs="auto" className="d-flex align-items-center gap-2">
-          <span className="text-info-100 text-nowrap small me-4">Rows per page</span>
-          <SelectInput
-            options={PAGE_LIMIT_OPTIONS}
-            value={$borrowerDocumentsFilter.value.limit}
-            onChange={(selectedOption) => {
-              const limit = resolvePageLimit(selectedOption?.value);
-              $borrowerDocumentsFilter.update({ limit, page: 1 });
-            }}
-            placeholder="Limit"
-            signal={$borrowerDocumentsFilter}
-            name="limit"
-            isMulti={false}
-            isSearchable={false}
-            notClearable
-          />
-        </Col>
-      </Row>
-      <SignalTable
-        $filter={$borrowerDocumentsFilter}
-        $view={$borrowerDocumentsView}
-        headers={DOCUMENTS_TABLE_HEADERS}
-        rows={documentsTableRows}
-        totalCount={documentsList.length}
-        currentPage={currentPage}
-        currentPageItemsCount={paginatedDocuments.length}
-        itemsPerPageAmount={pageLimit}
+    <section className="borrower-detail-tab-card borrower-detail-tab-card--flush-table borrower-documents-tab">
+      <BorrowerTabPanelHeader
+        title="Documents"
+        count={documentsList.length}
+        action={(
+          <Button
+            type="button"
+            className="pw-btn pw-btn--secondary"
+            size="sm"
+            onClick={() => financialEvents.openSubmitFinancials(borrowerId)}
+          >
+            Upload
+          </Button>
+        )}
       />
-    </div>
+
+      {documentsTableRows.length === 0 ? (
+        <div className="borrower-tab-empty text-muted">No documents found for this borrower.</div>
+      ) : (
+        <PortfolioTableShell
+          flush
+          className="loans-list-shell borrower-detail-documents-table"
+        >
+          <SignalTable
+            embedded
+            paginationTone="light"
+            paginationLayout="portfolio"
+            paginationEntityLabel="documents"
+            paginationPageLimitStorageKey="borrower-documents"
+            $filter={$borrowerDocumentsFilter}
+            $view={$borrowerDocumentsView}
+            headers={DOCUMENTS_DISPLAY_HEADERS}
+            rows={documentsTableRows}
+            totalCount={documentsList.length}
+            currentPage={currentPage}
+            currentPageItemsCount={paginatedDocuments.length}
+            itemsPerPageAmount={pageLimit}
+            syncUrl={false}
+          />
+        </PortfolioTableShell>
+      )}
+    </section>
   );
 }
 

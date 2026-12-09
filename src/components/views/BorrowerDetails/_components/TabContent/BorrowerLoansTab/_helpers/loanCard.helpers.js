@@ -20,13 +20,14 @@ export const getCategoryColor = (score) => {
 
 export const getCategoryTextColor = (color) => {
   const colorMap = {
-    success: 'text-success-500',
-    info: 'text-info-500',
-    warning: 'text-warning-500',
-    danger: 'text-danger-500',
-    secondary: 'text-secondary-200',
+    success: 'text-success-800',
+    info: 'text-dark-300',
+    primary: 'text-primary-800',
+    warning: 'text-warning-900',
+    danger: 'text-danger-700',
+    secondary: 'text-dark-300',
   };
-  return colorMap[color] || 'text-info-50';
+  return colorMap[color] || 'text-dark-300';
 };
 
 export const formatCategoryBreakdown = (breakdown) => {

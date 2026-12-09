@@ -1,81 +1,142 @@
 @import '@src/scss/_vars.scss';
 
-.notification-bell-dropdown {
-  .notification-bell-toggle {
-    border: none;
-    background: none !important;
-    box-shadow: none !important;
-    
-    &:hover {
-      opacity: 0.8;
-    }
-    
-    &::after {
-      display: none; // Hide dropdown arrow
-    }
-  }
-  
-  .notification-bell-menu {
-    min-width: 380px;
-    max-width: 400px;
-    max-height: 600px;
-    overflow-y: auto;
-    border: 1px solid $info-300;
-    border-radius: 0.5rem;
-    background-color: $info-200;
-    
-    @media (max-width: 576px) {
-      min-width: 320px;
-      max-width: 90vw;
-    }
-    
-    .dropdown-header {
-      background-color: $info-200;
-      color: $info-900;
-      border-bottom: 1px solid $info-300;
-    }
-    
-    .dropdown-divider {
-      border-color: $info-300;
-    }
-    
-    .dropdown-item {
-      color: $info-900;
-      
-      &:hover {
-        background-color: $info-300;
-      }
-    }
-  }
-  
-  .notification-list {
-    max-height: 400px;
-    overflow-y: auto;
-    background-color: $info-200;
-    
-    .notification-item {
-      padding: 12px 16px;
-      border: none;
-      border-bottom: 1px solid $info-300;
-      text-decoration: none;
-      background-color: $info-200;
-      
-      &:last-child {
-        border-bottom: none;
-      }
-      
-      &.unread {
-        background-color: $info-100;
-        
-        &:hover {
-          background-color: lighten($info-100, 2%);
-        }
-      }
-      
-      &:hover {
-        background-color: $info-300;
-      }
-    }
+.notification-bell-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+
+  &:hover {
+    opacity: 0.8;
   }
 }
 
+.notification-bell-icon-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  line-height: 1;
+
+  svg {
+    display: block;
+    width: 1em;
+    height: 1em;
+  }
+}
+
+.notification-bell-badge {
+  position: absolute;
+  top: 0;
+  right: 0;
+  transform: translate(38%, -42%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px !important;
+  font-size: 10px !important;
+  font-weight: 700;
+  line-height: 1;
+  border: none;
+  box-shadow: none;
+  pointer-events: none;
+}
+
+.notification-drawer.offcanvas {
+  display: flex;
+  flex-direction: column;
+}
+
+.notification-drawer {
+  width: min(420px, 100vw) !important;
+  border-left: 1px solid $portfolio-table-row-border;
+  box-shadow: -8px 0 32px rgba($dark, 0.08);
+
+  .offcanvas-header {
+    padding: 20px 20px 12px;
+  }
+}
+
+.notification-drawer__title {
+  font-size: 18px;
+  font-weight: 600;
+  color: $dark;
+  margin: 0;
+}
+
+.notification-drawer__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: none;
+}
+
+.notification-drawer__header-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-left: auto;
+}
+
+.notification-drawer__mark-all {
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  color: $primary-700 !important;
+  text-decoration: none !important;
+
+  &:hover:not(:disabled) {
+    color: $primary-900 !important;
+    text-decoration: underline !important;
+  }
+
+  &:disabled {
+    color: $grey-100 !important;
+    opacity: 1;
+  }
+}
+
+.notification-drawer__close {
+  font-size: 18px !important;
+  color: $dark-300 !important;
+  line-height: 1;
+
+  &:hover {
+    color: $dark !important;
+  }
+}
+
+.notification-drawer__tabs {
+  padding: 0 8px;
+  border-bottom: 1px solid $portfolio-table-row-border;
+
+  .borrower-list-tabs {
+    padding: 0 4px;
+  }
+}
+
+.notification-drawer__body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+}
+
+.notification-drawer__footer {
+  flex-shrink: 0;
+  padding: 16px 20px 20px;
+  border-top: 1px solid $portfolio-table-row-border;
+  text-align: center;
+}
+
+.notification-drawer__view-all {
+  font-size: 14px;
+  font-weight: 600;
+  color: $primary-700;
+  text-decoration: none;
+
+  &:hover {
+    color: $primary-900;
+    text-decoration: underline;
+  }
+}

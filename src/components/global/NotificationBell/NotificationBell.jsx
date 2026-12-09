@@ -1,13 +1,18 @@
-import { useEffect, useState, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Dropdown, Badge, ListGroup } from 'react-bootstrap';
+import { Offcanvas, Button, Badge } from 'react-bootstrap';
+import { useEffectAsync } from '@fyclabs/tools-fyc-react/utils';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faBell } from '@fortawesome/free-solid-svg-icons';
-import { $notifications } from '@src/signals';
-import MentionText from '@src/components/global/MentionText';
+import { faBell, faXmark } from '@fortawesome/free-solid-svg-icons';
+import { $notifications, $notificationsView } from '@src/signals';
+import { useFycSignalValue } from '@src/utils/useFycSignalValue';
+import NotificationListTabs from '@src/components/views/Notifications/_components/NotificationListTabs';
+import NotificationsPanelBody from '@src/components/views/Notifications/_components/NotificationsPanelBody';
+import * as pageEvents from '@src/components/views/Notifications/_helpers/notifications.events';
+import * as pageResolvers from '@src/components/views/Notifications/_helpers/notifications.resolvers';
+import '@src/components/views/Notifications/Notifications.scss';
 import * as consts from './_helpers/notificationBell.consts';
 import * as helpers from './_helpers/notificationBell.helpers';
-import * as events from './_helpers/notificationBell.events';
 import * as resolvers from './_helpers/notificationBell.resolvers';
 import './NotificationBell.scss';
 
@@ -30,112 +35,106 @@ const NotificationBell = () => {
     };
   }, []);
 
-  useEffect(() => {
-    // Fetch recent notifications when dropdown opens
-    if (show) {
-      events.handleDropdownToggle(show);
-    }
-  }, [show]);
+  const notificationsState = useFycSignalValue($notifications);
+  const notificationsViewState = useFycSignalValue($notificationsView);
+  const filter = notificationsViewState.filter || 'all';
 
-  const unreadCount = $notifications.value.unreadCount || 0;
-  const notifications = $notifications.value.bellPreview || [];
+  useEffectAsync(async () => {
+    if (!show) return;
+    await pageResolvers.fetchNotifications(1, filter);
+  }, [show, filter]);
+
+  const unreadCount = notificationsState.unreadCount || 0;
+
+  const closePanel = () => setShow(false);
+
+  const handleMarkAllRead = async () => {
+    await pageEvents.handleMarkAllAsRead();
+    await resolvers.refreshBellState();
+  };
 
   return (
-    <Dropdown
-      show={show}
-      onToggle={setShow}
-      align="end"
-      className="notification-bell-dropdown"
-    >
-      <Dropdown.Toggle
-        variant="link"
+    <>
+      <button
+        type="button"
         id="notification-dropdown"
-        className="notification-bell-toggle text-dark position-relative p-2"
+        className="notification-bell-toggle text-dark p-2 border-0 bg-transparent"
+        aria-label="Notifications"
+        aria-expanded={show}
+        onClick={() => setShow(true)}
       >
-        <FontAwesomeIcon icon={faBell} />
-        {unreadCount > 0 && (
-          <Badge
-            bg="danger"
-            pill
-            className="position-absolute top-0 start-100 translate-middle"
-            style={{ fontSize: '0.65rem' }}
-          >
-            {helpers.formatBadgeCount(unreadCount, consts.MAX_BADGE_COUNT)}
-          </Badge>
-        )}
-      </Dropdown.Toggle>
-
-      <Dropdown.Menu className="notification-bell-menu shadow-lg">
-        <Dropdown.Header className="d-flex justify-content-between align-items-center">
-          <span className="fw-bold">Notifications</span>
+        <span className="notification-bell-icon-wrap">
+          <FontAwesomeIcon icon={faBell} />
           {unreadCount > 0 && (
-            <Badge bg="primary" pill>
-              {unreadCount}
+            <Badge
+              bg="danger"
+              pill
+              className="notification-bell-badge"
+            >
+              {helpers.formatBadgeCount(unreadCount, consts.MAX_BADGE_COUNT)}
             </Badge>
           )}
-        </Dropdown.Header>
+        </span>
+      </button>
 
-        {notifications.length === 0 ? (
-          <div className="text-center text-muted p-3">
-            No notifications yet
+      <Offcanvas
+        show={show}
+        onHide={closePanel}
+        placement="end"
+        scroll
+        className="notification-drawer"
+        backdropClassName="notification-drawer-backdrop"
+      >
+        <Offcanvas.Header className="notification-drawer__header">
+          <Offcanvas.Title className="notification-drawer__title">
+            Notifications
+          </Offcanvas.Title>
+          <div className="notification-drawer__header-actions">
+            <Button
+              type="button"
+              variant="link"
+              className="notification-drawer__mark-all p-0"
+              disabled={unreadCount === 0}
+              onClick={handleMarkAllRead}
+            >
+              Mark all read
+            </Button>
+            <Button
+              type="button"
+              variant="link"
+              className="notification-drawer__close p-0"
+              aria-label="Close notifications"
+              onClick={closePanel}
+            >
+              <FontAwesomeIcon icon={faXmark} />
+            </Button>
           </div>
-        ) : (
-          <ListGroup variant="flush" className="notification-list">
-            {notifications.map((notification) => (
-              <ListGroup.Item
-                key={notification.id}
-                as={Link}
-                to={helpers.getNotificationLink(notification, '/notifications')}
-                onClick={() => events.handleNotificationClick(notification, setShow)}
-                className={`notification-item ${!notification.isRead ? 'unread' : ''}`}
-                action
-              >
-                <div className="d-flex justify-content-between align-items-start">
-                  <div className="flex-grow-1">
-                    <div className="fw-semibold text-info-900">{notification.title}</div>
-                    <div className="text-info-700 small mt-1" style={{ fontSize: '0.85rem' }}>
-                      <MentionText
-                        text={helpers.truncateMessage(
-                          notification.message,
-                          consts.MESSAGE_TRUNCATE_LENGTH,
-                        )}
-                        mentionClassName="badge bg-primary-300 text-primary-900 mx-1"
-                      />
-                    </div>
-                    <div className="text-info-600" style={{ fontSize: '0.75rem', marginTop: '4px' }}>
-                      {helpers.formatTimeAgo(notification.createdAt)}
-                    </div>
-                  </div>
-                  {!notification.isRead && (
-                    <div
-                      className="notification-unread-indicator"
-                      style={{
-                        width: '8px',
-                        height: '8px',
-                        borderRadius: '50%',
-                        backgroundColor: '#0d6efd',
-                        marginLeft: '8px',
-                        marginTop: '4px',
-                      }}
-                    />
-                  )}
-                </div>
-              </ListGroup.Item>
-            ))}
-          </ListGroup>
-        )}
+        </Offcanvas.Header>
 
-        <Dropdown.Divider />
-        <Dropdown.Item
-          as={Link}
-          to="/notifications"
-          className="text-center text-primary fw-semibold"
-          onClick={() => setShow(false)}
-        >
-          View All Notifications
-        </Dropdown.Item>
-      </Dropdown.Menu>
-    </Dropdown>
+        <div className="notification-drawer__tabs borrower-list-tabs-bar">
+          <div className="flex-grow-1">
+            <NotificationListTabs activeFilter={filter} unreadCount={unreadCount} />
+          </div>
+        </div>
+
+        <Offcanvas.Body className="notification-drawer__body p-0">
+          <NotificationsPanelBody
+            onNotificationNavigate={closePanel}
+            showMarkRead={false}
+          />
+        </Offcanvas.Body>
+
+        <div className="notification-drawer__footer">
+          <Link
+            to="/notifications"
+            className="notification-drawer__view-all"
+            onClick={closePanel}
+          >
+            View all notifications →
+          </Link>
+        </div>
+      </Offcanvas>
+    </>
   );
 };
 

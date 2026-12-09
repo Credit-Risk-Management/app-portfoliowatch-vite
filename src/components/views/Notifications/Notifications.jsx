@@ -6,17 +6,14 @@ import {
   PortfolioTableTabsBar,
 } from '@src/components/global/PortfolioTableShell';
 import NotificationListTabs from './_components/NotificationListTabs';
-import NotificationList from './_components/NotificationList';
-import NotificationsEmptyState from './_components/NotificationsEmptyState';
+import NotificationsPanelBody from './_components/NotificationsPanelBody';
 import * as resolvers from './_helpers/notifications.resolvers';
 import * as events from './_helpers/notifications.events';
 import './Notifications.scss';
 
 const Notifications = () => {
   const filter = $notificationsView.value.filter || 'all';
-  const notifications = $notifications.value.list || [];
   const unreadCount = $notifications.value.unreadCount || 0;
-  const isLoading = $notifications.value.isLoading || false;
 
   useEffectAsync(async () => {
     await resolvers.fetchNotifications(1, $notificationsView.value.filter || 'all');
@@ -33,7 +30,7 @@ const Notifications = () => {
           disabled={unreadCount === 0}
           onClick={events.handleMarkAllAsRead}
         >
-          Mark all as read
+          Mark all read
         </Button>
       </div>
 
@@ -46,15 +43,7 @@ const Notifications = () => {
         />
 
         <div className="notifications-card__body">
-          {isLoading ? (
-            <div className="notifications-loading py-48 text-center text-muted">
-              Loading notifications…
-            </div>
-          ) : notifications.length === 0 ? (
-            <NotificationsEmptyState filter={filter} />
-          ) : (
-            <NotificationList notifications={notifications} />
-          )}
+          <NotificationsPanelBody showMarkRead />
         </div>
       </PortfolioTableShell>
     </Container>

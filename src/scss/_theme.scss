@@ -132,26 +132,30 @@ input::placeholder {
 }
 
 
-// Data tables on lavender canvas: white paper, borders from the light/primary scale (not warm grey).
+// Portfolio data tables — single neutral system (no info/turquoise type).
 .signal-table,
 .primary-table {
   --bs-table-bg: #{$white};
   --bs-table-striped-bg: #{$white};
-  --bs-table-hover-bg: #{$light-100};
+  --bs-table-hover-bg: #{$grey-50};
 
   thead td,
   thead th {
-    background-color: $white !important;
-    color: $dark-300 !important;
+    background-color: $portfolio-table-header-bg !important;
+    color: $portfolio-table-header-text !important;
     border-color: transparent !important;
-    border-bottom: 1px solid rgba($primary-100, 0.65) !important;
+    border-bottom: 1px solid $portfolio-table-row-border !important;
+    font-size: 13px;
+    font-weight: 500;
   }
 
   tbody td {
     background-color: $white !important;
-    color: $dark-400 !important;
+    color: $portfolio-table-body-text !important;
     border-color: transparent !important;
-    border-bottom: 1px solid rgba($primary-100, 0.35) !important;
+    border-bottom: 1px solid $portfolio-table-row-border !important;
+    font-size: 14px;
+    font-weight: 400;
   }
 
   tbody tr:last-child td {
@@ -167,7 +171,15 @@ input::placeholder {
   }
 
   &.table-hover tbody tr:hover td {
-    background-color: $light-100 !important;
+    background-color: $grey-50 !important;
+  }
+
+  // Cell content must match body type — no info/turquoise one-offs in data tables.
+  tbody td {
+    .text-info,
+    [class*='text-info-'] {
+      color: $portfolio-table-body-text !important;
+    }
   }
 }
 

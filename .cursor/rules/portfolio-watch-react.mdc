@@ -12,6 +12,7 @@ alwaysApply: true
 - Prefer importing and using `SignalTable` over custom tables.
 - Bind tables to signals for reactivity.
 - Avoid local component state when using `SignalTable`.
+- **App-wide table/card/type rules:** `ui-surfaces.mdc` and `docs/design-system-audit.md`. An **audit** is that full checklist, not CSS-only.
 
 ## `_helpers` design pattern
 

@@ -1,0 +1,311 @@
+@import '../../../scss/vars';
+
+$manager-detail-meta: #5c5a60;
+$manager-detail-name: #151517;
+$manager-detail-list-divider: #f0eeea;
+$manager-detail-count-bg: #f1efe8;
+$manager-detail-toggle-active-bg: #eae2fc;
+$manager-detail-toggle-active-text: #3c3489;
+
+.manager-detail-page {
+  .detail-section-card-header__title {
+    font-family: $font-family-sans-serif;
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 1.3;
+  }
+}
+
+.manager-detail-header__name {
+  font-size: clamp(1.5rem, 2.8vw, 1.75rem);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.manager-detail-header__meta {
+  font-size: 13px;
+  font-weight: 400;
+  color: $manager-detail-meta;
+  line-height: 1.45;
+}
+
+.manager-detail-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: rgba($grey-200, 0.85);
+  color: $dark-400;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+$manager-detail-card-gap: 14px;
+
+.manager-detail-card-gutter {
+  --bs-gutter-x: #{$manager-detail-card-gap};
+  --bs-gutter-y: #{$manager-detail-card-gap};
+}
+
+.manager-detail-kpi-row {
+  margin-bottom: $manager-detail-card-gap;
+}
+
+.manager-detail-kpi {
+  padding: 16px 20px 18px;
+}
+
+.manager-detail-kpi__label {
+  margin-bottom: 8px;
+  font-size: 13px;
+  font-weight: 400;
+  color: $manager-detail-meta;
+  line-height: 1.35;
+}
+
+.manager-detail-kpi__value {
+  font-size: clamp(1.35rem, 2.2vw, 1.5rem);
+  font-weight: 600;
+  line-height: 1.2;
+  color: $manager-detail-name;
+}
+
+.manager-detail-grid {
+  display: flex;
+  align-items: stretch;
+  --bs-gutter-x: #{$manager-detail-card-gap};
+  --bs-gutter-y: #{$manager-detail-card-gap};
+  margin-top: 0;
+}
+
+.manager-detail-section-card {
+  height: 100% !important;
+  display: flex;
+  flex-direction: column;
+
+  .detail-section-card__body {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .detail-section-card__content {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+}
+
+.manager-detail-section-card__content--stack {
+  flex: 1 1 auto;
+}
+
+.manager-watch-score-card__main {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.manager-watch-score-card__legend {
+  margin-top: 16px;
+}
+
+.manager-watch-score-card__footer {
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid $manager-detail-list-divider;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.4;
+  color: $manager-detail-meta;
+}
+
+.manager-watch-score-toggle {
+  display: inline-flex;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid rgba($primary-100, 0.65);
+  background: $grey-50;
+}
+
+.manager-watch-score-toggle__btn {
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 4px 12px !important;
+  font-size: 12px;
+  font-weight: 500;
+  min-height: 28px;
+  text-decoration: none !important;
+  background: transparent !important;
+  color: $dark-400 !important;
+
+  &:hover {
+    color: $dark !important;
+    background: rgba($grey-100, 0.65) !important;
+  }
+
+  &--active {
+    background: $manager-detail-toggle-active-bg !important;
+    color: $manager-detail-toggle-active-text !important;
+
+    &:hover {
+      background: $manager-detail-toggle-active-bg !important;
+      color: $manager-detail-toggle-active-text !important;
+    }
+  }
+}
+
+.manager-watch-bar {
+  display: flex;
+  width: 100%;
+  height: 12px;
+  border-radius: 6px;
+  overflow: hidden;
+  background: rgba($grey-200, 0.55);
+}
+
+.manager-watch-bar__seg {
+  display: block;
+  height: 100%;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  min-width: 2px;
+
+  &:focus-visible {
+    outline: 2px solid $primary-700;
+    outline-offset: 2px;
+  }
+}
+
+.manager-detail-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 24px;
+
+  @media (max-width: 575.98px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.manager-detail-field--full {
+  grid-column: 1 / -1;
+}
+
+.manager-detail-section-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: $manager-detail-count-bg;
+  color: $dark-400;
+  font-size: 12px;
+  font-weight: 500;
+  vertical-align: middle;
+}
+
+.manager-detail-card-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+}
+
+// Shared list rows (Borrowers, Recent loan activity, WATCH legend).
+.manager-detail-card-list__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 0;
+  margin: 0;
+  background: transparent;
+  text-align: left;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.4;
+  color: $manager-detail-name;
+  border: none;
+  border-bottom: 1px solid $manager-detail-list-divider;
+  list-style: none;
+}
+
+.manager-detail-card-list > li:last-child.manager-detail-card-list__row,
+.manager-detail-card-list > li:last-child > .manager-detail-card-list__row {
+  border-bottom: none;
+}
+
+.manager-detail-card-list__row--interactive {
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    color: $manager-detail-name;
+    outline: none;
+  }
+
+  &:focus-visible {
+    box-shadow: inset 0 0 0 2px rgba($primary-700, 0.35);
+    border-radius: 4px;
+  }
+}
+
+.manager-detail-card-list__leading {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.manager-detail-card-list__dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.manager-detail-card-list__trailing {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  font-size: 14px;
+  line-height: 1.4;
+
+  &--watch {
+    gap: 6px;
+    color: $manager-detail-meta;
+  }
+}
+
+.manager-detail-card-list__metric {
+  font-weight: 500;
+  color: $manager-detail-name;
+  min-width: 2.5rem;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.manager-detail-card-list__metric-muted {
+  font-weight: 400;
+  color: $manager-detail-meta;
+  min-width: 2.5rem;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.manager-recent-loans__id {
+  font-size: 14px;
+  line-height: 1.4;
+}

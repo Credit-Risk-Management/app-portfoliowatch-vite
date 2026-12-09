@@ -1,4 +1,5 @@
 import { Signal } from '@fyclabs/tools-fyc-react/signals';
+import { PORTFOLIO_TABLE_DEFAULT_PAGE_SIZE } from '@src/utils/portfolioTablePagination';
 
 // Signal for accept invitation form data
 export const $guarantorDocumentsView = Signal({
@@ -14,6 +15,7 @@ export const $guarantorDocumentsDetails = Signal({
 
 export const $guarantorDocumentsFilter = Signal({
   page: 1,
+  limit: PORTFOLIO_TABLE_DEFAULT_PAGE_SIZE,
   sortKey: undefined,
   sortDirection: undefined,
 });

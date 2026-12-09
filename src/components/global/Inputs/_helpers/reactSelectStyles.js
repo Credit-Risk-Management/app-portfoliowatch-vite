@@ -90,7 +90,8 @@ export const reactSelectStyles = {
   }),
   menuPortal: (base) => ({
     ...base,
-    zIndex: 9999,
+    // Above slide-over (1055) and modals (1050)
+    zIndex: 1100,
   }),
 };
 

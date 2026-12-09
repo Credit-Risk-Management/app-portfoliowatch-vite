@@ -1,0 +1,51 @@
+---
+description: Frontend/designer-only scope — no backend, API, or data-model work unless explicitly requested
+alwaysApply: true
+---
+
+# Frontend & design scope (Portfolio Watch)
+
+The person driving this work is a **frontend developer and designer only**. Treat that as a hard boundary unless they **explicitly** ask to change the API, database, or infrastructure.
+
+## In scope (this repo: `app-portfoliowatch-vite`)
+
+- React views, components, layout, SCSS (`src/scss/`, component styles), static assets (`public/`)
+- UX copy, accessibility, responsiveness, design-system alignment (`ui-surfaces.mdc`, `pw-btn`, `portfolio-table-shell`, etc.)
+- Client state: signals, `_helpers`, URL query params for filters/navigation
+- **Existing** HTTP usage via `src/api/*` and `apiClient` — same endpoints, same request/response shapes
+- Client-side aggregation/display (e.g. Reports stats from loans already loaded)
+- Cursor rules and `docs/` that describe UI/process (not API contracts)
+
+## Out of scope — do not edit or propose without explicit ask
+
+- **`api-portfoliowatch-express`** (or any `*-express` / API monorepo): routes, services, Prisma, SQL, migrations, seeds, webhooks, auth middleware
+- Firebase/GCP **server** config beyond frontend hosting env vars documented for Vite
+- New API endpoints, new query/body fields, or changed validation on the server
+- Database schema changes, data backfills, or production data fixes
+- Git push/merge/PRs targeting API repos
+
+If a task **requires** backend work, **stop**, say what would be needed on the API side, and offer a **frontend-only** alternative (mock, read-only UI, or use existing fields).
+
+## Gray areas — default to frontend-only
+
+| Need | Allowed approach |
+|------|------------------|
+| Saved Reports broken | Fix Vite env, `reportsApi` parsing, filter payload in `loans.events.js`; do not change `/reports` API |
+| Manager → Borrowers filter | `navigate` + `relationshipManager` (or existing borrower list filter params) |
+| Tax year “2026” in UI | Update **labels/copy**; keep existing param names (e.g. `taxReturn2025Complete`) until API adds 2026 |
+| Account: address, BIN, etc. | Layout/tabs in UI; bind only fields the API already returns; do not invent persistable fields |
+| “No data” / empty states | Client fetch, signals, mocks behind `VITE_USE_STATIC_MOCKS` — not seed scripts |
+
+Calling `POST`/`PUT`/`DELETE` on **existing** endpoints (save report, update profile) is normal app usage — not “backend development.”
+
+## Before finishing shippable UI work
+
+- Diff should stay under **`app-portfoliowatch-vite`** unless the user clearly opted into another repo.
+- Do not run migrations, `prisma`, or deploy API services.
+- Prefer **`develop` → `qa` → `main`** for this frontend; do not bump or change API package versions.
+
+## Agent behavior
+
+- Do not volunteer backend implementations, Prisma models, or Express routes.
+- Do not open or modify sibling API repos “to fix” frontend bugs without explicit permission.
+- When unsure whether a change touches the data model, choose the option that only changes **presentation** or **client wiring** to existing APIs.

@@ -174,14 +174,14 @@ const DocumentsContainer = ({
                   href={currentDoc?.storageUrl || pdfUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="btn btn-primary-100"
+                  className="btn pw-btn pw-btn--primary"
                 >
                   Open in New Tab
                 </a>
                 <a
                   href={currentDoc?.storageUrl || pdfUrl}
                   download={currentDoc?.fileName}
-                  className="btn btn-outline-primary-100"
+                  className="btn pw-btn pw-btn--secondary"
                 >
                   Download PDF
                 </a>
@@ -404,7 +404,7 @@ const DocumentsContainer = ({
           <a
             href={pdfUrl}
             download={currentDoc?.fileName}
-            className="btn btn-primary-100"
+            className="btn pw-btn pw-btn--primary"
           >
             Download File
           </a>
@@ -423,9 +423,10 @@ const DocumentsContainer = ({
           <div className="d-flex align-items-center gap-2 flex-wrap justify-content-end">
             {onRunExtraction && (
               <Button
-                variant="info"
+                type="button"
+                variant="primary"
+                className="pw-btn pw-btn--primary text-nowrap"
                 size="sm"
-                className="text-nowrap"
                 disabled={!hasPendingExtraction || modalDocLoading}
                 onClick={onRunExtraction}
               >
@@ -450,7 +451,8 @@ const DocumentsContainer = ({
                   </Form.Select>
                 )}
                 <Button
-                  variant="outline-danger-300"
+                  type="button"
+                  variant="outline-danger"
                   size="sm"
                   onClick={() => events.handleRemove(currentDoc, handleRemoveDocument, $modalState)}
                   className="me-4"
@@ -459,7 +461,9 @@ const DocumentsContainer = ({
                   Remove
                 </Button>
                 <Button
-                  variant="outline-success-300"
+                  type="button"
+                  variant="outline-secondary"
+                  className="pw-btn pw-btn--secondary"
                   size="sm"
                   onClick={() => events.handleAddFileClick(fileInputRef)}
                 >

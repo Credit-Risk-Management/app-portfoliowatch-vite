@@ -39,7 +39,7 @@ const Profile = () => {
                   value={profileForm.name}
                   onChange={(e) => $profileForm.update({ name: e.target.value })}
                   disabled={isSaving}
-                  className="bg-info-700 border-0 text-info-100"
+                  className="pw-field-control"
                 />
               </Form.Group>
 
@@ -80,19 +80,19 @@ const Profile = () => {
               {/* Action Button */}
               <div className="">
                 <Button
-                  variant="success-300"
+                  type="button"
+                  variant="primary"
+                  className="pw-btn pw-btn--primary"
                   onClick={profileEvents.saveProfile}
                   disabled={isSaving}
                 >
                   {isSaving ? (
                     <>
                       <Spinner animation="border" size="sm" className="me-8" />
-                      Saving...
+                      Saving…
                     </>
                   ) : (
-                    <>
-                      Save Changes
-                    </>
+                    'Save changes'
                   )}
                 </Button>
               </div>

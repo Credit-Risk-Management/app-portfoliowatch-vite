@@ -11,6 +11,32 @@ export const getClientById = (clientId) => ($borrowers.value?.list || []).find((
 export { formatRatio } from '@src/utils/formatRatio';
 export { formatDateNumeric as formatDate } from '@src/utils/formatDate';
 
+export const formatLoanDscrDisplay = (value) => {
+  if (value === null || value === undefined || value === '') return '—';
+  const num = Number(value);
+  if (Number.isNaN(num)) return '—';
+  return `${num.toFixed(2)}x`;
+};
+
+export const formatLoanCoverageDisplay = (ratio) => {
+  if (ratio === null || ratio === undefined || ratio === '') return '—';
+  const num = Number(ratio);
+  if (Number.isNaN(num)) return '—';
+  return `${num.toFixed(2)}x`;
+};
+
+/** Context under Global DSCR on loan cash flow card. */
+export const getGlobalDscrContextLine = (dscr, covenantMinimum) => {
+  if (dscr == null || covenantMinimum == null) return null;
+  const actual = Number(dscr);
+  const minimum = Number(covenantMinimum);
+  if (Number.isNaN(actual) || Number.isNaN(minimum)) return null;
+  if (actual < minimum) {
+    return { text: 'Below covenant', tone: 'danger' };
+  }
+  return null;
+};
+
 export { getRelationshipManagerOptions } from '@src/utils/relationshipManagers.utils';
 
 /** e.g. `3 · Typical` for loans table WATCH column */

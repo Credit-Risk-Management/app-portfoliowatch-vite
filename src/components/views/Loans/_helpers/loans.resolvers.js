@@ -243,6 +243,7 @@ export const resetLoanRouteState = () => {
   $loanDetailCollateralAccordionExpanded.value = undefined;
   $industryReportGenerating.value = false;
   $loanDetailView.reset();
+  $loanDetailView.update({ activeKey: 'overview' });
   $financialsUploader.update({ financialFiles: [] });
   $loanCollateralView.reset();
   $loanCollateralForm.reset();

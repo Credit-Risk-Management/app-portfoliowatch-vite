@@ -3,6 +3,8 @@ import { Row, Col, Alert, Card } from 'react-bootstrap';
 import { $borrower } from '@src/consts/consts';
 import { $borrowerFinancials } from '@src/signals';
 import { useEffectAsync } from '@fyclabs/tools-fyc-react/utils';
+import SignalTable from '@src/components/global/SignalTable';
+import { PortfolioTableShell } from '@src/components/global/PortfolioTableShell';
 import {
   normalizeRatioDecimalToPercent,
   formatRatioPercentForDisplay,
@@ -205,6 +207,171 @@ const BorrowerTriggersTab = (props = {}) => {
           </p>
         </Alert>
       </div>
+    );
+  }
+
+  const formatDscrDisplay = (value) => (value == null || value === '' ? 'N/A' : `${Number(value).toFixed(2)}x`);
+
+  const TriggerChangeCell = ({ change }) => {
+    if (change == null) return '—';
+    const tone = change > 0 ? 'up' : change < 0 ? 'down' : 'flat';
+    const arrow = change > 0 ? '↑' : change < 0 ? '↓' : '';
+    return (
+      <span className={`borrower-trigger-change borrower-trigger-change--${tone}`}>
+        {arrow}
+        {' '}
+        {Math.abs(change).toFixed(1)}
+        %
+      </span>
+    );
+  };
+
+  const previousCell = (value) => (
+    <span className="portfolio-table-numeric">{value}</span>
+  );
+
+  const currentCell = (value) => (
+    <span className="portfolio-table-numeric borrower-triggers-table__current">{value}</span>
+  );
+
+  const changeCell = (change) => (
+    <div className="borrower-triggers-table__change-cell">
+      <TriggerChangeCell change={change} />
+    </div>
+  );
+
+  const triggerTableRows = (() => {
+    const rows = [
+      {
+        metric: 'Cash',
+        previous: previousCell(formatCurrency(previousFinancial.cash || previousFinancial.liquidity)),
+        current: currentCell(formatCurrency(currentForm.cash || currentForm.liquidity)),
+        change: changeCell(calculateChange(
+          currentForm.cash || currentForm.liquidity,
+          previousFinancial.cash || previousFinancial.liquidity,
+        )),
+      },
+    ];
+
+    if (ebitdaComparison.showEbitdaCard) {
+      if (ebitdaComparison.useDscrComparison) {
+        rows.push({
+          metric: 'Debt service coverage',
+          previous: previousCell(formatDscrDisplay(ebitdaComparison.previousDscr)),
+          current: currentCell(formatDscrDisplay(ebitdaComparison.currentDscr)),
+          change: changeCell(calculateChange(
+            ebitdaComparison.currentDscr,
+            ebitdaComparison.previousDscr,
+          )),
+        });
+      } else if (!ebitdaComparison.useQuarterlySections) {
+        rows.push({
+          metric: 'EBITDA',
+          previous: previousCell(formatCurrency(ebitdaComparison.reportedPrevious)),
+          current: currentCell(formatCurrency(ebitdaComparison.reportedCurrent)),
+          change: changeCell(calculateChange(
+            ebitdaComparison.reportedCurrent,
+            ebitdaComparison.reportedPrevious,
+          )),
+        });
+      } else {
+        rows.push({
+          metric: 'Debt service coverage',
+          previous: previousCell(formatDscrDisplay(previousFinancial.debtService)),
+          current: currentCell(formatDscrDisplay(currentForm.debtService)),
+          change: changeCell(calculateChange(currentForm.debtService, previousFinancial.debtService)),
+        });
+      }
+    }
+
+    rows.push(
+      {
+        metric: 'Profit margin',
+        previous: previousCell(formatRatioPercentForDisplay(normalizeRatioDecimalToPercent(previousFinancial.profitMargin))),
+        current: currentCell(formatRatioPercentForDisplay(normalizeRatioDecimalToPercent(currentForm.profitMargin))),
+        change: changeCell(calculateChange(
+          normalizeRatioDecimalToPercent(currentForm.profitMargin),
+          normalizeRatioDecimalToPercent(previousFinancial.profitMargin),
+        )),
+      },
+      {
+        metric: 'Inventory',
+        previous: previousCell(formatCurrency(previousFinancial.inventory)),
+        current: currentCell(formatCurrency(currentForm.inventory)),
+        change: changeCell(calculateChange(currentForm.inventory, previousFinancial.inventory)),
+      },
+      {
+        metric: 'Accounts receivable',
+        previous: previousCell(formatCurrency(previousFinancial.accountsReceivable)),
+        current: currentCell(formatCurrency(currentForm.accountsReceivable)),
+        change: changeCell(calculateChange(
+          currentForm.accountsReceivable,
+          previousFinancial.accountsReceivable,
+        )),
+      },
+      {
+        metric: 'Accounts payable',
+        previous: previousCell(formatCurrency(previousFinancial.accountsPayable)),
+        current: currentCell(formatCurrency(currentForm.accountsPayable)),
+        change: changeCell(calculateChange(
+          currentForm.accountsPayable,
+          previousFinancial.accountsPayable,
+        )),
+      },
+    );
+
+    return rows;
+  })();
+
+  const TRIGGER_TABLE_COLGROUP = (
+    <colgroup>
+      <col className="borrower-triggers-col borrower-triggers-col--metric" />
+      <col className="borrower-triggers-col borrower-triggers-col--value" span={3} />
+    </colgroup>
+  );
+
+  const triggerTableHeaders = [
+    { key: 'metric', value: 'Metric' },
+    { key: 'previous', value: 'Previous', align: 'end' },
+    { key: 'current', value: 'Current', align: 'end' },
+    { key: 'change', value: 'Change', align: 'end' },
+  ];
+
+  if (!isModalContext) {
+    return (
+      <section className="borrower-detail-tab-card borrower-detail-tab-card--flush-table borrower-triggers-tab">
+        <div className="borrower-tab-panel-header borrower-triggers-tab__header">
+          <div className="borrower-triggers-tab__header-text">
+            <h2 className="borrower-tab-panel-header__title">Trigger analysis</h2>
+            <p className="borrower-triggers-tab__subtitle">Change from previous period</p>
+          </div>
+          <hr className="borrower-tab-panel-header__divider" aria-hidden />
+        </div>
+        {isPeriodComparisonMismatched && (
+          <Alert variant="warning" className="mb-16">
+            <div className="fw-600">Default indicator: period mismatch detected</div>
+            <div className="small mt-4">
+              Comparison period appears inconsistent ({formatPeriodDate(previousFinancial?.asOfDate)} vs {formatPeriodDate(currentForm?.asOfDate)}).
+              Trigger trend analysis may be unreliable.
+            </div>
+          </Alert>
+        )}
+        <PortfolioTableShell
+          flush
+          className="borrower-detail-triggers-table borrower-triggers-table-shell"
+        >
+          <SignalTable
+            embedded
+            responsive={false}
+            paginationTone="light"
+            hasPagination={false}
+            colgroup={TRIGGER_TABLE_COLGROUP}
+            headers={triggerTableHeaders}
+            rows={triggerTableRows}
+            rowCursor="default"
+          />
+        </PortfolioTableShell>
+      </section>
     );
   }
 

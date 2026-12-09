@@ -6,14 +6,16 @@ import {
   getRiskSegmentTone,
 } from '../_helpers/borrowerSnapshot.helpers';
 
+const RISK_RATING_SEGMENTS = 5;
+
 const RiskSegments = ({ activeRating }) => {
   if (activeRating == null) return null;
   return (
     <div className="borrower-snapshot-viz borrower-snapshot-viz--risk" aria-hidden>
-      {Array.from({ length: 10 }, (_, i) => {
+      {Array.from({ length: RISK_RATING_SEGMENTS }, (_, i) => {
         const index = i + 1;
         const isActive = index === activeRating;
-        const tone = getRiskSegmentTone(index, activeRating);
+        const tone = getRiskSegmentTone(index);
         return (
           <span
             key={index}
@@ -41,12 +43,12 @@ const ComplianceSegments = ({ states = [] }) => (
 const RiskRatingValue = ({ risk }) => {
   if (risk.numeric != null) {
     return (
-      <span className="borrower-snapshot-metric__value--risk d-inline-flex align-items-baseline gap-2 flex-wrap">
+      <span className="borrower-snapshot-metric__value--risk d-inline-flex align-items-baseline flex-wrap">
         <span className="borrower-snapshot-metric__value-num">{risk.numeric}</span>
         {risk.word ? (
           <span
             className={`borrower-snapshot-metric__value-tag borrower-snapshot-metric__value-tag--${
-              risk.numeric >= 7 ? 'high' : risk.numeric >= 5 ? 'medium' : 'low'
+              risk.numeric >= 5 ? 'high' : risk.numeric >= 4 ? 'medium' : 'low'
             }`}
           >
             {risk.word}
@@ -59,7 +61,7 @@ const RiskRatingValue = ({ risk }) => {
 };
 
 const ComplianceValue = ({ compliance }) => (
-  <span className="borrower-snapshot-metric__value--compliance d-inline-flex align-items-baseline gap-2">
+  <span className="borrower-snapshot-metric__value--compliance d-inline-flex align-items-baseline">
     <span className="borrower-snapshot-metric__value-num">{compliance.completeCount}</span>
     <span className="borrower-snapshot-metric__value-suffix">
       of

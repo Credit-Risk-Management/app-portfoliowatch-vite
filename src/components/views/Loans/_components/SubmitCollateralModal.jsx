@@ -97,16 +97,19 @@ const SubmitCollateralModal = () => {
                   - Run quarterly to match financial statement submissions
               */}
               <Button
-                variant="outline-info"
+                type="button"
+                variant="outline-secondary"
+                className="pw-btn pw-btn--secondary me-8"
                 size="sm"
-                className="me-8"
                 disabled
               >
                 <FontAwesomeIcon icon={faCalculator} className="me-8" />
                 Estimated Value (Coming soon...)
               </Button>
               <Button
-                variant="outline-primary"
+                type="button"
+                variant="outline-secondary"
+                className="pw-btn pw-btn--secondary"
                 size="sm"
                 onClick={handleAddCollateralItem}
               >

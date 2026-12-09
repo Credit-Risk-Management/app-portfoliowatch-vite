@@ -66,6 +66,6 @@ export const TABLE_HEADERS = [
   { key: 'name', value: 'Borrower', sortKey: 'name' },
   { key: 'clientRiskRating', value: 'Risk', sortKey: 'clientRiskRating' },
   { key: 'docs', value: 'Docs' },
-  { key: 'totalBalance', value: 'Balance', sortKey: 'totalBalance' },
+  { key: 'totalBalance', value: 'Balance', sortKey: 'totalBalance', align: 'end' },
   { key: 'actions', value: '' },
 ];

@@ -99,9 +99,10 @@ const FileUploader = ({
             <div className="mb-16 w-100">{children}</div>
           ) : null}
           <Button
-            variant="primary-100"
+            type="button"
+            variant="primary"
             className={[
-              'rounded-pill',
+              'pw-btn pw-btn--primary',
               signal.value?.[name]?.length ? 'mb-12 mb-md-16' : '',
               !hideNoFiles && variant === 'default' ? 'me-48 me-md-64' : '',
             ].filter(Boolean).join(' ')}

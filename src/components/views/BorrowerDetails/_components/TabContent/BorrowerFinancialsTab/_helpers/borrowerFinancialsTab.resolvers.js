@@ -6,6 +6,7 @@ import borrowerFinancialsApi from '@src/api/borrowerFinancials.api';
 import { auth } from '@src/utils/firebase';
 import { successAlert, dangerAlert, infoAlert } from '@src/components/global/Alert/_helpers/alert.events';
 import { $borrowerFinancialsFilter, $borrowerFinancialsTableView } from '@src/components/views/BorrowerDetails/_helpers/borrowerDetail.consts';
+import { resolvePortfolioPageSize } from '@src/utils/portfolioTablePagination';
 import { fetchBorrowerDocuments } from '@src/components/views/BorrowerDetails/_helpers/borrowerDetail.resolvers';
 import * as consts from './borrowerFinancialsTab.consts';
 
@@ -20,19 +21,13 @@ export const fetchFinancialHistory = async () => {
     const sortKey = filter.sortKey || 'asOfDate';
     const sortDirection = filter.sortDirection || 'desc';
     const page = filter.page || 1;
-
-    if (filter.sortKey !== sortKey || filter.sortDirection !== sortDirection || filter.page !== page) {
-      $borrowerFinancialsFilter.update({
-        page,
-        sortKey,
-        sortDirection,
-      });
-    }
+    const limit = resolvePortfolioPageSize(filter.limit);
 
     const response = await borrowerFinancialsApi.getByBorrowerId(borrowerId, {
       sortKey,
       sortDirection,
       page,
+      limit,
     });
 
     const list = response?.data ?? (Array.isArray(response) ? response : []);

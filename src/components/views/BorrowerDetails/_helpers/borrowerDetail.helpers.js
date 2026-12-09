@@ -121,12 +121,28 @@ export const formatMonthYear = (dateString) => {
   return date.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
 };
 
-export const getBorrowerRiskRating = (borrower) => (
-  borrower?.clientRiskRating
-  ?? borrower?.borrowerRiskRating
-  ?? borrower?.loans?.find((loan) => loan?.currentRiskRating != null)?.currentRiskRating
-  ?? null
-);
+/** Client / portfolio risk on a 1–5 scale (aligned with WATCH and internal loan risk ratings). */
+export const getBorrowerRiskRating = (borrower) => {
+  const client = borrower?.clientRiskRating;
+  if (client != null && client !== '' && Number.isFinite(Number(client))) {
+    return Number(client);
+  }
+
+  const primaryLoan = getPrimaryLoanForSummary(borrower);
+  if (primaryLoan?.watchScore != null && primaryLoan.watchScore !== '') {
+    return primaryLoan.watchScore;
+  }
+  if (primaryLoan?.currentRiskRating != null && primaryLoan.currentRiskRating !== '') {
+    return primaryLoan.currentRiskRating;
+  }
+
+  const loanRisk = borrower?.loans?.find((loan) => loan?.currentRiskRating != null)?.currentRiskRating;
+  if (loanRisk != null && loanRisk !== '') {
+    return loanRisk;
+  }
+
+  return borrower?.borrowerRiskRating ?? client ?? null;
+};
 
 /** Display like mock: `4 Pass` for regulator-style numeric grades. */
 export const formatClientRiskRatingDisplay = (rating) => {

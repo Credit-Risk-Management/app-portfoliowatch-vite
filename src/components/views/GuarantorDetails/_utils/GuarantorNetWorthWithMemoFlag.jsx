@@ -14,8 +14,8 @@ const formatNetWorthDisplay = (netWorth) => {
 export function GuarantorNetWorthWithMemoFlag({ netWorth, notes, className = '', compact = false }) {
   const fromLenderMemo = isNetWorthFromCreditMemoNotes(notes);
   const amountClass = compact
-    ? 'text-info-50 fw-500'
-    : 'text-success-400 fw-600 fs-5';
+    ? 'fw-500'
+    : 'fw-600 fs-5';
   return (
     <span className={`d-inline-flex align-items-center flex-wrap gap-8 ${className}`.trim()}>
       <span className={amountClass}>{formatNetWorthDisplay(netWorth)}</span>

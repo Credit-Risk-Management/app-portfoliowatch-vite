@@ -7,7 +7,7 @@ import './MentionInput.scss';
 const MentionInput = ({
   value,
   onChange,
-  placeholder = 'Type @ to mention someone...',
+  placeholder = 'Type @ to mention someone',
   className = '',
   rows = 3,
   disabled = false,
@@ -16,7 +16,6 @@ const MentionInput = ({
   const [users, setUsers] = useState([]);
 
   useEffect(() => {
-    // Fetch mentionable users
     const fetchMentionableUsers = async () => {
       try {
         $mentionableUsers.value = { ...$mentionableUsers.value, isLoading: true };
@@ -38,14 +37,13 @@ const MentionInput = ({
       <MentionsInput
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        placeholder={placeholder || 'Type @ to mention someone...'}
-        className={`mention-input ${className}`}
+        placeholder={placeholder}
+        className={`mention-input ${className}`.trim()}
         disabled={disabled || isLoading}
         style={{
           control: {
             fontSize: 14,
             fontWeight: 'normal',
-            color: '#DAF7FB',
             opacity: isLoading ? 0.6 : 1,
           },
           '&multiLine': {
@@ -58,9 +56,8 @@ const MentionInput = ({
             },
             input: {
               padding: 9,
-              border: '1px solid #ced4da',
-              borderRadius: '0.25rem',
-              color: '#DAF7FB',
+              border: '1px solid #d8d6e0',
+              borderRadius: 8,
             },
           },
         }}

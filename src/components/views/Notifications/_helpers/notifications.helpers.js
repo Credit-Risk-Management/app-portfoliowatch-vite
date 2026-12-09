@@ -91,5 +91,5 @@ export const groupNotificationsByDate = (notifications = []) => {
 export const NOTIFICATION_DATE_GROUP_LABELS = {
   today: 'Today',
   yesterday: 'Yesterday',
-  earlier: 'Earlier',
+  earlier: 'Earlier this week',
 };

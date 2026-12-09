@@ -15,6 +15,7 @@ const SelectInput = ({
   isMulti = false,
   placeholder,
   isPortal = false,
+  menuPlacement = 'auto',
   isSearchable = true,
   filterOption,
   menuMaxHeight = 280,
@@ -34,6 +35,8 @@ const SelectInput = ({
       id={name}
       className={className ?? PW_FIELD_SELECT_CLASS}
       menuPortalTarget={isPortal ? document.body : undefined}
+      menuPosition={isPortal ? 'fixed' : undefined}
+      menuPlacement={menuPlacement}
       value={isMulti
         ? options.filter((option) => value?.includes(option.value))
         : options.find((option) => option.value === value)}

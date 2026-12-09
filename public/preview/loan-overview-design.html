@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Loan overview — design preview</title>
+  <style>
+    :root {
+      --bg: #faf7ff;
+      --card-border: rgba(139, 122, 196, 0.35);
+      --text: #151517;
+      --muted: #5c5a60;
+      --label: #5c5a60;
+      --purple: #6b4fc2;
+      --danger: #cf5656;
+      --divider: #eeece9;
+      --tile-bg: rgba(214, 204, 250, 0.55);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.35;
+    }
+    .wrap {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 24px 20px 48px;
+    }
+    .banner {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 16px;
+      padding: 8px 12px;
+      background: #fff;
+      border: 1px dashed var(--card-border);
+      border-radius: 8px;
+    }
+    .card {
+      background: #fff;
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 20px 0;
+      min-height: 36px;
+    }
+    .card-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 500;
+    }
+    .link {
+      color: var(--purple);
+      font-size: 13px;
+      font-weight: 500;
+      text-decoration: none;
+    }
+    .headline {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+    .card-body {
+      padding: 12px 20px 18px;
+    }
+  hr.head-divider {
+      border: 0;
+      border-top: 1px solid rgba(139, 122, 196, 0.25);
+      margin: 12px 0 0;
+    }
+    .fields {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 14px 20px;
+    }
+    @media (max-width: 991px) {
+      .fields { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (max-width: 575px) {
+      .fields { grid-template-columns: 1fr; }
+    }
+    .field-label {
+      font-size: 13px;
+      color: var(--label);
+      margin-bottom: 3px;
+    }
+    .field-value { font-size: 14px; color: var(--text); }
+    .split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 991px) {
+      .split { grid-template-columns: 1fr; }
+    }
+    .watch-row {
+      display: flex;
+      flex-direction: row;
+      align-items: stretch;
+      gap: 20px;
+    }
+    .watch-chart {
+      flex: 0 0 200px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .watch-factors {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      flex: 1;
+      min-width: 0;
+    }
+    .factor {
+      display: grid;
+      grid-template-columns: 32px minmax(0, 1fr) auto auto;
+      align-items: center;
+      column-gap: 12px;
+      padding: 13px 0;
+      border-bottom: 1px solid var(--divider);
+    }
+    .factor:last-child { border-bottom: 0; padding-bottom: 0; }
+    .tile {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--tile-bg);
+      color: var(--purple);
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .factor-name {
+      font-weight: 400;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .factor-score {
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+    .factor-pct {
+      color: var(--muted);
+      text-align: right;
+      min-width: 40px;
+      font-variant-numeric: tabular-nums;
+    }
+    .borrower-cols {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0 20px;
+    }
+    @media (max-width: 575px) {
+      .borrower-cols { grid-template-columns: 1fr; }
+    }
+    .borrower-stack { display: flex; flex-direction: column; gap: 14px; }
+    .email { color: var(--purple); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <p class="banner">Temporary design preview — static mock data, no login. Loan overview tab layout.</p>
+
+    <div class="card">
+      <div class="card-head">
+        <h2 class="card-title">Loan details</h2>
+        <a class="link" href="#">Edit</a>
+      </div>
+      <hr class="head-divider" aria-hidden="true" />
+      <div class="card-body">
+        <div class="fields">
+          <div><div class="field-label">Principal balance</div><div class="field-value">$113,041</div></div>
+          <div><div class="field-label">Interest rate</div><div class="field-value">9.300%</div></div>
+          <div><div class="field-label">Interest type</div><div class="field-value">—</div></div>
+          <div><div class="field-label">Index</div><div class="field-value">—</div></div>
+          <div><div class="field-label">Index rate</div><div class="field-value">—</div></div>
+          <div><div class="field-label">Spread</div><div class="field-value">—</div></div>
+          <div><div class="field-label">Next rate adjustment</div><div class="field-value">—</div></div>
+          <div><div class="field-label">Origination date</div><div class="field-value">03/28/2022</div></div>
+          <div><div class="field-label">Maturity date</div><div class="field-value">03/28/2028</div></div>
+          <div><div class="field-label">Last annual review</div><div class="field-value">—</div></div>
+          <div><div class="field-label">Internal risk rating</div><div class="field-value">3</div></div>
+          <div><div class="field-label">Last submitted financials</div><div class="field-value">06/30/2026</div></div>
+          <div><div class="field-label">Next financials due</div><div class="field-value">12/20/2025</div></div>
+          <div><div class="field-label">Financial submission frequency</div><div class="field-value">Quarterly</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="split">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">WATCH score breakdown</h2>
+          <span class="headline">3 · Typical</span>
+        </div>
+        <hr class="head-divider" aria-hidden="true" />
+        <div class="card-body">
+          <div class="watch-row">
+            <div class="watch-chart">
+              <svg width="180" height="180" viewBox="0 0 200 200" aria-hidden="true">
+                <polygon points="100,35 155,75 135,150 65,150 45,75" fill="rgba(107,79,194,0.22)" stroke="#6b4fc2" stroke-width="2"/>
+                <text x="100" y="28" text-anchor="middle" font-size="11" font-weight="600" fill="#3d4f5c">W</text>
+                <text x="165" y="78" text-anchor="middle" font-size="11" font-weight="600" fill="#3d4f5c">A</text>
+                <text x="145" y="162" text-anchor="middle" font-size="11" font-weight="600" fill="#3d4f5c">T</text>
+                <text x="55" y="162" text-anchor="middle" font-size="11" font-weight="600" fill="#3d4f5c">C</text>
+                <text x="35" y="78" text-anchor="middle" font-size="11" font-weight="600" fill="#3d4f5c">H</text>
+              </svg>
+            </div>
+            <ul class="watch-factors">
+              <li class="factor"><span class="tile">W</span><span class="factor-name">Weighted exposure</span><span class="factor-score">1.00</span><span class="factor-pct">25%</span></li>
+              <li class="factor"><span class="tile">A</span><span class="factor-name">Accountability</span><span class="factor-score">3.00</span><span class="factor-pct">15%</span></li>
+              <li class="factor"><span class="tile">T</span><span class="factor-name">Triggers</span><span class="factor-score">2.67</span><span class="factor-pct">35%</span></li>
+              <li class="factor"><span class="tile">C</span><span class="factor-name">Collateral</span><span class="factor-score">7.00</span><span class="factor-pct">15%</span></li>
+              <li class="factor"><span class="tile">H</span><span class="factor-name">Headwinds</span><span class="factor-score">3.00</span><span class="factor-pct">10%</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Borrower</h2>
+          <a class="link" href="#">View borrower</a>
+        </div>
+        <hr class="head-divider" aria-hidden="true" />
+        <div class="card-body">
+          <div class="borrower-cols">
+            <div class="borrower-stack">
+              <div><div class="field-label">Borrower</div><div class="field-value">SunVale Landscaping</div></div>
+              <div><div class="field-label">Primary contact</div><div class="field-value">Leah McCormick</div></div>
+              <div><div class="field-label">Email</div><div class="field-value"><a class="email" href="#">leah.mccormick@sunvalelandscaping.com</a></div></div>
+              <div><div class="field-label">Address</div><div class="field-value">1225 Greenway Nursery Ln, Round Rock, TX 78664</div></div>
+            </div>
+            <div class="borrower-stack">
+              <div><div class="field-label">Type</div><div class="field-value">C&amp;I</div></div>
+              <div><div class="field-label">Phone</div><div class="field-value">(737) 555-1225</div></div>
+              <div><div class="field-label">Relationship manager</div><div class="field-value">Unassigned</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

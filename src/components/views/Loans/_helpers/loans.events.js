@@ -1,4 +1,4 @@
-import { $loans, $loansView, $loansFilter, $loansForm, $comments, $reports } from '@src/signals';
+import { $loans, $loansView, $loansFilter, $loansForm, $comments, $reports, $user } from '@src/signals';
 import loansApi from '@src/api/loans.api';
 import reportsApi from '@src/api/reports.api';
 import commentsApi from '@src/api/comments.api';
@@ -8,6 +8,7 @@ import { $loan } from '@src/consts/consts';
 import { dangerAlert, successAlert, infoAlert } from '@src/components/global/Alert/_helpers/alert.events';
 import {
   fetchAndSetLoans,
+  fetchLoanDetail,
   loadReferenceData,
 } from '@src/components/views/Loans/_helpers/loans.resolvers';
 import { auth } from '@src/utils/firebase';
@@ -68,6 +69,15 @@ export const handleAddLoan = async () => {
   }
 };
 
+/** Open edit loan modal from loan detail overview. */
+export const openEditLoanFromDetail = () => {
+  const loan = $loan.value?.loan;
+  if (!loan) return;
+  $loans.update({ selectedLoan: loan });
+  $loansForm.update(loan);
+  $loansView.update({ showEditModal: true });
+};
+
 export const handleEditLoan = async () => {
   try {
     const formData = $loansForm.value;
@@ -95,6 +105,11 @@ export const handleEditLoan = async () => {
     };
 
     await loansApi.update(formData.id, loanData);
+
+    const detailLoanId = $loan.value?.loan?.id;
+    if (detailLoanId && formData.id === detailLoanId) {
+      await fetchLoanDetail(detailLoanId);
+    }
 
     $loansView.update({ showEditModal: false });
     $loansForm.reset();
@@ -128,24 +143,36 @@ export const handleSaveToReports = () => {
 };
 
 export const handleSaveReport = async () => {
-  const reportName = $loansView.value.reportName || `Loan Report ${new Date().toLocaleDateString()}`;
+  const reportName = $loansView.value.reportName?.trim()
+    || `Loan Report ${new Date().toLocaleDateString()}`;
   const parameters = {
-    searchTerm: $loansFilter.value.searchTerm,
-    interestType: $loansFilter.value.interestType,
-    watchScore: $loansFilter.value.watchScore,
-    relationshipManager: $loansFilter.value.relationshipManager,
-    quarterlyPackageComplete: $loansFilter.value.quarterlyPackageComplete,
-    impactQuestionnaireComplete: $loansFilter.value.impactQuestionnaireComplete,
-    taxReturn2025Complete: $loansFilter.value.taxReturn2025Complete,
+    searchTerm: $loansFilter.value.searchTerm || '',
+    interestType: $loansFilter.value.interestType || '',
+    watchScore: $loansFilter.value.watchScore ?? '',
+    relationshipManager: $loansFilter.value.relationshipManager || '',
+    quarterlyPackageComplete: $loansFilter.value.quarterlyPackageComplete || '',
+    impactQuestionnaireComplete: $loansFilter.value.impactQuestionnaireComplete || '',
+    taxReturn2025Complete: $loansFilter.value.taxReturn2025Complete || '',
   };
 
-  await reportsApi.create({
-    reportName,
-    parameters,
-  });
-  const updatedReportsResponse = await reportsApi.getAll();
-  $reports.update({ list: updatedReportsResponse.data || [] });
-  $loansView.update({ showSaveReportModal: false, reportName: '' });
+  try {
+    await reportsApi.create({
+      reportType: 'Portfolio',
+      reportName,
+      parameters,
+      generatedBy: $user.value?.id || $user.value?.email || undefined,
+    });
+    const updatedReportsResponse = await reportsApi.getAll();
+    $reports.update({ list: updatedReportsResponse.data || [] });
+    $loansView.update({ showSaveReportModal: false, reportName: '' });
+    successAlert('Report saved. Open Reports to view it.');
+  } catch (error) {
+    const message = typeof error === 'object' && error?.error
+      ? error.error
+      : (error?.message || 'Could not save report. Try again or contact support.');
+    dangerAlert(message);
+    throw error;
+  }
 };
 
 export const handleComputeWatchScores = async () => {

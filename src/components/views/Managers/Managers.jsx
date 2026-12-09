@@ -1,5 +1,5 @@
 import { useEffectAsync } from '@fyclabs/tools-fyc-react/utils';
-import { Container, Button, Badge } from 'react-bootstrap';
+import { Container, Button } from 'react-bootstrap';
 import { faPlus } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { useNavigate } from 'react-router-dom';
@@ -10,8 +10,6 @@ import {
   PortfolioTableShell,
   PortfolioTableTabsBar,
 } from '@src/components/global/PortfolioTableShell';
-import SelectInput from '@src/components/global/Inputs/SelectInput';
-import { PAGE_LIMIT_OPTIONS } from '@src/consts/consts';
 import {
   $relationshipManagers,
   $relationshipManagersFilter,
@@ -78,9 +76,13 @@ const Managers = () => {
       </span>
     ),
     status: () => (
-      <Badge bg="light" text="dark" className="managers-table-status-pill fw-normal">
+      <span
+        className={`borrower-status-pill ${
+          manager.isActive ? 'borrower-status-pill--success' : 'borrower-status-pill--muted'
+        }`}
+      >
         {manager.isActive ? 'Active' : 'Inactive'}
-      </Badge>
+      </span>
     ),
     actions: () => (
       <div className="d-flex justify-content-end">
@@ -151,30 +153,11 @@ const Managers = () => {
             currentPageItemsCount={managers.length}
             itemsPerPageAmount={consts.resolveManagersPageLimit($relationshipManagersFilter.value.limit)}
             paginationTone="light"
-            paginationEntityName="managers"
-            paginationPageLabelFormat="ofTotal"
-            pageLimitControl={(
-              <div className="d-flex align-items-center gap-8">
-                <span className="text-muted text-nowrap small">Rows per page</span>
-                <div style={{ width: 88 }}>
-                  <SelectInput
-                    options={PAGE_LIMIT_OPTIONS}
-                    value={$relationshipManagersFilter.value.limit}
-                    onChange={(selectedOption) => {
-                      const limit = consts.resolveManagersPageLimit(selectedOption?.value);
-                      $relationshipManagersFilter.update({ limit, page: 1 });
-                      applyManagersListView();
-                    }}
-                    placeholder="25"
-                    signal={$relationshipManagersFilter}
-                    name="limit"
-                    isMulti={false}
-                    isSearchable={false}
-                    notClearable
-                  />
-                </div>
-              </div>
-            )}
+            paginationLayout="portfolio"
+            paginationEntityLabel="managers"
+            paginationIncludeEntityInRange={false}
+            paginationPageLimitStorageKey="managers-list"
+            onPortfolioPageLimitChange={() => applyManagersListView()}
             onRowClick={(manager) => navigate(`/relationship-managers/${manager.id}`)}
             onHeaderClick={() => applyManagersListView()}
           />

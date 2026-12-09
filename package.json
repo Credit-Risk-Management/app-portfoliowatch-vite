@@ -17,7 +17,8 @@
     "dev-restart": "yalc update && yarn clean-cache",
     "watch": "nodemon --watch .yalc --exec 'yarn dev-restart'",
     "deploy:prod": "rm -rf dist && rm -rf .firebase && yarn install && yarn build && firebase deploy --only hosting:prod",
-    "deploy:qa": "rm -rf dist && rm -rf .firebase && yarn install && yarn build && firebase deploy --only hosting:qa"
+    "deploy:qa": "rm -rf dist && rm -rf .firebase && yarn install && yarn build && firebase deploy --only hosting:qa",
+    "generate-brand-grain": "node scripts/generate-brand-grain-tile.mjs"
   },
   "dependencies": {
     "@fortawesome/fontawesome-svg-core": "^1.2.35",
@@ -58,6 +59,7 @@
     "eslint-plugin-react-hooks": "^4.6.0",
     "eslint-plugin-react-refresh": "^0.4.5",
     "sass": "^1.69.7",
+    "sharp": "^0.35.6",
     "vite": "^5.0.8",
     "yarn": "^1.22.21"
   }

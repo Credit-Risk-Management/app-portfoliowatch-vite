@@ -65,8 +65,9 @@ export function GuarantorFinancials() {
       <div className="d-flex justify-content-between align-items-center mb-16">
         <div className="d-flex gap-2 align-items-center flex-grow-1">
           <Button
-            variant="secondary-100"
-            className="me-8"
+            type="button"
+            variant="primary"
+            className="pw-btn pw-btn--primary me-8"
             size="sm"
             onClick={() => {
               $submitPFSModalView.update({
@@ -79,9 +80,10 @@ export function GuarantorFinancials() {
             Submit Financials
           </Button>
           <Button
-            variant={consts.$copiedAnnualLink.value ? 'success' : 'warning-100'}
+            type="button"
+            variant="outline-secondary"
+            className={`pw-btn pw-btn--secondary me-8${consts.$copiedAnnualLink.value ? ' text-success' : ''}`}
             onClick={() => events.handleCreateGuarantorAnnualLink(guarantorId, guarantorKind)}
-            className="me-8"
             size="sm"
             disabled={!guarantorId}
           >
@@ -89,18 +91,19 @@ export function GuarantorFinancials() {
             {consts.$copiedAnnualLink.value ? 'Copied!' : 'Annual link'}
           </Button>
           <Button
-            variant="outline-primary-100"
+            type="button"
+            variant="outline-secondary"
+            className="pw-btn pw-btn--secondary ms-8"
             onClick={() => events.handleExportExcel(guarantorId)}
             disabled={consts.$isExportingExcel.value}
             size="sm"
-            className="ms-8"
           >
             <FontAwesomeIcon icon={faTable} className="me-8" />
             {consts.$isExportingExcel.value ? 'Exporting...' : 'Export Spreadsheet'}
           </Button>
         </div>
       </div>
-      <h6 className="text-info-100 mb-8">Financial Statements</h6>
+      <h6 className="text-dark mb-8 fw-600">Financial Statements</h6>
       <SignalTable
         rows={financialsRows}
         headers={TABLE_HEADERS}

@@ -24,7 +24,7 @@ export default function DebtServiceModalView({ show, onHide, record }) {
           <Badge bg="secondary-100" className="me-8 text-secondary-900">
             Total Obligations: {debtLineItems.length}
           </Badge>
-          <Badge bg="info-400" className="me-8 text-info-900">
+          <Badge bg="secondary-100" className="me-8 text-dark">
             Total Balance: {formatCurrency(record.totalCurrentBalance)}
           </Badge>
           <Badge bg="warning-500" className="text-warning-900">
@@ -34,27 +34,27 @@ export default function DebtServiceModalView({ show, onHide, record }) {
 
         {debtLineItems.length === 0 ? (
           <div className="text-center py-32">
-            <p className="text-info-100">No debt obligations found for this record.</p>
+            <p className="text-muted mb-0">No debt obligations found for this record.</p>
           </div>
         ) : (
-          <Table striped bordered hover responsive className="primary-table text-info-100">
-            <thead className="bg-info-800">
+          <Table responsive hover className="primary-table signal-table align-middle mb-0">
+            <thead>
               <tr>
-                <th className="bg-info-700 text-info-50 fw-500">Creditor Name</th>
-                <th className="bg-info-700 text-info-50 fw-500">Loan Status</th>
-                <th className="bg-info-700 text-info-50 fw-500">Current Balance</th>
-                <th className="bg-info-700 text-info-50 fw-500">Monthly Payment</th>
-                <th className="bg-info-700 text-info-50 fw-500">Interest Rate</th>
-                <th className="bg-info-700 text-info-50 fw-500">Original Amount</th>
-                <th className="bg-info-700 text-info-50 fw-500">LOC Limit</th>
-                <th className="bg-info-700 text-info-50 fw-500">Maturity Date</th>
-                <th className="bg-info-700 text-info-50 fw-500">Collateral</th>
+                <th>Creditor name</th>
+                <th>Loan status</th>
+                <th>Current balance</th>
+                <th>Monthly payment</th>
+                <th>Interest rate</th>
+                <th>Original amount</th>
+                <th>LOC limit</th>
+                <th>Maturity date</th>
+                <th>Collateral</th>
               </tr>
             </thead>
             <tbody>
               {debtLineItems.map((item, index) => (
                 <tr key={index}>
-                  <td className="fw-bold text-info-50">{item.creditorName || '-'}</td>
+                  <td className="fw-medium">{item.creditorName || '-'}</td>
                   <td>
                     <Badge bg={item.loanStatus === 'current' ? 'success-500' : 'danger-500'} className="text-dark">
                       {item.loanStatus || 'current'}
@@ -70,7 +70,7 @@ export default function DebtServiceModalView({ show, onHide, record }) {
                   <td>{item.originalAmountFinanced ? formatCurrency(item.originalAmountFinanced) : '-'}</td>
                   <td>{item.lineOfCreditLimit ? formatCurrency(item.lineOfCreditLimit) : '-'}</td>
                   <td>{formatDate(item.maturityDate)}</td>
-                  <td className="text-info-200">{item.collateralDescription || '-'}</td>
+                  <td>{item.collateralDescription || '-'}</td>
                 </tr>
               ))}
             </tbody>

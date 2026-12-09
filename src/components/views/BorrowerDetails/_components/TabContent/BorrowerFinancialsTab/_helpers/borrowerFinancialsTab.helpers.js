@@ -54,6 +54,38 @@ export const FINANCIALS_TABLE_HEADERS = [
   { key: 'actions', value: 'Actions' },
 ];
 
+/** Borrower detail Financials tab (portfolio mock). */
+export const BORROWER_FINANCIALS_DISPLAY_HEADERS = [
+  { key: 'asOfDate', value: 'As of', sortKey: 'asOfDate' },
+  { key: 'submittedAt', value: 'Submitted', sortKey: 'submittedAt' },
+  { key: 'docTypes', value: 'Documents', sortKey: 'docTypes' },
+  { key: 'accountabilityScore', value: 'Acct. score', sortKey: 'accountabilityScore' },
+  { key: 'grossRevenue', value: 'Gross revenue', sortKey: 'grossRevenue' },
+  { key: 'netIncome', value: 'Net income', sortKey: 'netIncome' },
+  { key: 'ebitda', value: 'EBITDA', sortKey: 'ebitda' },
+  { key: 'debtService', value: 'DSCR', sortKey: 'debtService' },
+];
+
+const FINANCIAL_DOC_SHORT_LABELS = {
+  incomeStatement: 'Income statement',
+  income_statement: 'Income statement',
+  incomeStatementQuarterly: 'Income statement',
+  incomeStatementYtd: 'Income statement (YTD)',
+  balanceSheet: 'Balance sheet',
+  balance_sheet: 'Balance sheet',
+  taxReturn: 'Tax return',
+  businessTaxReturn: 'Tax return',
+  tax_return: 'Tax return',
+  debtScheduleWorksheet: 'Debt schedule',
+  personalFinancialStatement: 'Personal financial statement',
+  personal_financial_statement: 'Personal financial statement',
+};
+
+export const getFinancialDocumentShortLabel = (documentType) => (
+  FINANCIAL_DOC_SHORT_LABELS[documentType]
+  ?? getFinancialDocumentLabel(documentType)
+);
+
 export const formatFinancialDate = formatDate;
 
 export const getFinancialDocumentLabel = (documentType) => (

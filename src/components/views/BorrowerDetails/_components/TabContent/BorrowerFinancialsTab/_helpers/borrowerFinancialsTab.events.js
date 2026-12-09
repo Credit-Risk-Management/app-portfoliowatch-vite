@@ -1,6 +1,11 @@
 import { $borrowerFinancialsView } from '@src/signals';
 import { successAlert, dangerAlert } from '@src/components/global/Alert/_helpers/alert.events';
 import borrowersApi from '@src/api/borrowers.api';
+import { createUploadLink } from '@src/api/borrowerFinancialUploadLink.api';
+import {
+  buildAnnualBorrowerTestUploadLinkOptions,
+  buildQuarterlyUploadLinkOptions,
+} from '@src/constants/financialSubmissionRequirements';
 import { openCreatePublicUploadLinkModal } from '@src/components/views/BorrowerDetails/_components/CreatePublicUploadLinkModal/_helpers/createPublicUploadLinkModal.events';
 import { openCreateQuarterlyPublicUploadLinkModal } from '@src/components/views/BorrowerDetails/_components/CreateQuarterlyPublicUploadLinkModal/_helpers/createQuarterlyPublicUploadLinkModal.events';
 import * as consts from './borrowerFinancialsTab.consts';
@@ -215,6 +220,44 @@ export const handleCreateAnnualUploadLink = (borrowerId) => {
   openCreatePublicUploadLinkModal(borrowerId);
 };
 
+const createPublicUploadUrl = async (borrowerId, options) => {
+  const response = await createUploadLink(borrowerId, options);
+  const data = response?.data ?? response;
+  const token = data?.token;
+  const ok = (response?.status === 'success' || response?.success) && token;
+  if (!ok) {
+    throw new Error('Could not create upload link.');
+  }
+  const baseUrl = typeof window !== 'undefined' ? window.location.origin : '';
+  return `${baseUrl}/upload-financials/${token}`;
+};
+
+export const handleCopyQuarterlyUploadLink = async (borrowerId) => {
+  if (!borrowerId) return;
+  try {
+    const publicUrl = await createPublicUploadUrl(
+      borrowerId,
+      buildQuarterlyUploadLinkOptions(),
+    );
+    await copyToClipboard(publicUrl, 'quarterly');
+  } catch (error) {
+    dangerAlert(error?.message || 'Failed to copy quarterly link.');
+  }
+};
+
+export const handleCopyAnnualUploadLink = async (borrowerId) => {
+  if (!borrowerId) return;
+  try {
+    const publicUrl = await createPublicUploadUrl(
+      borrowerId,
+      buildAnnualBorrowerTestUploadLinkOptions(),
+    );
+    await copyToClipboard(publicUrl, 'annual');
+  } catch (error) {
+    dangerAlert(error?.message || 'Failed to copy annual link.');
+  }
+};
+
 export const handleCreateImpactQuestionnairePublicLink = async (borrowerId) => {
   if (!borrowerId) return;
   try {
@@ -225,7 +268,6 @@ export const handleCreateImpactQuestionnairePublicLink = async (borrowerId) => {
       const baseUrl = typeof window !== 'undefined' ? window.location.origin : '';
       const publicUrl = `${baseUrl}/impact-questionnaire/${token}`;
       await copyToClipboard(publicUrl, 'impact');
-      successAlert('Impact questionnaire link copied to clipboard!', 'toast');
     } else {
       dangerAlert('Could not create impact questionnaire link.');
     }

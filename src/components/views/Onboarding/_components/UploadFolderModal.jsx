@@ -49,7 +49,9 @@ const UploadFolderModal = () => {
         />
         <div className="d-flex justify-content-center mt-16">
           <Button
-            variant="outline-primary-100"
+            type="button"
+            variant="outline-secondary"
+            className="pw-btn pw-btn--secondary"
             size="sm"
             disabled={isUploading}
             onClick={() => handleBrowse(ONBOARDING_FOLDER_INPUT_ID)}

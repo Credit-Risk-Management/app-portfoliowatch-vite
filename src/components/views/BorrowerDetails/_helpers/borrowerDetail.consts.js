@@ -1,5 +1,5 @@
 import { Signal } from '@fyclabs/tools-fyc-react/signals';
-import { DEFAULT_PAGE_LIMIT } from '@src/consts/consts';
+import { PORTFOLIO_TABLE_DEFAULT_PAGE_SIZE } from '@src/utils/portfolioTablePagination';
 
 // Signals for borrower detail component state
 export const $borrowerDetailView = Signal({
@@ -23,6 +23,7 @@ export const $borrowerLoansView = Signal({
 // Signals for borrower financials table
 export const $borrowerFinancialsFilter = Signal({
   page: 1,
+  limit: PORTFOLIO_TABLE_DEFAULT_PAGE_SIZE,
   sortKey: 'asOfDate',
   sortDirection: 'desc',
 });
@@ -34,7 +35,7 @@ export const $borrowerFinancialsTableView = Signal({
 // Signals for borrower documents table
 export const $borrowerDocumentsFilter = Signal({
   page: 1,
-  limit: DEFAULT_PAGE_LIMIT,
+  limit: PORTFOLIO_TABLE_DEFAULT_PAGE_SIZE,
   sortKey: undefined,
   sortDirection: undefined,
 });

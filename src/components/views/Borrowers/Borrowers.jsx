@@ -13,7 +13,6 @@ import ContextMenu from '@src/components/global/ContextMenu';
 import BorrowerDocsCell from './_components/BorrowerDocsCell';
 import BorrowerListTabs, { BORROWER_LIST_SEGMENTS } from './_components/BorrowerListTabs';
 import { $borrowersView, $borrowersFilter, $borrowers, $relationshipManagers } from '@src/signals';
-import SelectInput from '@src/components/global/Inputs/SelectInput';
 import { formatCurrency } from '@src/utils/formatCurrency';
 import { borrowersFilterToUrlParams } from '@src/utils/tableFilterUrlParams';
 import { PAGE_LIMIT_OPTIONS } from '@src/consts/consts';
@@ -205,9 +204,9 @@ const Borrowers = () => {
         borrower.loanCount ? `${borrower.loanCount} loan${borrower.loanCount === 1 ? '' : 's'}` : null,
       ].filter(Boolean).join(' · ');
       return (
-        <div className="py-4">
-          <div className="fw-semibold text-dark text-break">{borrower.name}</div>
-          {subline ? <div className="small text-muted">{subline}</div> : null}
+        <div className="borrowers-table-name-cell">
+          <div className="borrowers-table-name-cell__title text-break">{borrower.name}</div>
+          {subline ? <div className="borrowers-table-name-cell__meta">{subline}</div> : null}
         </div>
       );
     },
@@ -215,12 +214,16 @@ const Borrowers = () => {
       <span className="text-dark fw-semibold">{borrower.clientRiskRating ?? '—'}</span>
     ),
     docs: () => <BorrowerDocsCell borrower={borrower} />,
-    totalBalance: formatCurrency(borrower.totalBalance),
+    totalBalance: (
+      <span className="portfolio-table-numeric borrowers-table-balance">
+        {formatCurrency(borrower.totalBalance)}
+      </span>
+    ),
     actions: () => (
       <div className="d-flex align-items-center justify-content-end gap-2">
         <Button
           variant="link"
-          className="p-0 text-decoration-none fw-semibold"
+          className="p-0 portfolio-table-view-link borrowers-table-view-link"
           onClick={(e) => {
             e.stopPropagation();
             const params = borrowersFilterToUrlParams($borrowersFilter.value);
@@ -274,7 +277,7 @@ const Borrowers = () => {
       <EditBorrowerModal />
       <DeleteBorrowerModal />
 
-      <PortfolioTableShell>
+      <PortfolioTableShell className="borrowers-list-shell">
         <PortfolioTableTabsBar
           leading={(
             <BorrowerListTabs
@@ -309,27 +312,13 @@ const Borrowers = () => {
             itemsPerPageAmount={resolveBorrowersPageLimit($borrowersFilter.value.limit)}
             hasPagination={!$borrowersView.value.showAllMode}
             paginationTone="light"
-            pageLimitControl={(
-              <div className="d-flex align-items-center gap-8">
-                <span className="text-muted text-nowrap small">Rows</span>
-                <div style={{ width: 88 }}>
-                  <SelectInput
-                    options={PAGE_LIMIT_OPTIONS}
-                    value={$borrowersFilter.value.limit}
-                    onChange={selectedOption => {
-                      const limit = resolveBorrowersPageLimit(selectedOption?.value);
-                      syncBorrowersListUrl(setSearchParams, { limit, page: 1 });
-                    }}
-                    placeholder="25"
-                    signal={$borrowersFilter}
-                    name="limit"
-                    isMulti={false}
-                    isSearchable={false}
-                    notClearable
-                  />
-                </div>
-              </div>
-            )}
+            paginationLayout="portfolio"
+            paginationEntityLabel="borrowers"
+            paginationIncludeEntityInRange={false}
+            paginationPageLimitStorageKey="borrowers-list"
+            onPortfolioPageLimitChange={(limit) => {
+              syncBorrowersListUrl(setSearchParams, { limit, page: 1 });
+            }}
             onRowClick={borrower => {
               const params = borrowersFilterToUrlParams($borrowersFilter.value);
               window.localStorage.setItem('filterQueryString', params.toString());

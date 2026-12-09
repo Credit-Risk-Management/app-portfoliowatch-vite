@@ -8,6 +8,11 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { Form, Table, Popover, OverlayTrigger } from 'react-bootstrap';
 import TableLoader from './components/TableLoader';
 import Pagination from './components/Pagination';
+import {
+  readStoredPortfolioPageSize,
+  writeStoredPortfolioPageSize,
+  resolvePortfolioPageSize,
+} from '@src/utils/portfolioTablePagination';
 
 const SignalTable = ({
   $filter,
@@ -36,7 +41,44 @@ const SignalTable = ({
   paginationTone = 'dark',
   paginationEntityName = '',
   paginationPageLabelFormat = 'numbers',
+  paginationShowShowingPrefix = false,
+  paginationFooterClassName = '',
+  paginationLayout = 'default',
+  paginationEntityLabel = '',
+  paginationPageLimitStorageKey = '',
+  paginationIncludeEntityInRange = true,
+  onPortfolioPageLimitChange = null,
+  colgroup = null,
+  responsive = true,
 }) => {
+  useEffect(() => {
+    if (paginationLayout !== 'portfolio' || !paginationPageLimitStorageKey || !$filter) return;
+    const stored = readStoredPortfolioPageSize(paginationPageLimitStorageKey);
+    const current = resolvePortfolioPageSize($filter.value?.limit);
+    if (current !== stored) {
+      $filter.update({ limit: stored, page: 1 });
+    }
+  }, [paginationLayout, paginationPageLimitStorageKey, $filter]);
+
+  const resolvedTotalCount = Number(totalCount);
+  const safeTotalCount = Number.isFinite(resolvedTotalCount) && resolvedTotalCount >= 0
+    ? resolvedTotalCount
+    : rows.length;
+
+  const resolvedCurrentPage = Number(currentPage ?? $filter?.value?.page ?? 1) || 1;
+
+  const resolvedPageItemCount = Number.isFinite(Number(currentPageItemsCount))
+    ? Number(currentPageItemsCount)
+    : rows.length;
+
+  const handlePortfolioPageLimitChange = (limit) => {
+    const next = resolvePortfolioPageSize(limit);
+    if (paginationPageLimitStorageKey) {
+      writeStoredPortfolioPageSize(paginationPageLimitStorageKey, next);
+    }
+    $filter?.update({ limit: next, page: 1 });
+    onPortfolioPageLimitChange?.(next);
+  };
   const handleToggleColumn = (header) => {
     if (typeof onColumnToggle === 'function') {
       onColumnToggle(header.key, !header.isHidden);
@@ -91,7 +133,12 @@ const SignalTable = ({
 
   return (
     <div className={surfaceClassName} style={embedded ? undefined : { borderRadius: 12 }}>
-      <Table responsive hover className="primary-table signal-table align-middle mb-0">
+      <Table
+        responsive={responsive}
+        hover
+        className="primary-table signal-table align-middle mb-0"
+      >
+        {colgroup}
         <thead>
           <tr>
             {hasCheckboxes && (
@@ -110,10 +157,10 @@ const SignalTable = ({
                 />
               </td>
             )}
-            {headers.map(({ key, value, sortKey, isHidden }, idx) => (!isHidden ? (
+            {headers.map(({ key, value, sortKey, isHidden, align }, idx) => (!isHidden ? (
               <td
                 key={key}
-                className="border-0 fw-800 text-nowrap"
+                className={`border-0 text-nowrap${align === 'end' ? ' text-end' : ''}`}
                 role="button"
                 tabIndex={idx}
                 onClick={() => {
@@ -135,7 +182,11 @@ const SignalTable = ({
                   onHeaderClick({ key, value, sortKey }, idx);
                 }}
               >
-                <b className="signal-table__header-label">
+                <b
+                  className={`signal-table__header-label${
+                    align === 'end' ? ' signal-table__header-label--end' : ''
+                  }`}
+                >
                   <span>{value}</span>
                   {sortKey && (
                     <FontAwesomeIcon
@@ -212,9 +263,9 @@ const SignalTable = ({
                   />
                 </td>
               )}
-              {headers.map(({ key, isHidden }, idx) => (
+              {headers.map(({ key, isHidden, align }, idx) => (
                 !isHidden ? (
-                  <td key={idx} className="border-0">
+                  <td key={idx} className={`border-0${align === 'end' ? ' text-end' : ''}`}>
                     {typeof row?.[key] === 'function' ? row[key]() : row[key]}
                   </td>
                 ) : null
@@ -229,15 +280,23 @@ const SignalTable = ({
           $filter={$filter}
           itemsPerPageAmount={itemsPerPageAmount}
           paginationMaxButtonAmount={paginationMaxButtonAmount}
-          totalItemsCount={totalCount}
-          currentPageItemsCount={currentPageItemsCount || 0}
-          currentPage={currentPage}
+          totalItemsCount={safeTotalCount}
+          currentPageItemsCount={resolvedPageItemCount}
+          currentPage={resolvedCurrentPage}
           filterToUrlParams={filterToUrlParams}
           syncUrl={syncUrl}
-          pageLimitControl={pageLimitControl}
+          pageLimitControl={paginationLayout === 'portfolio' ? null : pageLimitControl}
           tone={paginationTone}
           entityName={paginationEntityName}
           pageLabelFormat={paginationPageLabelFormat}
+          showShowingPrefix={paginationShowShowingPrefix}
+          className={paginationFooterClassName}
+          paginationLayout={paginationLayout}
+          entityLabel={paginationEntityLabel}
+          onPageLimitChange={
+            paginationLayout === 'portfolio' ? handlePortfolioPageLimitChange : null
+          }
+          includeEntityInRange={paginationIncludeEntityInRange}
         />
       )}
     </div>

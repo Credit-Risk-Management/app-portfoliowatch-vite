@@ -3,10 +3,10 @@
 .mention-input-wrapper {
   position: relative;
   width: 100%;
-  
+
   &.is-loading {
     cursor: not-allowed;
-    
+
     .mention-input {
       pointer-events: none;
     }
@@ -19,51 +19,55 @@
   right: 12px;
   transform: translateY(-50%);
   pointer-events: none;
-  
+
   .spinner-border {
     width: 1rem;
     height: 1rem;
     border-width: 0.15em;
-    color: #86b7fe;
+    color: $primary-500;
   }
 }
 
 .mention-input {
   width: 100%;
-  
+
+  .mention-input__highlighter {
+    color: $dark !important;
+  }
+
   textarea {
     width: 100%;
     min-height: 80px;
     font-family: inherit;
     font-size: 14px;
     line-height: 1.5;
-    color: var(--bs-body-color);
-    background-color: var(--bs-body-bg);
-    
+    color: $dark;
+    background-color: $white;
+
     &::placeholder {
-      color: $info-600;
+      color: $dark-300;
       opacity: 1;
     }
-    
+
     &::-webkit-input-placeholder {
-      color: $info-600;
+      color: $dark-300;
       opacity: 1;
     }
-    
+
     &::-moz-placeholder {
-      color: $info-600;
+      color: $dark-300;
       opacity: 1;
     }
-    
+
     &:-ms-input-placeholder {
-      color: $info-600;
+      color: $dark-300;
       opacity: 1;
     }
-    
+
     &:focus {
       outline: none;
-      border-color: #86b7fe;
-      box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+      border-color: rgba($primary-500, 0.55);
+      box-shadow: 0 0 0 0.2rem rgba($primary-500, 0.15);
     }
   }
 }
@@ -71,19 +75,18 @@
 .mention-suggestion {
   padding: 4px 8px;
   cursor: pointer;
-  color: #e9ecef;
-  
+  color: $dark;
+
   &:hover {
-    background-color: #2a3647;
+    background-color: $grey-50;
   }
 }
 
-// Override react-mentions default styles
 .mention-input__suggestions {
-  background-color: #1a2332 !important;
-  border: 1px solid rgba(255, 255, 255, 0.1) !important;
-  border-radius: 0.25rem;
-  box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.3);
+  background-color: $white !important;
+  border: 1px solid rgba($primary-100, 0.4) !important;
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba($dark, 0.08);
   max-height: 200px;
   overflow-y: auto;
   z-index: 1000;
@@ -97,32 +100,26 @@
 
 .mention-input__suggestions__item {
   padding: 8px 12px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  border-bottom: 1px solid rgba($primary-100, 0.35);
   cursor: pointer;
-  color: #e9ecef !important;
-  
+  color: $dark !important;
+
   &:last-child {
     border-bottom: none;
   }
-  
+
   &--focused {
-    background-color: #2a3647 !important;
+    background-color: $grey-50 !important;
   }
 }
 
-// Override styles for mentions in the text
 .custom-mention {
-  // font-weight: bold !important;
-  // background-color: transparent !important;
-  // padding: 0 !important;
-  // border-radius: 0 !important;
-  color: #2D5256 !important;
+  color: $primary-700 !important;
 }
 
 .mention-input__highlighter__substring {
-  font-weight: bold !important;
+  font-weight: 600 !important;
   background-color: transparent !important;
   padding: 0 !important;
   border-radius: 0 !important;
 }
-

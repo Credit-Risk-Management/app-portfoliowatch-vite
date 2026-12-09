@@ -262,7 +262,7 @@ export const getCovenantDscrFromLoans = (loans) => {
 };
 
 export const dscrColorClass = (dscr, covenantDSCR) => {
-  if (dscr == null || covenantDSCR == null) return 'text-info-50';
+  if (dscr == null || covenantDSCR == null) return 'text-dark-300';
   return dscr >= covenantDSCR ? 'text-success-500' : 'text-danger-500';
 };
 

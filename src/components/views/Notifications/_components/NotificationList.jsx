@@ -4,7 +4,7 @@ import {
   NOTIFICATION_DATE_GROUP_LABELS,
 } from '../_helpers/notifications.helpers';
 
-const NotificationList = ({ notifications }) => {
+const NotificationList = ({ notifications, onNotificationNavigate, showMarkRead = true }) => {
   const groups = groupNotificationsByDate(notifications);
   const order = ['today', 'yesterday', 'earlier'];
 
@@ -19,7 +19,12 @@ const NotificationList = ({ notifications }) => {
               {NOTIFICATION_DATE_GROUP_LABELS[key]}
             </h3>
             {items.map((notification) => (
-              <NotificationRow key={notification.id} notification={notification} />
+              <NotificationRow
+                key={notification.id}
+                notification={notification}
+                onNavigate={onNotificationNavigate}
+                showMarkRead={showMarkRead}
+              />
             ))}
           </section>
         );

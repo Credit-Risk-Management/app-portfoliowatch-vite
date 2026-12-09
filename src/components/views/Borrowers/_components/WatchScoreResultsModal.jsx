@@ -165,7 +165,9 @@ const WatchScoreResultsModal = ({ $modalState }) => {
                             Principal: {formatCurrency(loan.principalAmount)}
                           </div>
                           <Button
-                            variant="outline-primary-100"
+                            type="button"
+                            variant="outline-secondary"
+                            className="pw-btn pw-btn--secondary"
                             onClick={() => handleLoanClick(loan.id)}
                             size="sm"
                           >

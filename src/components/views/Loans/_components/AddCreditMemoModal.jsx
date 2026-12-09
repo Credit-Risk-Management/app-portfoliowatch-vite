@@ -103,7 +103,9 @@ const AddCreditMemoModal = () => {
                 Unable to display this PDF. Please try downloading it instead.
               </p>
               <Button
-                variant="primary-100"
+                type="button"
+                variant="primary"
+                className="pw-btn pw-btn--primary"
                 onClick={handleDownloadDocument}
               >
                 Download File
@@ -210,7 +212,9 @@ const AddCreditMemoModal = () => {
             This file type cannot be previewed in the browser.
           </p>
           <Button
-            variant="primary-100"
+            type="button"
+            variant="primary"
+            className="pw-btn pw-btn--primary"
             onClick={handleDownloadDocument}
           >
             Download File
@@ -249,7 +253,8 @@ const AddCreditMemoModal = () => {
 
               {pdfUrl && (
                 <Button
-                  variant="outline-danger-300"
+                  type="button"
+                  variant="outline-danger"
                   size="sm"
                   onClick={handleRemoveDocument}
                   className="me-4"

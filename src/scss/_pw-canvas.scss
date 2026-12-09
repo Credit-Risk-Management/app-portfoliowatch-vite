@@ -1,0 +1,21 @@
+// Marketing sign-in background only (not app shell).
+
+$pw-brand-gradient-fallback: #e1d4ff;
+
+@mixin pw-marketing-page-background {
+  background-color: $pw-brand-gradient-fallback;
+  background-image: url('/auth-background.jpg');
+  background-position: center center;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+
+// Invitation / card surfaces on lavender canvas.
+$pw-brand-gradient: linear-gradient(91deg, #f7ffd7 19.94%, #e1d4ff 94%);
+
+@mixin pw-canvas-gradient-fill {
+  background-color: $pw-brand-gradient-fallback;
+  background-image: $pw-brand-gradient;
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}

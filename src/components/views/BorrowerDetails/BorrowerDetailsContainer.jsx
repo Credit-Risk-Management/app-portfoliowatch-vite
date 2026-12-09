@@ -31,6 +31,7 @@ import { fetchBorrowerDetail, resetBorrowerRouteState } from './_helpers/borrowe
 import EditBorrowerDetailModal from './_components/EditBorrowerDetailModal';
 import AddEditGuarantorModal from './_components/TabContent/BorrowerGuarantorsTab/_components/AddEditGuarantorModal';
 import BorrowerSnapshotPanel from './_components/BorrowerSnapshotPanel';
+import { useFycSignalValue } from '@src/utils/useFycSignalValue';
 
 const tabs = [
   {
@@ -83,38 +84,35 @@ export function BorrowerDetailsContainer() {
     }
   }, [borrowerId]);
 
-  const isOverview = $borrowerDetailView.value?.activeKey === 'overview';
-
+  const { activeKey } = useFycSignalValue($borrowerDetailView);
+  const isOverview = activeKey === 'overview';
   return (
     <Loadable signal={$borrower} template="fullscreen">
-      <span className="visually-hidden" aria-hidden="true">
-        {$borrowerDetailView.value?.activeKey}
-        {$borrowerDetailView.value?.guarantorDeleteModalNonce}
-      </span>
-      <Container fluid className="portfolio-page px-16 px-md-24 py-16 py-md-24">
+      <Container fluid className="portfolio-page portfolio-page--detail px-16 px-md-24 pb-16 pb-md-24">
         <BorrowerDetailPageHeader borrowerId={borrowerId} />
         <BorrowerSnapshotPanel />
 
         <div
-          className={`borrower-detail-workspace${
-            isOverview
-              ? ' borrower-detail-workspace--overview'
-              : ' borrower-detail-workspace--panel portfolio-surface-card bg-white'
-          }`}
+          className="borrower-detail-workspace borrower-detail-workspace--overview"
         >
           <div className="borrower-detail-tabs-bar">
             <BorrowerDetailTabs navItems={tabs} />
           </div>
-          <div
-            className={`borrower-detail-tabs__content${
-              isOverview ? ' borrower-detail-tabs__content--overview' : ' borrower-detail-tabs__content--embedded'
-            }`}
-          >
-            <SignalSideNavContent
-              $view={$borrowerDetailView}
-              navItems={tabs}
-            />
-          </div>
+          {isOverview ? (
+            <div className="borrower-detail-tabs__content borrower-detail-tabs__content--overview">
+              <SignalSideNavContent
+                $view={$borrowerDetailView}
+                navItems={tabs}
+              />
+            </div>
+          ) : (
+            <div className="borrower-detail-tabs__content borrower-detail-tabs__content--canvas">
+              <SignalSideNavContent
+                $view={$borrowerDetailView}
+                navItems={tabs}
+              />
+            </div>
+          )}
         </div>
 
         <SubmitFinancialsModal />

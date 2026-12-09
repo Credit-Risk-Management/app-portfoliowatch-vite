@@ -9,7 +9,7 @@ import {
   getNotificationSubline,
 } from '../_helpers/notifications.helpers';
 
-const NotificationRow = ({ notification }) => {
+const NotificationRow = ({ notification, onNavigate, showMarkRead = true }) => {
   const isUnread = !notification.isRead;
   const subline = getNotificationSubline(notification);
   const to = getNotificationLink(notification);
@@ -33,7 +33,7 @@ const NotificationRow = ({ notification }) => {
         <Link
           to={to}
           className="notifications-row__title-link text-decoration-none"
-          onClick={() => events.handleNotificationClick(notification)}
+          onClick={() => events.handleNotificationClick(notification, onNavigate)}
         >
           <div className={`notifications-row__title${isUnread ? ' notifications-row__title--unread' : ''}`}>
             {notification.title}
@@ -45,7 +45,7 @@ const NotificationRow = ({ notification }) => {
               <Link
                 to={subline.to}
                 className="notifications-row__borrower-link"
-                onClick={() => events.handleNotificationClick(notification)}
+                onClick={() => events.handleNotificationClick(notification, onNavigate)}
               >
                 {subline.name}
               </Link>
@@ -57,7 +57,7 @@ const NotificationRow = ({ notification }) => {
       </div>
 
       <div className="notifications-row__trailing text-end flex-shrink-0">
-        {isUnread ? (
+        {isUnread && showMarkRead ? (
           <Button
             type="button"
             variant="link"

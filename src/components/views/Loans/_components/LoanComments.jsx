@@ -10,25 +10,39 @@ const LoanComments = ({ loanId }) => {
 
   return (
     <>
-      <Form className="mt-16 mb-16" onSubmit={(e) => { e.preventDefault(); handleAddComment(loanId); }}>
+      <Form
+        className="loan-comments-compose"
+        onSubmit={(e) => { e.preventDefault(); handleAddComment(loanId); }}
+      >
+        <div className="loan-comments-compose__label">Add a comment</div>
         <MentionInput
           value={$loanDetailNewComment.value}
           onChange={(value) => { $loanDetailNewComment.value = value; }}
-          placeholder="Add a comment... (type @ to mention someone)"
-          rows={3}
+          placeholder="Type @ to mention someone"
+          rows={4}
           isLoading={$loanDetailNewCommentLoading.value}
         />
-        <Button
-          onClick={() => handleAddComment(loanId)}
-          disabled={!$loanDetailNewComment.value.trim() || $loanDetailNewCommentLoading.value}
-          className="bg-primary-300 text-primary-900 mt-8"
-        >
-          {$loanDetailNewCommentLoading.value ? 'Adding...' : 'Add Comment'}
-        </Button>
+        <div className="loan-comments-compose__actions">
+          <Button
+            type="submit"
+            variant="primary"
+            className="pw-btn pw-btn--primary"
+            disabled={!$loanDetailNewComment.value.trim() || $loanDetailNewCommentLoading.value}
+          >
+            {$loanDetailNewCommentLoading.value ? 'Adding…' : 'Add comment'}
+          </Button>
+        </div>
       </Form>
-      {!localComments.length && (<div className="text-muted">No comments yet.</div>)}
-      {!!localComments.length && (
-        <ListGroup variant="flush">
+
+      {!localComments.length ? (
+        <div className="loan-comments-empty">
+          <div className="loan-comments-empty__title">No comments yet</div>
+          <p className="loan-comments-empty__hint mb-0">
+            Notes and @mentions about this loan will show up here.
+          </p>
+        </div>
+      ) : (
+        <ListGroup variant="flush" className="loan-comments-list">
           {localComments.map((c) => (
             <CommentItem
               key={c.id}

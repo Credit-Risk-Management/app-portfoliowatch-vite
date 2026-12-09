@@ -89,7 +89,7 @@ export function GuarantorDetailContainer() {
       <span className="visually-hidden" aria-hidden="true">
         {$guarantorDetailView.value?.guarantorDeleteModalNonce}
       </span>
-      <Container fluid className="portfolio-page px-16 px-md-24 py-16 py-md-24">
+      <Container fluid className="portfolio-page portfolio-page--detail px-16 px-md-24 pb-16 pb-md-24">
         <div className="d-flex justify-content-between align-items-center flex-wrap gap-8 mb-12 mb-md-16">
           <Button
             type="button"
@@ -113,9 +113,9 @@ export function GuarantorDetailContainer() {
                 <div className="detail-section-card-header__actions">
                   <Button
                     type="button"
-                    variant="outline-primary-100"
+                    variant="outline-secondary"
+                    className="pw-btn pw-btn--secondary me-4"
                     size="sm"
-                    className="me-4"
                     onClick={() => guarantorModalEvents.openEditBorrowerGuarantorModal({
                       id: $guarantorDetailView.value?.guarantorId,
                       borrowerId: $guarantorDetailsData.value?.borrowerId,

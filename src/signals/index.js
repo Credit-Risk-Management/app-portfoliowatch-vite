@@ -224,6 +224,10 @@ export const $managerDetail = Signal({
   },
 });
 
+export const $managerDetailView = Signal({
+  watchScoreMetric: 'count',
+});
+
 export const $reports = Signal({
   list: [],
   selectedReport: null,

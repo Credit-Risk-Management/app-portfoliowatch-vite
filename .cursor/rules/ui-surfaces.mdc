@@ -41,3 +41,21 @@ Use the shared **Portfolio Watch surface** classes defined in `src/scss/_pw-surf
 1. Field? → `PW_FIELD_CONTROL_CLASS` or `PW_FIELD_SELECT_CLASS`.
 2. Button on a list/detail workspace page? → `pw-btn--primary` or `pw-btn--secondary`.
 3. Do not add new SCSS for button radii/heights unless `_pw-surfaces.scss` needs a new variant — extend there first.
+
+## Tables (lender workspace — app-wide)
+
+**Reference:** `Loans.jsx` (list), `LoanGuarantorsTab.jsx` (card grid). Full audit checklist: `docs/design-system-audit.md`.
+
+- **Always** `SignalTable` from `@src/components/global/SignalTable` — no hand-built `<Table>` / `<table>` in signed-in UI (except public upload pages).
+- **List route:** wrap in `PortfolioTableShell` (+ tabs bar); pass `embedded` to `SignalTable`.
+- **Grid inside a card:** `DetailSectionCard` with `contentClassName="p-0"`, then `SignalTable` with `embedded`, `paginationTone="light"`. Put footnotes/stats in a sibling block with horizontal padding (`20px`), not around the header row.
+- **Tokens:** `.primary-table` / `.signal-table` in `_theme.scss` — grey header `#f3f2f6`, body `$dark`, borders `#eeece9`. Do not add per-feature header/border colors.
+- **WATCH column:** `WatchScoreTableCell` — never `text-info-*` or `` text-${color}-200 ``.
+- **Compliance / status:** `borrower-status-pill` (+ `--success` | `--warning` | `--danger` | `--info` | `--muted` | `--primary`). Tones defined once in `scss/_status-pills.scss`; reuse for account invite/status pills (`account-user-pill--*`).
+- **“Audit”** means the full checklist in `docs/design-system-audit.md`, not grepping `primary-table` alone.
+
+## Type & color (lender workspace)
+
+- Body: `text-dark` / `$dark-500`; secondary: `$dark-300` / `text-muted`; labels: `portfolio-field-label`.
+- **Do not** use `text-info-*` or turquoise info utilities in `.app-content` — use neutrals above.
+- Legacy dark modals (`UniversalModal` `bg-info-900`) are being phased out; new work uses light surfaces only.

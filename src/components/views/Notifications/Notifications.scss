@@ -70,14 +70,14 @@
   align-items: flex-start;
   gap: 12px;
   padding: 14px 4px;
-  border-bottom: 1px solid rgba($primary-100, 0.28);
+  border-bottom: 1px solid $portfolio-table-row-border;
 
   &:last-child {
     border-bottom: none;
   }
 
   &:hover {
-    background: rgba($primary-50, 0.2);
+    background: $grey-50;
     border-radius: 8px;
   }
 }
@@ -110,7 +110,7 @@
   width: 36px;
   height: 36px;
   border-radius: 10px;
-  background: $grey-50;
+  background: rgba($secondary-100, 0.55);
   color: $dark-300;
   font-size: 15px;
   flex-shrink: 0;

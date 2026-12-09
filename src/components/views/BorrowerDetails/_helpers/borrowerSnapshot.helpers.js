@@ -1,4 +1,5 @@
 import { formatCurrency } from '@src/utils/formatCurrency';
+import { WATCH_SCORE_OPTIONS } from '@src/consts/consts';
 import {
   buildOverviewComplianceRows,
   getBorrowerNextMaturityDate,
@@ -6,6 +7,8 @@ import {
   getBorrowerRiskRating,
   getPrimaryLoanForSummary,
 } from './borrowerDetail.helpers';
+
+export const RISK_RATING_SCALE_MAX = 5;
 
 const toLocalDate = (dateString) => {
   const str = String(dateString ?? '').trim();
@@ -86,28 +89,34 @@ export const getDscrVisual = (borrower) => {
 export const parseRiskRatingNumeric = (rating) => {
   if (rating == null || rating === '') return null;
   const n = Number(rating);
-  if (Number.isFinite(n)) return Math.max(1, Math.min(10, Math.round(n)));
+  if (Number.isFinite(n)) {
+    return Math.max(1, Math.min(RISK_RATING_SCALE_MAX, Math.round(n)));
+  }
   const s = String(rating).toLowerCase();
-  if (s.includes('critical')) return 9;
-  if (s.includes('high')) return 7;
-  if (s.includes('watch') || s.includes('medium')) return 5;
-  if (s.includes('low') || s.includes('pass')) return 3;
+  if (s.includes('critical') || s.includes('high risk')) return 5;
+  if (s.includes('high')) return 5;
+  if (s.includes('concerning')) return 4;
+  if (s.includes('watch') || s.includes('medium')) return 4;
+  if (s.includes('typical') || s.includes('moderate')) return 3;
+  if (s.includes('anchor')) return 2;
+  if (s.includes('winning')) return 1;
+  if (s.includes('low') || s.includes('pass')) return 2;
   return null;
 };
 
 export const getRiskRatingWord = (rating, numeric) => {
+  if (numeric != null && WATCH_SCORE_OPTIONS[numeric]) {
+    return WATCH_SCORE_OPTIONS[numeric].label.replace(/^\d+\s*-\s*/, '').trim();
+  }
   if (typeof rating === 'string' && rating && !Number.isFinite(Number(rating))) {
     return rating;
   }
-  if (numeric == null) return '';
-  if (numeric >= 7) return 'High';
-  if (numeric >= 5) return 'Watch';
-  return 'Pass';
+  return '';
 };
 
-export const getRiskSegmentTone = (index, activeRating) => {
-  if (index <= 4) return 'low';
-  if (index <= 7) return 'medium';
+export const getRiskSegmentTone = (index) => {
+  if (index <= 2) return 'low';
+  if (index <= 4) return 'medium';
   return 'high';
 };
 

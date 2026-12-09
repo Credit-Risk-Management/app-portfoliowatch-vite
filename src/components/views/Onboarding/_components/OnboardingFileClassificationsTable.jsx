@@ -1,8 +1,6 @@
 import { Button, Col, Row, Spinner } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
-import SelectInput from '@src/components/global/Inputs/SelectInput';
 import SignalTable from '@src/components/global/SignalTable';
-import { PAGE_LIMIT_OPTIONS } from '@src/consts/consts';
 import {
   $onboardingFileDrafts,
   $onboardingFiles,
@@ -88,7 +86,7 @@ const OnboardingFileClassificationsTable = ({
             </div>
             <button
               type="button"
-              className="btn btn-sm btn-outline-primary-100 text-nowrap"
+              className="btn btn-sm pw-btn pw-btn--secondary text-nowrap"
               disabled={!canSave}
               onClick={(event) => {
                 event.stopPropagation();
@@ -157,7 +155,9 @@ const OnboardingFileClassificationsTable = ({
         <Row className="mb-8 align-items-center justify-content-between">
           <Col xs="auto" className="d-flex flex-wrap gap-8">
             <Button
-              variant="outline-primary-100"
+              type="button"
+              variant="outline-secondary"
+              className="pw-btn pw-btn--secondary"
               size="sm"
               disabled={scanBusy || !fileList.length}
               onClick={onScanAll}
@@ -165,7 +165,9 @@ const OnboardingFileClassificationsTable = ({
               Scan all
             </Button>
             <Button
-              variant="outline-primary-100"
+              type="button"
+              variant="outline-secondary"
+              className="pw-btn pw-btn--secondary"
               size="sm"
               disabled={scanBusy || !selectedIds.length}
               onClick={onScanSelected}
@@ -178,20 +180,6 @@ const OnboardingFileClassificationsTable = ({
                 Scanning…
               </span>
             )}
-          </Col>
-          <Col xs="auto" className="d-flex align-items-center gap-2">
-            <span className="text-info-100 text-nowrap small me-4">Rows per page</span>
-            <SelectInput
-              options={PAGE_LIMIT_OPTIONS}
-              value={$filter.value.limit}
-              onChange={() => $filter.update({ page: 1 })}
-              placeholder="Limit"
-              signal={$filter}
-              name="limit"
-              isMulti={false}
-              isSearchable={false}
-              notClearable
-            />
           </Col>
         </Row>
       )}
@@ -208,6 +196,11 @@ const OnboardingFileClassificationsTable = ({
         currentPageItemsCount={pageFiles.length}
         itemsPerPageAmount={pageLimit}
         rowCursor="default"
+        paginationTone="light"
+        paginationLayout="portfolio"
+        paginationEntityLabel="files"
+        paginationIncludeEntityInRange={false}
+        paginationPageLimitStorageKey="onboarding-files"
       />
     </>
   );

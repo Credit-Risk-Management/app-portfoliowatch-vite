@@ -28,7 +28,12 @@ const PageHeader = ({
       <h4 className="mb-3 mb-md-0 text-dark">{title}</h4>
       <div className="d-flex align-items-center gap-8">
         {actionButton && (
-          <Button type="button" variant="link" className="pw-btn pw-btn--secondary" onClick={onActionClick}>
+          <Button
+            type="button"
+            variant="outline-secondary"
+            className="pw-btn pw-btn--secondary"
+            onClick={onActionClick}
+          >
             {actionButtonIcon && (
               <FontAwesomeIcon icon={actionButtonIcon} className="me-4" />
             )}

@@ -1,0 +1,62 @@
+.account-workspace {
+  margin-top: 0;
+}
+
+.account-page__top-row {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: flex-end;
+  width: 100%;
+  gap: 16px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid rgba(#ddd0fa, 0.5);
+}
+
+// Override `.borrower-detail-workspace--overview .borrower-detail-tabs-bar { width: 100% }`
+.account-page .account-page__top-row .account-page__tabs-bar.borrower-detail-tabs-bar {
+  flex: 0 1 auto;
+  width: auto !important;
+  min-width: 0;
+  margin-bottom: 0 !important;
+  border-bottom: none !important;
+
+  .borrower-detail-tabs.borrower-list-tabs {
+    width: auto !important;
+  }
+}
+
+.account-page__logout-btn {
+  flex: 0 0 auto;
+  margin-left: auto;
+  margin-bottom: 8px;
+  color: #b42318 !important;
+  font-weight: 500;
+
+  &:hover,
+  &:focus {
+    color: #9a1c14 !important;
+    background: #fff !important;
+  }
+}
+
+.account-workspace__content {
+  padding-top: 0;
+}
+
+.account-users-table-content {
+  padding-top: 0;
+}
+
+.account-context-menu-toggle {
+  color: #5c6573 !important;
+
+  &::after {
+    display: none;
+  }
+
+  &:hover,
+  &:focus-visible {
+    color: #1a1a1a !important;
+  }
+}

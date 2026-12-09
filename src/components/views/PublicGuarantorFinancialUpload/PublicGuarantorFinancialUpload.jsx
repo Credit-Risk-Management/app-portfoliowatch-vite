@@ -199,7 +199,7 @@ const PublicGuarantorFinancialUpload = () => {
                   || 'Upload each required annual document below, then certify and submit. For debt schedule and PFS, you may use the templates or your prior year file to update.'}
               </Card.Text>
               <div className="table-secondary overflow-hidden">
-                <table className="primary-table table table-hover mb-0 align-middle">
+                <table className="primary-table signal-table table table-hover mb-0 align-middle">
                   <thead>
                     <tr className="border-bottom border-grey-200">
                       <th className=" fw-semibold text-uppercase  px-16" style={{ width: '32%', color: '#71717a', letterSpacing: '0.06em' }}>Document</th>

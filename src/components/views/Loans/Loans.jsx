@@ -17,8 +17,6 @@ import {
   $loans,
 } from '@src/signals';
 import { AddLoanModal, DeleteLoanModal, EditLoanModal, SaveReportModal } from '@src/components/views/Loans/_components';
-import SelectInput from '@src/components/global/Inputs/SelectInput';
-import { PAGE_LIMIT_OPTIONS } from '@src/consts/consts';
 import { handleSaveToReports, handleComputeWatchScores } from './_helpers/loans.events';
 import { loadReferenceData, fetchAndSetLoans } from './_helpers/loans.resolvers';
 import {
@@ -226,29 +224,10 @@ const Loans = () => {
             currentPageItemsCount={($loans.value?.list || []).length}
             itemsPerPageAmount={loansConsts.resolveLoansPageLimit($loansFilter.value.limit)}
             paginationTone="light"
-            paginationEntityName="loans"
-            paginationPageLabelFormat="ofTotal"
-            pageLimitControl={(
-              <div className="d-flex align-items-center gap-8">
-                <span className="text-muted text-nowrap small">Rows per page</span>
-                <div style={{ width: 88 }}>
-                  <SelectInput
-                    options={PAGE_LIMIT_OPTIONS}
-                    value={$loansFilter.value.limit}
-                    onChange={(selectedOption) => {
-                      const limit = loansConsts.resolveLoansPageLimit(selectedOption?.value);
-                      $loansFilter.update({ limit, page: 1 });
-                    }}
-                    placeholder="25"
-                    signal={$loansFilter}
-                    name="limit"
-                    isMulti={false}
-                    isSearchable={false}
-                    notClearable
-                  />
-                </div>
-              </div>
-            )}
+            paginationLayout="portfolio"
+            paginationEntityLabel="loans"
+            paginationIncludeEntityInRange={false}
+            paginationPageLimitStorageKey="loans-list"
             onRowClick={(loan) => navigate(`/loans/${loan.id}`)}
           />
         </PortfolioTableShell>

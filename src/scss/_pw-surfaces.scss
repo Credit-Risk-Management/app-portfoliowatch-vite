@@ -1,5 +1,8 @@
 // Portfolio Watch — lender workspace fields & buttons (single source of truth).
 // Prefer `.pw-field-*` and `.pw-btn--*` over ad hoc Bootstrap variants on workspace screens.
+// Deprecated for workspace actions: `success-300`, `primary-100`, `primary-400`, `secondary-100`,
+// `info-100`, `warning-100`, `outline-primary-100`, `outline-success-300` (mint/lavender pills).
+// Use `.pw-btn--primary` (main CTA) or `.pw-btn--secondary` (outline). Keep `outline-danger` for destructive.
 
 $pw-field-radius: 8px;
 $pw-field-min-height: 42px;
@@ -103,8 +106,247 @@ $pw-btn-min-height: 34px;
   }
 }
 
+.pw-btn--danger {
+  @include pw-btn-base;
+  border: none !important;
+  background: $danger-600 !important;
+  color: $white !important;
+
+  &:hover:not(:disabled),
+  &:focus:not(:disabled) {
+    background: $danger-700 !important;
+    color: $white !important;
+  }
+}
+
 .auth-submit-btn {
   @extend .pw-btn--primary;
   min-height: $pw-field-min-height;
   width: 100%;
+}
+
+// Right-side workspace panel (new borrower, etc.)
+$portfolio-slide-over-border: #dedcd7;
+
+.portfolio-slide-over {
+  position: fixed;
+  inset: 0;
+  z-index: 1055;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.portfolio-slide-over__backdrop {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  padding: 0;
+  background: rgba($dark, 0.28);
+  cursor: default;
+}
+
+.portfolio-slide-over__panel {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  max-width: 100%;
+  height: 100%;
+  background: $white;
+  border-left: 1px solid $portfolio-slide-over-border;
+  box-shadow: -8px 0 32px rgba($dark, 0.12);
+  animation: portfolio-slide-over-enter 0.22s ease-out;
+}
+
+@keyframes portfolio-slide-over-enter {
+  from {
+    transform: translateX(100%);
+  }
+
+  to {
+    transform: translateX(0);
+  }
+}
+
+.portfolio-slide-over__header {
+  flex-shrink: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 22px 14px;
+  border-bottom: 1px solid rgba($primary-100, 0.45);
+}
+
+.portfolio-slide-over__title {
+  margin: 0;
+  font-family: $font-family-sans-serif;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: $dark;
+}
+
+.portfolio-slide-over__subtitle {
+  margin-top: 2px;
+  font-family: $font-family-sans-serif;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.4;
+  color: $dark-300;
+}
+
+.portfolio-slide-over__close {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  margin-top: 2px;
+  color: $dark-400 !important;
+  font-size: 18px;
+
+  &:hover,
+  &:focus-visible {
+    color: $dark !important;
+    background: $grey-50 !important;
+    border-radius: 8px;
+  }
+}
+
+.portfolio-slide-over__body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 18px 22px;
+}
+
+.portfolio-slide-over__footer {
+  flex-shrink: 0;
+  padding: 14px 22px;
+  border-top: 1px solid rgba($primary-100, 0.45);
+  background: $white;
+}
+
+.portfolio-slide-over__footer-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+}
+
+.portfolio-slide-over-form {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.portfolio-slide-over-form__section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.portfolio-slide-over-form__section-label {
+  margin: 0;
+  font-family: $font-family-sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: #5c5a60;
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.portfolio-slide-over-form__fields {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.portfolio-slide-over-form__field {
+  min-width: 0;
+}
+
+.portfolio-slide-over-form__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  min-width: 0;
+
+  &--half > .portfolio-slide-over-form__field {
+    flex: 1 1 calc(50% - 6px);
+    min-width: 0;
+  }
+
+  &--city > .portfolio-slide-over-form__field:nth-child(1) {
+    flex: 5 1 0;
+    min-width: 0;
+  }
+
+  &--city > .portfolio-slide-over-form__field:nth-child(2) {
+    flex: 3 1 0;
+    min-width: 0;
+  }
+
+  &--city > .portfolio-slide-over-form__field:nth-child(3) {
+    flex: 4 1 0;
+    min-width: 0;
+  }
+}
+
+.portfolio-slide-over-form {
+  .portfolio-field-label,
+  .form-label.portfolio-field-label {
+    display: block;
+    margin-bottom: 5px !important;
+    font-family: $font-family-sans-serif;
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.35;
+    color: $dark-400;
+  }
+
+  .pw-field-control,
+  .form-control.pw-field-control {
+    min-height: 38px !important;
+    height: 38px;
+    padding: 9px 11px !important;
+    font-family: $font-family-sans-serif;
+    font-size: 14px;
+    line-height: 1.25;
+    color: $dark;
+    border-color: $portfolio-slide-over-border !important;
+    background: $white !important;
+  }
+
+  .pw-field-select {
+    min-height: 38px !important;
+    height: 38px;
+    font-family: $font-family-sans-serif;
+    font-size: 14px;
+    border-color: $portfolio-slide-over-border !important;
+
+    [class*='-control'] {
+      min-height: 36px !important;
+      height: 38px !important;
+      box-shadow: none !important;
+    }
+
+    [class*='-valueContainer'] {
+      padding: 0 11px !important;
+      margin-left: 0 !important;
+      font-size: 14px;
+    }
+
+    [class*='-placeholder'],
+    [class*='-singleValue'] {
+      font-size: 14px;
+    }
+
+    [class*='-indicators'] {
+      height: 38px;
+    }
+  }
 }

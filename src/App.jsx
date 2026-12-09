@@ -13,10 +13,7 @@ import Managers from '@src/components/views/Managers';
 import ManagerDetail from '@src/components/views/Managers/ManagerDetail';
 import Notifications from '@src/components/views/Notifications';
 import { Login, AcceptInvitation } from '@src/components/views/Auth';
-import Profile from '@src/components/views/Profile';
-import Settings from '@src/components/views/Settings';
-import OrganizationSettings from '@src/components/views/OrganizationSettings';
-import UsersSettings from '@src/components/views/UsersSettings';
+import Account from '@src/components/views/Account';
 import PublicFinancialUpload from '@src/components/views/PublicFinacialUpload/PublicFinancialUpload';
 import PublicGuarantorFinancialUpload from '@src/components/views/PublicGuarantorFinancialUpload/PublicGuarantorFinancialUpload';
 import PublicImpactQuestionnaire from '@src/components/views/PublicImpactQuestionnaire/PublicImpactQuestionnaire';
@@ -74,10 +71,14 @@ function App() {
               <Route path="/relationship-managers" element={<Managers />} />
               <Route path="/relationship-managers/:managerId" element={<ManagerDetail />} />
               <Route path="/notifications" element={<Notifications />} />
-              <Route path="/profile" element={<Profile />} />
-              <Route path="/settings" element={<Settings />} />
-              <Route path="/organization-settings" element={<OrganizationSettings />} />
-              <Route path="/users-settings" element={<UsersSettings />} />
+              <Route path="/account" element={<Account />} />
+              <Route path="/profile" element={<Navigate to="/account?tab=profile" replace />} />
+              <Route path="/settings" element={<Navigate to="/account?tab=organization" replace />} />
+              <Route
+                path="/organization-settings"
+                element={<Navigate to="/account?tab=organization" replace />}
+              />
+              <Route path="/users-settings" element={<Navigate to="/account?tab=users" replace />} />
               <Route element={<SuperAdminRoute />}>
                 <Route path="/onboarding" element={<Onboarding />} />
                 <Route path="/onboarding/:runId" element={<OnboardingRunDetail />} />

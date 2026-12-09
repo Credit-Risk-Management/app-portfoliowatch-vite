@@ -1,5 +1,3 @@
-import { Badge } from 'react-bootstrap';
-
 const BorrowerDocsCell = ({ borrower }) => {
   const flags = [
     borrower?.quarterlyPackageComplete,
@@ -10,22 +8,38 @@ const BorrowerDocsCell = ({ borrower }) => {
   const total = flags.length;
 
   if (complete === total) {
-    return <Badge bg="light" text="dark" className="fw-normal">{complete}/{total}</Badge>;
+    return (
+      <span className="borrower-status-pill borrower-status-pill--muted">
+        {complete}
+        /
+        {total}
+      </span>
+    );
   }
 
   const missing = total - complete;
-  const urgentTax = borrower?.taxReturn2025Complete === false;
+  const taxDue = borrower?.taxReturn2025Complete === false;
+  const quarterlyDue = borrower?.quarterlyPackageComplete === false;
+  const impactDue = borrower?.impactQuestionnaireComplete === false;
 
-  if (urgentTax) {
-    return <Badge bg="warning" className="fw-normal text-dark">TR due</Badge>;
+  if (taxDue) {
+    return <span className="borrower-status-pill borrower-status-pill--warning">TR due</span>;
+  }
+
+  if (quarterlyDue) {
+    return <span className="borrower-status-pill borrower-status-pill--warning">QP due</span>;
+  }
+
+  if (impactDue) {
+    return <span className="borrower-status-pill borrower-status-pill--warning">IQ due</span>;
   }
 
   return (
-    <Badge bg="danger" className="fw-normal">
+    <span className="borrower-status-pill borrower-status-pill--danger">
       {missing}
       {' '}
       overdue
-    </Badge>
+    </span>
   );
 };
 

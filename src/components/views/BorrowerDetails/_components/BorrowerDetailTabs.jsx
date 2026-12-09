@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { Nav } from 'react-bootstrap';
 import { useSearchParams } from 'react-router-dom';
+import { useFycSignalValue } from '@src/utils/useFycSignalValue';
 import { $borrowerDetailView } from '../_helpers/borrowerDetail.consts';
 
 const TAB_QUERY_ALIASES = {
@@ -24,7 +25,7 @@ const BorrowerDetailTabs = ({
   navItems,
   queryParamKey = 'tab',
 }) => {
-  const { activeKey } = $borrowerDetailView.value;
+  const { activeKey } = useFycSignalValue($borrowerDetailView);
   const [searchParams, setSearchParams] = useSearchParams();
   const isUpdatingFromUrlRef = useRef(false);
   const isUpdatingUrlRef = useRef(false);
@@ -34,6 +35,8 @@ const BorrowerDetailTabs = ({
     [searchParams, queryParamKey],
   );
 
+  // URL → signal only when the query changes (back/forward, deep link). Do not depend on
+  // `activeKey` or a tab click is overwritten by the stale `?tab=` value before Effect 2 runs.
   useEffect(() => {
     if (isUpdatingUrlRef.current) {
       isUpdatingUrlRef.current = false;
@@ -41,14 +44,14 @@ const BorrowerDetailTabs = ({
     }
 
     const normalizedUrlTab = normalizeTabKey(urlParamValue);
-    if (normalizedUrlTab && normalizedUrlTab !== activeKey) {
-      const foundItem = findItemByKey(navItems, normalizedUrlTab);
-      if (foundItem) {
-        isUpdatingFromUrlRef.current = true;
-        $borrowerDetailView.update({ activeKey: normalizedUrlTab });
-      }
+    if (!normalizedUrlTab) return;
+
+    const foundItem = findItemByKey(navItems, normalizedUrlTab);
+    if (foundItem && normalizedUrlTab !== $borrowerDetailView.value.activeKey) {
+      isUpdatingFromUrlRef.current = true;
+      $borrowerDetailView.update({ activeKey: normalizedUrlTab });
     }
-  }, [urlParamValue, activeKey, navItems]);
+  }, [urlParamValue, navItems]);
 
   useEffect(() => {
     if (isUpdatingFromUrlRef.current) {
@@ -65,7 +68,12 @@ const BorrowerDetailTabs = ({
   }, [activeKey, urlParamValue, queryParamKey, searchParams, setSearchParams]);
 
   const setActiveKey = (key) => {
+    if (key === activeKey) return;
     $borrowerDetailView.update({ activeKey: key });
+    isUpdatingUrlRef.current = true;
+    const next = new URLSearchParams(searchParams);
+    next.set(queryParamKey, key);
+    setSearchParams(next, { replace: true });
   };
 
   return (
@@ -83,7 +91,10 @@ const BorrowerDetailTabs = ({
               role="tab"
               aria-selected={isActive}
               active={isActive}
-              onClick={() => setActiveKey(key)}
+              onClick={(event) => {
+                event.preventDefault();
+                setActiveKey(key);
+              }}
               className="borrower-detail-tabs__link"
             >
               {title}

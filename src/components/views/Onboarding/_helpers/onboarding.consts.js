@@ -83,7 +83,7 @@ export const $onboardingFileDrafts = Signal({});
 
 export const $onboardingItemFilter = Signal({
   page: 1,
-  limit: 10,
+  limit: 25,
   searchTerm: '',
   matchStatus: '',
   importStatus: '',
@@ -110,12 +110,12 @@ export const ONBOARDING_IMPORT_STATUS_FILTER_OPTIONS = [
 
 export const $onboardingFileFilter = Signal({
   page: 1,
-  limit: 10,
+  limit: 25,
 });
 
 export const $onboardingFolderFileFilter = Signal({
   page: 1,
-  limit: 10,
+  limit: 25,
 });
 
 export const ONBOARDING_IMPORT_POLL_MS = 3000;

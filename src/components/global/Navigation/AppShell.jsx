@@ -1,5 +1,5 @@
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { NavDropdown } from 'react-bootstrap';
+import { Dropdown } from 'react-bootstrap';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faUsers,
@@ -126,36 +126,43 @@ const AppShell = ({ children }) => {
               </div>
             ) : null}
             <NotificationBell />
-            <NavDropdown
-              title={(
+            <Dropdown align="end" className="app-account-dropdown">
+              <Dropdown.Toggle
+                variant="link"
+                id="user-dropdown"
+                className="app-account-dropdown__toggle"
+              >
                 <span className="app-topbar__avatar" aria-hidden>
                   {initials}
                 </span>
-              )}
-              id="user-dropdown"
-              align="end"
-            >
-              <NavDropdown.Header>
-                <div className="fw-bold">{$user.value.name}</div>
-                <div className="text-muted small">{$user.value.email}</div>
-              </NavDropdown.Header>
-              <NavDropdown.Divider />
-              <NavDropdown.Item as={Link} to="/profile">
-                Profile
-              </NavDropdown.Item>
-              {$user.value.role === 'ADMIN' && (
-                <>
-                  <NavDropdown.Item as={Link} to="/organization-settings">
-                    Organization
-                  </NavDropdown.Item>
-                  <NavDropdown.Item as={Link} to="/users-settings">
-                    Users
-                  </NavDropdown.Item>
-                </>
-              )}
-              <NavDropdown.Divider />
-              <NavDropdown.Item onClick={handleLogout}>Logout</NavDropdown.Item>
-            </NavDropdown>
+              </Dropdown.Toggle>
+              <Dropdown.Menu className="app-account-dropdown__menu">
+                <div className="app-account-dropdown__header">
+                  <span className="app-account-dropdown__avatar" aria-hidden>
+                    {initials}
+                  </span>
+                  <div className="app-account-dropdown__meta min-w-0">
+                    <div className="app-account-dropdown__name text-truncate">
+                      {$user.value.name}
+                    </div>
+                    <div className="app-account-dropdown__email text-truncate">
+                      {$user.value.email}
+                    </div>
+                  </div>
+                </div>
+                <Dropdown.Divider className="app-account-dropdown__divider" />
+                <Dropdown.Item as={Link} to="/account" className="app-account-dropdown__item">
+                  Account
+                </Dropdown.Item>
+                <Dropdown.Divider className="app-account-dropdown__divider" />
+                <Dropdown.Item
+                  onClick={handleLogout}
+                  className="app-account-dropdown__item app-account-dropdown__logout"
+                >
+                  Log out
+                </Dropdown.Item>
+              </Dropdown.Menu>
+            </Dropdown>
           </div>
         </header>
         <main className="app-content">

@@ -61,7 +61,10 @@ export const $loanDetailCollateralDateFilter = Signal(null);
 export const $loanDetailCollateralAccordionExpanded = Signal(undefined);
 export const $industryReportGenerating = Signal(false);
 
+export const LOAN_DETAIL_DEFAULT_TAB = 'overview';
+
 export const $loanDetailView = Signal({
+  activeKey: LOAN_DETAIL_DEFAULT_TAB,
   showEditLoanModal: false,
   refreshKey: 0,
   /** Options for `fetchLoanDetail` when `refreshKey` triggers a reload (e.g. `{ repeatAfterMs: 2000 }` for async WATCH). */

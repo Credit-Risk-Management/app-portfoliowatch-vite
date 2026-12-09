@@ -11,16 +11,16 @@ const AppWrapper = () => {
   // This provides better integration with our new auth system
 
   return (
-    <Container fluid className="p-0 bg-app-canvas vh-100">
-      {import.meta.env.VITE_DEV_IS_BREAKPOINT_VISABLE === 'true' && (
-        <Badge bg="primary" className="breakpointBadge">
-          {breakPoint}
-        </Badge>
-      )}
-      <Loadable signal={$global} template="fullscreen">
-        <Outlet />
-      </Loadable>
-    </Container>
+      <Container fluid className="p-0 bg-app-canvas vh-100">
+        {import.meta.env.VITE_DEV_IS_BREAKPOINT_VISABLE === 'true' && (
+          <Badge bg="primary" className="breakpointBadge">
+            {breakPoint}
+          </Badge>
+        )}
+        <Loadable signal={$global} template="fullscreen">
+          <Outlet />
+        </Loadable>
+      </Container>
   );
 };
 

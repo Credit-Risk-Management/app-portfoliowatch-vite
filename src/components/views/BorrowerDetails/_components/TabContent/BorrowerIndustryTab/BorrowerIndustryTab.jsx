@@ -28,7 +28,9 @@ export function BorrowerIndustryTab() {
         <Row>
           <Col xs={12} md={8} className="mb-12 mb-md-0">
             <Button
-              variant="primary-100"
+              type="button"
+              variant="primary"
+              className="pw-btn pw-btn--primary"
               size="sm"
               disabled={!borrowerId || isGenerating}
               onClick={async () => {

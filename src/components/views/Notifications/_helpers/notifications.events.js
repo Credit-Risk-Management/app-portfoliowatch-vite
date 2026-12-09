@@ -18,8 +18,9 @@ export const handleMarkAllAsRead = async () => {
   await resolvers.markAllNotificationsAsRead();
 };
 
-export const handleNotificationClick = async (notification) => {
+export const handleNotificationClick = async (notification, onNavigate) => {
   if (!notification.isRead) {
     await resolvers.markNotificationAsRead(notification.id);
   }
+  onNavigate?.();
 };

@@ -1,158 +1,185 @@
 import { useMemo } from 'react';
 import { Button } from 'react-bootstrap';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faChartLine, faCheck, faCopy, faTrash, faRotateRight, faCalculator } from '@fortawesome/free-solid-svg-icons';
 import SignalTable from '@src/components/global/SignalTable';
-import ContextMenu from '@src/components/global/ContextMenu';
+import { PortfolioTableShell } from '@src/components/global/PortfolioTableShell';
 import { $borrower } from '@src/consts/consts';
 import { $borrowerFinancials, $borrowerFinancialsView } from '@src/signals';
 import { formatCurrency } from '@src/utils/formatCurrency';
 import { useEffectAsync } from '@fyclabs/tools-fyc-react/utils';
+import { useFycSignalValue } from '@src/utils/useFycSignalValue';
 import { $borrowerFinancialsFilter, $borrowerFinancialsTableView } from '@src/components/views/BorrowerDetails/_helpers/borrowerDetail.consts';
+import { resolvePortfolioPageSize } from '@src/utils/portfolioTablePagination';
 import * as consts from './_helpers/borrowerFinancialsTab.consts';
 import * as events from './_helpers/borrowerFinancialsTab.events';
 import * as resolvers from './_helpers/borrowerFinancialsTab.resolvers';
 import * as impactQuestionnaireModalEvents from '../../ImpactQuestionnaireModal/_helpers/impactQuestionnaireModal.events';
+import BorrowerFinancialsLinksDropdown from './_components/BorrowerFinancialsLinksDropdown';
 import {
-  FINANCIALS_TABLE_HEADERS,
+  BORROWER_FINANCIALS_DISPLAY_HEADERS,
   formatFinancialDate,
-  FINANCIAL_DOC_TYPES,
+  getFinancialDocumentShortLabel,
 } from './_helpers/borrowerFinancialsTab.helpers';
 
 export function BorrowerFinancialsTab() {
   const borrowerId = $borrower.value?.borrower?.id;
+  const copiedQuarterly = useFycSignalValue(consts.$copiedLink);
+  const copiedAnnual = useFycSignalValue(consts.$copiedAnnualLink);
+  const copiedImpact = useFycSignalValue(consts.$copiedImpactQuestionnaireLink);
 
   useEffectAsync(async () => {
     if (!borrowerId) return;
     await resolvers.fetchPermanentUploadLink(borrowerId);
-    await resolvers.fetchFinancialHistory();
   }, [borrowerId]);
 
   useEffectAsync(async () => {
+    if (!borrowerId) return;
+    await resolvers.fetchFinancialHistory();
+  }, [
+    borrowerId,
+    $borrowerFinancialsFilter.value.page,
+    $borrowerFinancialsFilter.value.limit,
+    $borrowerFinancialsFilter.value.sortKey,
+    $borrowerFinancialsFilter.value.sortDirection,
+  ]);
+
+  useEffectAsync(async () => {
+    if (!borrowerId) return;
     if ($borrowerFinancialsView.value?.refreshTrigger > 0) {
       await resolvers.fetchFinancialHistory();
     }
-  }, [$borrowerFinancials.value?.list, $borrowerFinancialsView.value?.refreshTrigger]);
+  }, [$borrowerFinancialsView.value?.refreshTrigger, borrowerId]);
 
   const financialsTableRows = useMemo(
-    () => ($borrowerFinancials.value?.list || []).map((financial) => ({
-      ...financial,
-      asOfDate: formatFinancialDate(financial.asOfDate),
-      submittedAt: formatFinancialDate(financial.submittedAt),
-      accountabilityScore: <span className="d-block text-center">{financial.accountabilityScore ?? '-'}</span>,
-      docTypes: financial.documents.map((doc) => FINANCIAL_DOC_TYPES.find((type) => type.value === doc.documentType)?.label ?? '-').join(', ') ?? '-',
-      grossRevenue: <span className="text-success-500 fw-500">{formatCurrency(financial.grossRevenue)}</span>,
-      netIncome: <span className="text-success-500 fw-500">{formatCurrency(financial.netIncome)}</span>,
-      ebitda: <span className="text-success-500 fw-500">{formatCurrency(financial.ebitda)}</span>,
-      debtService: financial.debtService ? parseFloat(financial.debtService).toFixed(2) : '-',
-      currentRatio: financial.currentRatio ? parseFloat(financial.currentRatio).toFixed(2) : '-',
-      liquidity: <span className="text-success-500 fw-500">{formatCurrency(financial.liquidity)}</span>,
-      submittedBy: financial.submittedBy ?? '-',
-      actions: (
-        <ContextMenu
-          items={[
-            { label: 'Extract', icon: faRotateRight, action: 'extract' },
-            { label: 'Rerun calculations', icon: faCalculator, action: 'rerunCalculations' },
-            { label: 'Delete', icon: faTrash, action: 'delete' },
-          ]}
-          onItemClick={(item) => {
-            events.handleFinancialRowAction(financial, item.action);
-          }}
-        />
-      ),
-    })),
+    () => ($borrowerFinancials.value?.list || []).map((financial) => {
+      const dscrVal = financial.debtService != null && financial.debtService !== ''
+        ? parseFloat(financial.debtService)
+        : null;
+      const docLabels = (financial.documents || []).map(
+        (doc) => getFinancialDocumentShortLabel(doc.documentType),
+      );
+
+      return {
+        ...financial,
+        asOfDate: (
+          <span className="borrower-financials-tab__cell borrower-financials-tab__cell--emphasis">
+            {formatFinancialDate(financial.asOfDate)}
+          </span>
+        ),
+        submittedAt: formatFinancialDate(financial.submittedAt),
+        docTypes: docLabels.length ? (
+          <div className="borrower-financials-tab__documents">
+            {docLabels.map((label) => (
+              <div key={`${financial.id}-${label}`} className="borrower-financials-tab__document-line">
+                {label}
+              </div>
+            ))}
+          </div>
+        ) : '—',
+        accountabilityScore: (
+          <span className="portfolio-table-numeric borrower-financials-tab__cell borrower-financials-tab__cell--emphasis d-block text-end">
+            {financial.accountabilityScore ?? '—'}
+          </span>
+        ),
+        grossRevenue: (
+          <span className="portfolio-table-numeric borrower-financials-tab__cell borrower-financials-tab__cell--emphasis d-block text-end">
+            {formatCurrency(financial.grossRevenue) || '—'}
+          </span>
+        ),
+        netIncome: (
+          <span className="portfolio-table-numeric borrower-financials-tab__cell borrower-financials-tab__cell--emphasis d-block text-end">
+            {formatCurrency(financial.netIncome) || '—'}
+          </span>
+        ),
+        ebitda: (
+          <span className="portfolio-table-numeric borrower-financials-tab__cell borrower-financials-tab__cell--emphasis d-block text-end">
+            {formatCurrency(financial.ebitda) || '—'}
+          </span>
+        ),
+        debtService: (
+          <span className={`portfolio-table-numeric borrower-financials-tab__cell borrower-financials-tab__cell--emphasis d-block text-end${
+            dscrVal != null && dscrVal < 1.25 ? ' text-danger' : ''
+          }`}
+          >
+            {dscrVal != null ? dscrVal.toFixed(2) : '—'}
+          </span>
+        ),
+      };
+    }),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- $borrowerFinancials is a signal; component re-renders on update
     [$borrowerFinancials.value?.list],
   );
 
   const isLoading = $borrowerFinancials.value?.isLoading && !$borrowerFinancials.value?.list?.length;
+  const financialsList = $borrowerFinancials.value?.list || [];
+  const financialsTotal = $borrowerFinancials.value?.totalCount ?? financialsList.length;
+  const financialsPageLimit = resolvePortfolioPageSize($borrowerFinancialsFilter.value.limit);
 
   return (
-    <div>
-      <div className="d-flex justify-content-between align-items-center mb-16">
-        <div className="d-flex gap-2 align-items-center flex-grow-1">
+    <section className="borrower-detail-tab-card borrower-detail-tab-card--flush-table borrower-financials-tab">
+      <div className="borrower-financials-tab__toolbar">
+        <div className="borrower-financials-tab__toolbar-start">
           <Button
-            variant="secondary-100"
-            className="me-8"
+            type="button"
+            variant="primary"
+            className="pw-btn pw-btn--primary me-8"
             size="sm"
             onClick={() => events.openSubmitFinancials(borrowerId)}
           >
-            <FontAwesomeIcon icon={faChartLine} className="me-8" />
-            Submit Financials
+            Submit financials
           </Button>
-          <Button
-            variant={consts.$copiedLink.value ? 'success' : 'info-100'}
-            onClick={() => events.handleCreateQuarterlyUploadLink(borrowerId)}
-            className="me-8"
-            size="sm"
-          >
-            <FontAwesomeIcon icon={consts.$copiedLink.value ? faCheck : faCopy} className="me-8" />
-            {consts.$copiedLink.value ? 'Copied!' : 'Quarterly Link'}
-          </Button>
-          <Button
-            variant={consts.$copiedAnnualLink.value ? 'success' : 'warning-100'}
-            onClick={() => events.handleCreateAnnualUploadLink(borrowerId)}
-            className="me-8"
-            size="sm"
-          >
-            <FontAwesomeIcon icon={consts.$copiedAnnualLink.value ? faCheck : faCopy} className="me-8" />
-            {consts.$copiedAnnualLink.value ? 'Copied!' : 'Annual Link'}
-          </Button>
-          <Button
-            variant={consts.$copiedImpactQuestionnaireLink.value ? 'success' : 'outline-primary-100'}
-            onClick={() => events.handleCreateImpactQuestionnairePublicLink(borrowerId)}
-            size="sm"
-            className="me-8"
-          >
-            <FontAwesomeIcon icon={consts.$copiedImpactQuestionnaireLink.value ? faCheck : faCopy} className="me-8" />
-            {consts.$copiedImpactQuestionnaireLink.value ? 'Copied!' : 'Impact Questionnaire Link'}
-          </Button>
-          <Button
-            variant="link"
-            className="text-info-100 small py-0 text-decoration-underline border-0"
-            size="sm"
-            onClick={() => impactQuestionnaireModalEvents.openImpactQuestionnaire()}
-          >
-            Enter in app
-          </Button>
-
-          {/* <Button
-            variant="outline-primary-100"
-            onClick={() => events.handleExportExcel(borrowerId)}
-            disabled={consts.$isExportingExcel.value}
-            size="sm"
-            className="ms-8"
-          >
-            <FontAwesomeIcon icon={faTable} className="me-8" />
-            {consts.$isExportingExcel.value ? 'Exporting...' : 'Export Spreadsheet'}
-          </Button> */}
+          <BorrowerFinancialsLinksDropdown
+            borrowerId={borrowerId}
+            copiedQuarterly={copiedQuarterly}
+            copiedAnnual={copiedAnnual}
+            copiedImpact={copiedImpact}
+            onCopyQuarterly={() => events.handleCopyQuarterlyUploadLink(borrowerId)}
+            onCopyAnnual={() => events.handleCopyAnnualUploadLink(borrowerId)}
+            onCopyImpact={() => events.handleCreateImpactQuestionnairePublicLink(borrowerId)}
+          />
         </div>
+        <Button
+          variant="link"
+          className="borrower-financials-tab__enter-in-app p-0"
+          size="sm"
+          onClick={() => impactQuestionnaireModalEvents.openImpactQuestionnaire()}
+        >
+          Enter in app
+        </Button>
       </div>
 
       {isLoading && (
-        <div className="text-center py-32">
-          <p className="text-info-100">Loading financial history...</p>
-        </div>
+        <div className="borrower-tab-empty text-muted">Loading financial history…</div>
       )}
       {!isLoading && financialsTableRows.length === 0 && (
-        <div className="text-center py-32">
-          <p className="text-info-100 lead">No financial history records found.</p>
-          <p className="text-info-200 small">Submit new financials to start tracking history.</p>
+        <div className="borrower-tab-empty text-muted">
+          No financial history records found. Submit financials to start tracking history.
         </div>
       )}
       {!isLoading && financialsTableRows.length > 0 && (
-        <SignalTable
-          $filter={$borrowerFinancialsFilter}
-          $view={$borrowerFinancialsTableView}
-          headers={FINANCIALS_TABLE_HEADERS}
-          rows={financialsTableRows}
-          totalCount={$borrowerFinancials.value?.totalCount || 0}
-          currentPage={$borrowerFinancialsFilter.value.page}
-          itemsPerPageAmount={10}
-          onRowClick={(financial) => events.onFinancialRowClick(borrowerId, financial)}
-        />
+        <PortfolioTableShell
+          flush
+          className="loans-list-shell borrower-detail-financials-table"
+        >
+          <SignalTable
+            embedded
+            paginationTone="light"
+            paginationLayout="portfolio"
+            paginationEntityLabel="financials"
+            paginationPageLimitStorageKey="borrower-financials"
+            $filter={$borrowerFinancialsFilter}
+            $view={$borrowerFinancialsTableView}
+            headers={BORROWER_FINANCIALS_DISPLAY_HEADERS}
+            rows={financialsTableRows}
+            totalCount={financialsTotal}
+            currentPage={$borrowerFinancialsFilter.value.page}
+            currentPageItemsCount={financialsTableRows.length}
+            itemsPerPageAmount={financialsPageLimit}
+            syncUrl={false}
+            onRowClick={(financial) => events.onFinancialRowClick(borrowerId, financial)}
+          />
+        </PortfolioTableShell>
       )}
-    </div>
+    </section>
   );
 }
 

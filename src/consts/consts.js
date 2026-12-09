@@ -1,9 +1,8 @@
 import { Signal } from '@fyclabs/tools-fyc-react/signals';
 
-export const DEFAULT_PAGE_LIMIT = 10;
+export const DEFAULT_PAGE_LIMIT = 25;
 
 export const PAGE_LIMIT_OPTIONS = [
-  { value: 5, label: '5' },
   { value: 10, label: '10' },
   { value: 25, label: '25' },
   { value: 50, label: '50' },

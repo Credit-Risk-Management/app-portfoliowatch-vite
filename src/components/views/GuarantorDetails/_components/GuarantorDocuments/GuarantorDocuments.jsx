@@ -11,6 +11,7 @@ import {
   handleDownloadDocument,
   triggerBrowserFileDownload,
 } from '@src/utils/documents.utils';
+import { resolvePortfolioPageSize } from '@src/utils/portfolioTablePagination';
 import { fetchGuarantorDocuments } from './_helpers/guarantorDocuments.resolvers';
 import { $guarantorDocumentsDetails, $guarantorDocumentsView, $guarantorDocumentsFilter, GUARANTOR_DOCUMENTS_TABLE_HEADERS } from './_helpers/guarantorDocuments.consts';
 import { handleDocumentRowClick } from './_helpers/guarantorDocuments.events';
@@ -20,8 +21,18 @@ export function GuarantorDocuments() {
     await fetchGuarantorDocuments();
   }, []);
 
+  const documentsList = $guarantorDocumentsDetails.value?.list || [];
+  const pageLimit = resolvePortfolioPageSize($guarantorDocumentsFilter.value.limit);
+  const filterPage = $guarantorDocumentsFilter.value.page || 1;
+  const pagesCount = Math.max(1, Math.ceil(documentsList.length / pageLimit));
+  const currentPage = Math.min(filterPage, pagesCount);
+  const paginatedDocuments = documentsList.slice(
+    (currentPage - 1) * pageLimit,
+    currentPage * pageLimit,
+  );
+
   const documentsTableRows = useMemo(
-    () => $guarantorDocumentsDetails.value?.list?.map((doc) => ({
+    () => paginatedDocuments.map((doc) => ({
       ...doc,
       fileName: doc.fileName,
       documentType: formatFinancialDocumentType(doc.documentType),
@@ -48,14 +59,14 @@ export function GuarantorDocuments() {
         />
       ),
     })),
-    [$guarantorDocumentsDetails.value?.list],
+    [paginatedDocuments],
   );
   const isLoading = $guarantorDocumentsView.value?.isTableLoading && !$guarantorDocumentsDetails.value?.list?.length;
 
   if (isLoading) {
     return (
       <div className="text-center py-32">
-        <p className="text-info-100">Loading documents...</p>
+        <p className="text-muted">Loading documents...</p>
       </div>
     );
   }
@@ -63,21 +74,27 @@ export function GuarantorDocuments() {
   if (documentsTableRows.length === 0) {
     return (
       <div className="text-center py-32">
-        <p className="text-info-100 lead">No documents found for this borrower.</p>
+        <p className="text-muted mb-0">No documents found for this borrower.</p>
       </div>
     );
   }
   return (
     <SignalTable
       embedded
+      paginationTone="light"
+      paginationLayout="portfolio"
+      paginationEntityLabel="documents"
+      paginationPageLimitStorageKey="guarantor-documents"
+      syncUrl={false}
       $filter={$guarantorDocumentsFilter}
       $view={$guarantorDocumentsView}
       headers={GUARANTOR_DOCUMENTS_TABLE_HEADERS}
       rows={documentsTableRows}
-      totalCount={$guarantorDocumentsDetails.value?.totalCount || 0}
-      currentPage={$guarantorDocumentsFilter.value.page}
+      totalCount={documentsList.length}
+      currentPage={currentPage}
+      currentPageItemsCount={paginatedDocuments.length}
+      itemsPerPageAmount={pageLimit}
       onRowClick={handleDocumentRowClick}
-      itemsPerPageAmount={10}
     />
   );
 }

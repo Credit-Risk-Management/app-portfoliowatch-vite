@@ -77,11 +77,13 @@ const Onboarding = () => {
         </Col>
       </Row>
       {!$onboardingSelectedTenant.value.orgDb && (
-        <p className="text-info-200 small mb-16">
+        <p className="text-muted small mb-16">
           Choose a tenant to load runs and create imports.
         </p>
       )}
       <SignalTable
+        embedded
+        paginationTone="light"
         $view={$onboardingView}
         headers={RUN_TABLE_HEADERS}
         rows={rows}

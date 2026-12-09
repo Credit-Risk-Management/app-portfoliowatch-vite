@@ -152,7 +152,13 @@ export default function DebtServiceModalUpsert({ show, onHide }) {
       <div className="mb-16">
         <div className="d-flex justify-content-between align-items-center mb-16">
           <h5 className="text-info-100 mb-0">Debt Line Items</h5>
-          <Button variant="outline-success-300" size="sm" onClick={handleAddDebtItem}>
+          <Button
+            type="button"
+            variant="outline-secondary"
+            className="pw-btn pw-btn--secondary"
+            size="sm"
+            onClick={handleAddDebtItem}
+          >
             <FontAwesomeIcon icon={faPlus} className="me-8" />
             Add Debt
           </Button>
@@ -164,7 +170,7 @@ export default function DebtServiceModalUpsert({ show, onHide }) {
               <div className="d-flex justify-content-between align-items-center mb-12">
                 <h6 className="text-info-50 mb-0">Debt #{index + 1}</h6>
                 <Button
-                  variant="outline-danger-300"
+                  variant="outline-danger"
                   size="sm"
                   onClick={() => handleRemoveDebtItem(index)}
                   disabled={debtLineItems.length === 1}
