@@ -14,6 +14,7 @@ import * as events from './_helpers/borrowerFinancialsTab.events';
 import * as resolvers from './_helpers/borrowerFinancialsTab.resolvers';
 import * as impactQuestionnaireModalEvents from '../../ImpactQuestionnaireModal/_helpers/impactQuestionnaireModal.events';
 import BorrowerFinancialsLinksDropdown from './_components/BorrowerFinancialsLinksDropdown';
+import BorrowerFinancialsMobile from './_components/BorrowerFinancialsMobile';
 import {
   BORROWER_FINANCIALS_DISPLAY_HEADERS,
   formatFinancialDate,
@@ -49,8 +50,10 @@ export function BorrowerFinancialsTab() {
     }
   }, [$borrowerFinancialsView.value?.refreshTrigger, borrowerId]);
 
+  const financialsList = $borrowerFinancials.value?.list || [];
+
   const financialsTableRows = useMemo(
-    () => ($borrowerFinancials.value?.list || []).map((financial) => {
+    () => financialsList.map((financial) => {
       const dscrVal = financial.debtService != null && financial.debtService !== ''
         ? parseFloat(financial.debtService)
         : null;
@@ -105,81 +108,90 @@ export function BorrowerFinancialsTab() {
         ),
       };
     }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- $borrowerFinancials is a signal; component re-renders on update
-    [$borrowerFinancials.value?.list],
+    [financialsList],
   );
 
-  const isLoading = $borrowerFinancials.value?.isLoading && !$borrowerFinancials.value?.list?.length;
-  const financialsList = $borrowerFinancials.value?.list || [];
+  const isLoading = $borrowerFinancials.value?.isLoading && !financialsList.length;
   const financialsTotal = $borrowerFinancials.value?.totalCount ?? financialsList.length;
   const financialsPageLimit = resolvePortfolioPageSize($borrowerFinancialsFilter.value.limit);
 
-  return (
-    <section className="borrower-detail-tab-card borrower-detail-tab-card--flush-table borrower-financials-tab">
-      <div className="borrower-financials-tab__toolbar">
-        <div className="borrower-financials-tab__toolbar-start">
-          <Button
-            type="button"
-            variant="primary"
-            className="pw-btn pw-btn--primary me-8"
-            size="sm"
-            onClick={() => events.openSubmitFinancials(borrowerId)}
-          >
-            Submit financials
-          </Button>
-          <BorrowerFinancialsLinksDropdown
-            borrowerId={borrowerId}
-            copiedQuarterly={copiedQuarterly}
-            copiedAnnual={copiedAnnual}
-            copiedImpact={copiedImpact}
-            onCopyQuarterly={() => events.handleCopyQuarterlyUploadLink(borrowerId)}
-            onCopyAnnual={() => events.handleCopyAnnualUploadLink(borrowerId)}
-            onCopyImpact={() => events.handleCreateImpactQuestionnairePublicLink(borrowerId)}
-          />
-        </div>
-        <Button
-          variant="link"
-          className="borrower-financials-tab__enter-in-app p-0"
-          size="sm"
-          onClick={() => impactQuestionnaireModalEvents.openImpactQuestionnaire()}
-        >
-          Enter in app
-        </Button>
-      </div>
+  const linksDropdownProps = {
+    borrowerId,
+    copiedQuarterly,
+    copiedAnnual,
+    copiedImpact,
+    onCopyQuarterly: () => events.handleCopyQuarterlyUploadLink(borrowerId),
+    onCopyAnnual: () => events.handleCopyAnnualUploadLink(borrowerId),
+    onCopyImpact: () => events.handleCreateImpactQuestionnairePublicLink(borrowerId),
+  };
 
-      {isLoading && (
-        <div className="borrower-tab-empty text-muted">Loading financial history…</div>
-      )}
-      {!isLoading && financialsTableRows.length === 0 && (
-        <div className="borrower-tab-empty text-muted">
-          No financial history records found. Submit financials to start tracking history.
+  return (
+    <>
+      <BorrowerFinancialsMobile
+        financials={financialsList}
+        totalCount={financialsTotal}
+        isLoading={isLoading}
+        {...linksDropdownProps}
+      />
+
+      <section className="borrower-detail-tab-card borrower-detail-tab-card--flush-table borrower-financials-tab d-none d-md-block">
+        <div className="borrower-financials-tab__toolbar">
+          <div className="borrower-financials-tab__toolbar-start">
+            <Button
+              type="button"
+              variant="primary"
+              className="pw-btn pw-btn--primary me-8"
+              size="sm"
+              onClick={() => events.openSubmitFinancials(borrowerId)}
+            >
+              Submit financials
+            </Button>
+            <BorrowerFinancialsLinksDropdown {...linksDropdownProps} />
+          </div>
+          <Button
+            variant="link"
+            className="borrower-financials-tab__enter-in-app p-0"
+            size="sm"
+            onClick={() => impactQuestionnaireModalEvents.openImpactQuestionnaire()}
+          >
+            Enter in app
+          </Button>
         </div>
-      )}
-      {!isLoading && financialsTableRows.length > 0 && (
-        <PortfolioTableShell
-          flush
-          className="loans-list-shell borrower-detail-financials-table"
-        >
-          <SignalTable
-            embedded
-            paginationTone="light"
-            paginationLayout="portfolio"
-            paginationEntityLabel="financials"
-            paginationPageLimitStorageKey="borrower-financials"
-            $filter={$borrowerFinancialsFilter}
-            $view={$borrowerFinancialsTableView}
-            headers={BORROWER_FINANCIALS_DISPLAY_HEADERS}
-            rows={financialsTableRows}
-            totalCount={financialsTotal}
-            currentPage={$borrowerFinancialsFilter.value.page}
-            currentPageItemsCount={financialsTableRows.length}
-            itemsPerPageAmount={financialsPageLimit}
-            syncUrl={false}
-            onRowClick={(financial) => events.onFinancialRowClick(borrowerId, financial)}
-          />
-        </PortfolioTableShell>
-      )}
-    </section>
+
+        {isLoading && (
+          <div className="borrower-tab-empty text-muted">Loading financial history…</div>
+        )}
+        {!isLoading && financialsTableRows.length === 0 && (
+          <div className="borrower-tab-empty text-muted">
+            No financial history records found. Submit financials to start tracking history.
+          </div>
+        )}
+        {!isLoading && financialsTableRows.length > 0 && (
+          <PortfolioTableShell
+            flush
+            className="loans-list-shell borrower-detail-financials-table"
+          >
+            <SignalTable
+              embedded
+              paginationTone="light"
+              paginationLayout="portfolio"
+              paginationEntityLabel="financials"
+              paginationPageLimitStorageKey="borrower-financials"
+              $filter={$borrowerFinancialsFilter}
+              $view={$borrowerFinancialsTableView}
+              headers={BORROWER_FINANCIALS_DISPLAY_HEADERS}
+              rows={financialsTableRows}
+              totalCount={financialsTotal}
+              currentPage={$borrowerFinancialsFilter.value.page}
+              currentPageItemsCount={financialsTableRows.length}
+              itemsPerPageAmount={financialsPageLimit}
+              syncUrl={false}
+              onRowClick={(financial) => events.onFinancialRowClick(borrowerId, financial)}
+            />
+          </PortfolioTableShell>
+        )}
+      </section>
+    </>
   );
 }
 

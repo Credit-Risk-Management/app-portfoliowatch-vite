@@ -33,6 +33,8 @@ import AddBorrowerModal from './_components/AddBorrowerModal';
 import BorrowersFilterPopover from './_components/BorrowersFilterPopover';
 import BorrowersActiveFilterChips from './_components/BorrowersActiveFilterChips';
 import PortfolioOverview from './_components/PortfolioOverview';
+import BorrowersMobileList from './_components/BorrowersMobileList';
+import BorrowersMobileSearchRow from './_components/BorrowersMobileSearchRow';
 
 const Borrowers = () => {
   const navigate = useNavigate();
@@ -258,16 +260,17 @@ const Borrowers = () => {
   const relationshipManagerOptions = helpers.getManagerOptions(relationshipManagersList);
 
   return (
-    <Container fluid className="portfolio-page px-16 px-md-24 pb-16 pb-md-24">
+    <Container fluid className="portfolio-page borrowers-page px-16 px-md-24 pb-16 pb-md-24">
       <PortfolioPageHeader title="Borrowers">
         <Button
           type="button"
           variant="primary"
-          className="pw-btn pw-btn--primary"
+          className="pw-btn pw-btn--primary borrowers-page__new-btn"
           onClick={() => $borrowersView.update({ showAddModal: true })}
         >
           <FontAwesomeIcon icon={faPlus} className="me-8" />
-          New borrower
+          <span className="borrowers-page__new-label--long">New borrower</span>
+          <span className="borrowers-page__new-label--short">New</span>
         </Button>
       </PortfolioPageHeader>
 
@@ -277,7 +280,27 @@ const Borrowers = () => {
       <EditBorrowerModal />
       <DeleteBorrowerModal />
 
-      <PortfolioTableShell className="borrowers-list-shell">
+      <section className="borrowers-mobile-panel d-md-none" aria-label="Borrowers list">
+        <BorrowerListTabs
+          className="borrowers-mobile-tabs"
+          compactSegments
+          activeSegment={$borrowersFilter.value.listSegment || BORROWER_LIST_SEGMENTS.ALL}
+          counts={tabCounts}
+          setSearchParams={setSearchParams}
+        />
+        <BorrowersMobileSearchRow
+          setSearchParams={setSearchParams}
+          relationshipManagerOptions={relationshipManagerOptions}
+        />
+        <BorrowersMobileList
+          borrowers={$borrowers.value.list}
+          totalCount={$borrowers.value.totalCount}
+          setSearchParams={setSearchParams}
+          showAllMode={$borrowersView.value.showAllMode}
+        />
+      </section>
+
+      <PortfolioTableShell className="borrowers-list-shell d-none d-md-block">
         <PortfolioTableTabsBar
           leading={(
             <BorrowerListTabs

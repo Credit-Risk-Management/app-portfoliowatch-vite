@@ -9,6 +9,7 @@ import { getLatestGuarantorFinancial } from '@src/components/views/GuarantorDeta
 import { openDeleteGuarantorConfirmFromBorrowerTab } from '@src/components/views/GuarantorDetails/_helpers/guarantorDetails.events';
 import { BorrowerDetailCardHeaderAction } from '../../BorrowerDetailCard/BorrowerDetailCard';
 import * as guarantorModalEvents from './_helpers/guarantorModal.events';
+import BorrowerGuarantorsMobile from './_components/BorrowerGuarantorsMobile';
 
 const GuarantorField = ({ label, children, emphasis = 'secondary' }) => (
   <div className="borrower-guarantor-field">
@@ -66,19 +67,24 @@ export function BorrowerGuarantorsTab() {
 
   if (isEmpty) {
     return (
-      <Row className="g-3 borrower-guarantors-tab">
-        <Col xs={12} md={8} lg={6}>
-          <AddGuarantorCard
-            onClick={guarantorModalEvents.openAddBorrowerGuarantorModal}
-            subtitle="Add a guarantor"
-          />
-        </Col>
-      </Row>
+      <>
+        <BorrowerGuarantorsMobile guarantors={[]} borrower={borrower} />
+        <Row className="g-3 borrower-guarantors-tab d-none d-md-flex">
+          <Col xs={12} md={8} lg={6}>
+            <AddGuarantorCard
+              onClick={guarantorModalEvents.openAddBorrowerGuarantorModal}
+              subtitle="Add a guarantor"
+            />
+          </Col>
+        </Row>
+      </>
     );
   }
 
   return (
-    <Row className="g-3 borrower-guarantors-tab">
+    <>
+      <BorrowerGuarantorsMobile guarantors={guarantors} borrower={borrower} />
+      <Row className="g-3 borrower-guarantors-tab d-none d-md-flex">
       {guarantors.map((guarantor) => {
         const latestFinancial = getLatestGuarantorFinancial(guarantor.financials);
 
@@ -152,6 +158,7 @@ export function BorrowerGuarantorsTab() {
         <AddGuarantorCard onClick={guarantorModalEvents.openAddBorrowerGuarantorModal} />
       </Col>
     </Row>
+    </>
   );
 }
 

@@ -20,6 +20,7 @@ import {
 import { getCovenantBreachLabels } from './_helpers/loanCard.helpers';
 import { $loanWatchScoreBreakdowns } from './_helpers/loanCard.consts';
 import { fetchLoanWatchScoreBreakdowns } from './_helpers/loanCoard.resolvers';
+import BorrowerLoansMobileList from './BorrowerLoansMobileList';
 
 const toSentenceCaseLabel = (label) => {
   if (!label) return label;
@@ -153,35 +154,46 @@ const BorrowerLoansTab = () => {
     );
   }
 
+  const breakdowns = watchBreakdownsState?.breakdowns;
+
   return (
-    <section className="borrower-detail-tab-card borrower-detail-tab-card--flush-table borrower-loans-tab">
-      <BorrowerTabPanelHeader
-        title="Loans"
-        count={loans.length}
-        meta={(
-          <>
-            Total principal
-            {' '}
-            <strong>{formatCurrency(totalPrincipal)}</strong>
-          </>
-        )}
+  <>
+      <BorrowerLoansMobileList
+        loans={loans}
+        borrowerId={borrower?.id}
+        totalPrincipal={totalPrincipal}
+        breakdowns={breakdowns}
       />
-      <PortfolioTableShell
-        flush
-        className="borrower-detail-loans-table borrower-loans-table-shell"
-      >
-        <SignalTable
-          embedded
-          responsive={false}
-          paginationTone="light"
-          hasPagination={false}
-          colgroup={BORROWER_LOANS_TABLE_COLGROUP}
-          headers={LOANS_TABLE_HEADERS}
-          rows={tableRows}
-          rowCursor="default"
+
+      <section className="borrower-detail-tab-card borrower-detail-tab-card--flush-table borrower-loans-tab d-none d-md-block">
+        <BorrowerTabPanelHeader
+          title="Loans"
+          count={loans.length}
+          meta={(
+            <>
+              Total principal
+              {' '}
+              <strong>{formatCurrency(totalPrincipal)}</strong>
+            </>
+          )}
         />
-      </PortfolioTableShell>
-    </section>
+        <PortfolioTableShell
+          flush
+          className="borrower-detail-loans-table borrower-loans-table-shell"
+        >
+          <SignalTable
+            embedded
+            responsive={false}
+            paginationTone="light"
+            hasPagination={false}
+            colgroup={BORROWER_LOANS_TABLE_COLGROUP}
+            headers={LOANS_TABLE_HEADERS}
+            rows={tableRows}
+            rowCursor="default"
+          />
+        </PortfolioTableShell>
+      </section>
+    </>
   );
 };
 

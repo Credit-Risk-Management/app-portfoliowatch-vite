@@ -6,7 +6,7 @@ import { faEye, faEyeSlash } from '@fortawesome/free-solid-svg-icons';
 import { loginUser, requestPasswordReset } from '@src/utils/auth.utils';
 import UniversalInput from '@src/components/global/Inputs/UniversalInput';
 import { dangerAlert, successAlert } from '@src/components/global/Alert/_helpers/alert.events';
-import { $form } from '@src/signals';
+import { $alert, $form } from '@src/signals';
 import { PW_FIELD_CONTROL_CLASS } from '@src/consts/uiSurfaces';
 
 const Login = () => {
@@ -20,6 +20,7 @@ const Login = () => {
 
   useEffect(() => {
     $form.update({ email: '', password: '' });
+    $alert.update({ notificationArray: [] });
   }, []);
 
   const handleSubmit = async (e) => {

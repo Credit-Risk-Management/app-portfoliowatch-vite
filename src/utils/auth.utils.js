@@ -10,6 +10,27 @@ import {
   auth,
 } from './firebase';
 
+let lastBackendAuthError = null;
+
+const clearBackendAuthError = () => {
+  lastBackendAuthError = null;
+};
+
+const extractBackendAuthMessage = (error) => {
+  if (!error) return null;
+  if (typeof error === 'string') return error;
+  if (error.message === 'Network error') {
+    return 'Cannot reach the API. Check your connection and that the backend is running (see docs/local-full-stack.md).';
+  }
+  if (typeof error.message === 'string' && error.message.trim()) {
+    return error.message;
+  }
+  if (error.status === 'error' && typeof error.message === 'string') {
+    return error.message;
+  }
+  return null;
+};
+
 const getLoginErrorMessage = (error) => {
   const code = error?.code;
 
@@ -78,6 +99,8 @@ export const initAuthListener = () => {
             industry: organization.industry,
           };
 
+          clearBackendAuthError();
+
           // User is logged in - ensure isSignedIn is set to true
           $global.value = {
             ...$global.value,
@@ -87,6 +110,7 @@ export const initAuthListener = () => {
         } else {
           // Backend call succeeded but response structure is unexpected
           // Still set isSignedIn to true since user is authenticated with Firebase
+          clearBackendAuthError();
           $auth.value = {
             user: firebaseUser,
             token,
@@ -100,6 +124,8 @@ export const initAuthListener = () => {
         }
       } catch (error) {
         console.error('Error fetching user data:', error);
+        lastBackendAuthError = extractBackendAuthMessage(error)
+          || 'Your account could not be verified with the server. You may need to complete signup or use the correct environment (QA vs local).';
         // User is signed in with Firebase but not in backend — sign out so login can retry cleanly
         try {
           await firebaseSignOut();
@@ -134,6 +160,7 @@ export const initAuthListener = () => {
  * Login user with email and password
  */
 export const loginUser = async (email, password, rememberMe = true) => {
+  clearBackendAuthError();
   try {
     const user = await signInWithEmailAndPassword(email, password, rememberMe);
 
@@ -151,7 +178,11 @@ export const loginUser = async (email, password, rememberMe = true) => {
       console.error('Error signing out after failed login:', signOutError);
     }
 
-    return { success: false, error: getLoginErrorMessage(error) };
+    const backendMessage = lastBackendAuthError;
+    return {
+      success: false,
+      error: backendMessage || getLoginErrorMessage(error),
+    };
   }
 };
 
@@ -222,7 +253,10 @@ const waitForAuthStateUpdate = () => new Promise((resolve, reject) => {
     ) {
       clearInterval(checkInterval);
       clearTimeout(timeoutId);
-      reject(new Error('No account found. Please check your credentials or contact your administrator.'));
+      reject(new Error(
+        lastBackendAuthError
+          || 'No account found. Please check your credentials or contact your administrator.',
+      ));
     }
   }, 100);
 });

@@ -18,6 +18,7 @@ When we say **audit**, verify all of the below — not only global SCSS.
 | **Card titles** | `detail-section-card-header__title` or `borrower-tab-panel-header__title` (16px / 500 / `$dark`). |
 | **Fields & buttons** | `ui-surfaces.mdc` (`pw-field-*`, `pw-btn--*`). |
 | **Turquoise** | No `text-info-*` / `bg-info-*` for type in `.app-content` (modals/dark shells = legacy until redesigned). |
+| **Responsive** | Shell: drawer nav `<992px`; detail headers/actions stack `<768px`; KPI grids 1→2→3/4→5 cols; wide tables scroll horizontally inside `portfolio-table-shell` (not card layout yet). Spot-check **375px** and **768px**. |
 
 ## Status (last full pass)
 

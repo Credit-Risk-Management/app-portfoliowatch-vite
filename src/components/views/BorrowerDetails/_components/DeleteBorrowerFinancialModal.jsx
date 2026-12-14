@@ -27,7 +27,7 @@ const DeleteBorrowerFinancialModal = () => {
           Deleting…
         </>
       ) : 'Delete'}
-      rightBtnClass="btn-danger text-white d-inline-flex align-items-center"
+      rightBtnClass="pw-btn pw-btn--danger d-inline-flex align-items-center"
       rightButtonDisabled={isDeleting}
       rightBtnOnClick={() => resolvers.confirmDeleteBorrowerFinancial(borrowerId)}
     >

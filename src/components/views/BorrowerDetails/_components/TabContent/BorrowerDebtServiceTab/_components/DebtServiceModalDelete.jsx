@@ -35,16 +35,17 @@ export default function DebtServiceModalDelete({ show, onHide }) {
       onHide={onHide}
       headerText="Delete Debt Service Record"
       leftBtnText="Cancel"
-      rightBtnText={isDeleting ? 'Deleting...' : 'Delete'}
+      rightBtnText={isDeleting ? 'Deleting…' : 'Delete'}
+      rightBtnClass="pw-btn pw-btn--danger"
       rightBtnOnClick={handleConfirmDelete}
       rightButtonDisabled={isDeleting}
       size="sm"
     >
-      <p className="text-info-100">
+      <p className="mb-8">
         Are you sure you want to delete this debt service record from{' '}
         {selectedRecord?.asOfDate ? new Date(selectedRecord.asOfDate).toLocaleDateString() : 'N/A'}?
       </p>
-      <p className="text-warning-500">This action cannot be undone.</p>
+      <p className="text-danger small mb-0">This action cannot be undone.</p>
     </UniversalModal>
   );
 }

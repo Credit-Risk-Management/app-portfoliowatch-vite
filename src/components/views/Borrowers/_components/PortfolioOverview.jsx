@@ -99,8 +99,36 @@ const PortfolioOverview = ({ setSearchParams }) => {
     });
   };
 
+  const borrowerCount = metrics.totalBorrowers ?? '—';
+
   return (
-    <div className="portfolio-kpi-grid mb-12" data-metrics-rev={metricsReady}>
+    <>
+    <div className="borrowers-mobile-stats d-md-none mb-12" data-metrics-rev={metricsReady}>
+      <div className="borrowers-mobile-stats__grid">
+        <article className="borrowers-mobile-stats__card">
+          <span className="borrowers-mobile-stats__label">Portfolio value</span>
+          <span className="borrowers-mobile-stats__value">
+            {formatCompactCurrency(metrics.portfolioValue)}
+          </span>
+        </article>
+        <article className="borrowers-mobile-stats__card">
+          <span className="borrowers-mobile-stats__label">Borrowers</span>
+          <span className="borrowers-mobile-stats__value">{borrowerCount}</span>
+        </article>
+        <article className="borrowers-mobile-stats__card">
+          <span className="borrowers-mobile-stats__label">Maturing 12 mo</span>
+          <span className="borrowers-mobile-stats__value">
+            {formatCompactCurrency(maturingTotal)}
+          </span>
+        </article>
+        <article className="borrowers-mobile-stats__card">
+          <span className="borrowers-mobile-stats__label">Needs attention</span>
+          <span className="borrowers-mobile-stats__value">{needsAttentionBreakdown.total}</span>
+        </article>
+      </div>
+    </div>
+    <div className="d-none d-md-block mb-12">
+    <div className="portfolio-kpi-grid" data-metrics-rev={metricsReady}>
       <div className="portfolio-kpi-grid__item">
         <MetricCard
           layout="portfolio"
@@ -160,6 +188,8 @@ const PortfolioOverview = ({ setSearchParams }) => {
         />
       </div>
     </div>
+    </div>
+    </>
   );
 };
 

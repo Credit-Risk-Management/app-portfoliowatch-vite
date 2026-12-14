@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { Dropdown } from 'react-bootstrap';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -7,10 +8,14 @@ import {
   faUserTie,
   faChartPie,
   faBell,
+  faBars,
+  faXmark,
+  faMagnifyingGlass,
 } from '@fortawesome/free-solid-svg-icons';
 import { $global, $user, $organization, $borrowersFilter, $loansFilter } from '@src/signals';
 import { logoutUser } from '@src/utils/auth.utils';
 import NotificationBell from '@src/components/global/NotificationBell';
+import AppBottomNav from '@src/components/global/Navigation/AppBottomNav';
 import Search from '@src/components/global/Inputs/Search';
 import { syncBorrowersListUrl } from '@src/components/views/Borrowers/_helpers/borrowers.events';
 
@@ -41,12 +46,27 @@ const AppShell = ({ children }) => {
   const location = useLocation();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+
+  useEffect(() => {
+    setMobileNavOpen(false);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    if (!mobileNavOpen) return undefined;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [mobileNavOpen]);
 
   if (!$global.value.isSignedIn) {
     return null;
   }
 
   const handleNavClick = (item) => {
+    setMobileNavOpen(false);
     if (item.reset === 'borrowers') {
       clearStoredListFilterQuery();
       $borrowersFilter.reset();
@@ -71,12 +91,35 @@ const AppShell = ({ children }) => {
   };
 
   const isBorrowersList = location.pathname === '/borrowers';
+  const isBorrowerDetailRoute = /^\/borrowers\/[^/]+/.test(location.pathname);
   const initials = userInitials($user.value.name);
 
+  const focusBorrowersMobileSearch = () => {
+    const anchor = document.getElementById('borrowers-mobile-search');
+    anchor?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    const input = anchor?.querySelector('input');
+    input?.focus();
+  };
+
   return (
-    <div className="app-shell">
-      <aside className="app-sidebar">
-        <Link to="/borrowers" className="app-sidebar__brand" aria-label="Portfolio Watch home">
+    <div className={`app-shell${mobileNavOpen ? ' app-shell--nav-open' : ''}`}>
+      <button
+        type="button"
+        className="app-sidebar-backdrop"
+        aria-label="Close navigation menu"
+        tabIndex={mobileNavOpen ? 0 : -1}
+        onClick={() => setMobileNavOpen(false)}
+      />
+      <aside
+        id="app-sidebar"
+        className={`app-sidebar${mobileNavOpen ? ' app-sidebar--open' : ''}`}
+      >
+        <Link
+          to="/borrowers"
+          className="app-sidebar__brand"
+          aria-label="Portfolio Watch home"
+          onClick={() => setMobileNavOpen(false)}
+        >
           <img
             src="/logo_dark.svg"
             alt="Portfolio Watch"
@@ -98,6 +141,7 @@ const AppShell = ({ children }) => {
           {$user.value.isSuperAdmin && (
             <Link
               to="/onboarding"
+              onClick={() => setMobileNavOpen(false)}
               className={`app-sidebar__link ${location.pathname.startsWith('/onboarding') ? 'app-sidebar__link--active' : ''}`}
             >
               <span>Onboarding</span>
@@ -107,12 +151,41 @@ const AppShell = ({ children }) => {
       </aside>
 
       <div className="app-main">
-        <header className="app-topbar">
+        <header
+          className={`app-topbar${isBorrowerDetailRoute ? ' app-topbar--detail-mobile-hidden' : ''}`}
+        >
+          <div className="app-topbar__start d-flex align-items-center gap-8 min-w-0">
+            <button
+              type="button"
+              className="app-topbar__menu-toggle"
+              aria-expanded={mobileNavOpen}
+              aria-controls="app-sidebar"
+              onClick={() => setMobileNavOpen((open) => !open)}
+            >
+              <FontAwesomeIcon icon={mobileNavOpen ? faXmark : faBars} />
+              <span className="visually-hidden">
+                {mobileNavOpen ? 'Close menu' : 'Open menu'}
+              </span>
+            </button>
+            <Link to="/borrowers" className="app-topbar__brand-mobile" aria-label="Portfolio Watch home">
+              <img src="/logo_dark.svg" alt="" className="app-topbar__brand-mobile-logo" />
+            </Link>
           <div className="app-topbar__org-pill">
             <span className="app-topbar__org-dot" aria-hidden />
-            <span>{$organization.value.name || 'Portfolio Watch'}</span>
+            <span className="app-topbar__org-name">{$organization.value.name || 'Portfolio Watch'}</span>
           </div>
-          <div className="app-topbar__actions d-flex align-items-center gap-3 flex-grow-1 justify-content-end">
+          </div>
+          <div className="app-topbar__actions d-flex align-items-center gap-2 flex-grow-1 justify-content-end">
+            {isBorrowersList ? (
+              <button
+                type="button"
+                className="app-topbar__icon-btn d-md-none"
+                aria-label="Search borrowers"
+                onClick={focusBorrowersMobileSearch}
+              >
+                <FontAwesomeIcon icon={faMagnifyingGlass} />
+              </button>
+            ) : null}
             {isBorrowersList ? (
               <div className="app-topbar__search d-none d-md-block">
                 <Search
@@ -125,8 +198,9 @@ const AppShell = ({ children }) => {
                 />
               </div>
             ) : null}
-            <NotificationBell />
-            <Dropdown align="end" className="app-account-dropdown">
+            <div className="app-topbar__utility-cluster d-flex align-items-center">
+              <NotificationBell className="app-topbar__notification-bell" />
+              <Dropdown align="end" className="app-account-dropdown app-topbar__account">
               <Dropdown.Toggle
                 variant="link"
                 id="user-dropdown"
@@ -163,11 +237,13 @@ const AppShell = ({ children }) => {
                 </Dropdown.Item>
               </Dropdown.Menu>
             </Dropdown>
+            </div>
           </div>
         </header>
-        <main className="app-content">
+        <main className="app-content app-content--with-bottom-nav">
           {children}
         </main>
+        <AppBottomNav />
       </div>
     </div>
   );

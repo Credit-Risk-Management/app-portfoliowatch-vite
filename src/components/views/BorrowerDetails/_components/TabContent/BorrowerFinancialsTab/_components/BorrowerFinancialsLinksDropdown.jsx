@@ -41,6 +41,7 @@ export function BorrowerFinancialsLinksDropdown({
   onCopyAnnual,
   onCopyImpact,
   isCopying = false,
+  className = '',
 }) {
   const [show, setShow] = useState(false);
   const [holdOpen, setHoldOpen] = useState(false);
@@ -64,13 +65,14 @@ export function BorrowerFinancialsLinksDropdown({
       }}
       align="start"
       autoClose={holdOpen ? false : 'outside'}
+      className={className || undefined}
     >
       <Dropdown.Toggle
         as={Button}
         type="button"
         className={`pw-btn pw-btn--secondary borrower-financials-tab__links-toggle${
           show ? ' borrower-financials-tab__links-toggle--open' : ''
-        }`}
+        }${className ? ` ${className}__toggle` : ''}`}
         size="sm"
         disabled={!borrowerId || isCopying}
         id="borrower-financials-links-dropdown"

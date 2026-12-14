@@ -23,8 +23,8 @@ import {
   buildOverviewComplianceRows,
 } from '../../../_helpers/borrowerDetail.helpers';
 
-const OverviewDetailField = ({ label, children }) => (
-  <div className="borrower-overview-details-field">
+const OverviewDetailField = ({ label, children, className = '' }) => (
+  <div className={`borrower-overview-details-field ${className}`.trim()}>
     <div className="borrower-overview-details-field__label">{label}</div>
     <div className="borrower-overview-details-field__value">{children}</div>
   </div>
@@ -96,7 +96,7 @@ const BorrowerOverviewTab = () => {
           </OverviewDetailField>
           <OverviewDetailField label="Customer since">{customerSinceDisplay}</OverviewDetailField>
 
-          <OverviewDetailField label="Primary contact">
+          <OverviewDetailField label="Primary contact" className="borrower-overview-details-field--span-mobile">
             {contactName === '—' ? (
               '—'
             ) : (
@@ -114,7 +114,7 @@ const BorrowerOverviewTab = () => {
               </span>
             )}
           </OverviewDetailField>
-          <OverviewDetailField label="Email">
+          <OverviewDetailField label="Email" className="borrower-overview-details-field--span-mobile">
             {contactEmail ? (
               <BorrowerOverviewCopyable
                 copyValue={contactEmail}
@@ -132,7 +132,7 @@ const BorrowerOverviewTab = () => {
               '—'
             )}
           </OverviewDetailField>
-          <OverviewDetailField label="Phone">
+          <OverviewDetailField label="Phone" className="borrower-overview-details-field--desktop-only">
             {contactPhone ? (
               <BorrowerOverviewCopyable
                 copyValue={contactPhone}
@@ -154,7 +154,7 @@ const BorrowerOverviewTab = () => {
               '—'
             )}
           </OverviewDetailField>
-          <OverviewDetailField label="Address">
+          <OverviewDetailField label="Address" className="borrower-overview-details-field--desktop-only">
             <span
               className="borrower-overview-details-field__address"
               title={addressLines.hover !== '—' ? addressLines.hover : undefined}
@@ -168,7 +168,7 @@ const BorrowerOverviewTab = () => {
         </div>
       </BorrowerDetailCard>
 
-      <Row className="g-3 borrower-overview-secondary align-items-stretch">
+      <Row className="g-3 borrower-overview-secondary align-items-stretch d-none d-md-flex">
         <Col xs={12} md={6} className="d-flex">
           <BorrowerDetailCard
             title="Compliance"

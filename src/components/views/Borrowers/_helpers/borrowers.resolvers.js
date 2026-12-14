@@ -2,6 +2,8 @@ import { $relationshipManagers, $borrowers, $borrowersView, $borrowersFilter } f
 import relationshipManagersApi from '@src/api/relationshipManagers.api';
 import { borrowersSearchGetAll } from '@src/api/borrowers.api';
 import { dangerAlert } from '@src/components/global/Alert/_helpers/alert.events';
+import { auth } from '@src/utils/firebase';
+import { shouldSurfaceApiFetchError } from '@src/utils/apiError.utils';
 import { resolveBorrowersPageLimit } from './borrowers.consts';
 
 /** Ignore out-of-order list responses when filters change faster than the network. */
@@ -18,6 +20,8 @@ export const resetBorrowersListFilters = () => {
 };
 
 export const loadReferenceData = async () => {
+  if (!auth.currentUser) return;
+
   try {
     const managersResponse = await relationshipManagersApi.getAll();
 
@@ -46,7 +50,9 @@ export const loadReferenceData = async () => {
     $relationshipManagers.update({ list: managers });
   } catch (error) {
     console.error('Error loading relationship managers:', error);
-    dangerAlert('Failed to load relationship managers');
+    if (shouldSurfaceApiFetchError(error)) {
+      dangerAlert('Failed to load relationship managers');
+    }
   }
 };
 
@@ -71,6 +77,8 @@ const facetParamsFromBorrowersFilter = () => {
 };
 
 export const fetchAndSetBorrowerData = async (filters = {}) => {
+  if (!auth.currentUser) return;
+
   const generation = ++borrowersListFetchGeneration;
   $borrowersView.update({ isTableLoading: true });
   try {
@@ -98,7 +106,9 @@ export const fetchAndSetBorrowerData = async (filters = {}) => {
     if (generation !== borrowersListFetchGeneration) {
       return;
     }
-    dangerAlert(error.message || 'Failed to fetch borrowers');
+    if (shouldSurfaceApiFetchError(error)) {
+      dangerAlert(error.message || 'Failed to fetch borrowers');
+    }
   } finally {
     if (generation === borrowersListFetchGeneration) {
       $borrowersView.update({ isTableLoading: false });

@@ -53,6 +53,24 @@ const BorrowerDetailTabs = ({
     }
   }, [urlParamValue, navItems]);
 
+  const navRef = useRef(null);
+
+  useEffect(() => {
+    if (typeof window !== 'undefined' && !window.matchMedia('(max-width: 767.98px)').matches) {
+      return;
+    }
+    const tabEl = document.getElementById(`borrower-detail-tab-${activeKey}`);
+    const scrollEl = navRef.current?.closest('.scroll-fade-overflow__scroll');
+    if (!tabEl || !scrollEl) return;
+
+    const scrollRect = scrollEl.getBoundingClientRect();
+    const tabRect = tabEl.getBoundingClientRect();
+    const outOfView = tabRect.left < scrollRect.left + 8 || tabRect.right > scrollRect.right - 8;
+    if (outOfView) {
+      tabEl.scrollIntoView({ inline: 'nearest', block: 'nearest', behavior: 'smooth' });
+    }
+  }, [activeKey]);
+
   useEffect(() => {
     if (isUpdatingFromUrlRef.current) {
       isUpdatingFromUrlRef.current = false;
@@ -78,6 +96,7 @@ const BorrowerDetailTabs = ({
 
   return (
     <Nav
+      ref={navRef}
       variant="tabs"
       className="borrower-detail-tabs borrower-list-tabs flex-nowrap border-0"
       role="tablist"

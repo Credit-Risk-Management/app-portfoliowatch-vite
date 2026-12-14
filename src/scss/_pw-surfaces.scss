@@ -350,3 +350,85 @@ $portfolio-slide-over-border: #dedcd7;
     }
   }
 }
+
+// Centered / fullscreen dialogs built on UniversalModal (lender workspace).
+.portfolio-universal-modal {
+  .modal-content {
+    border: 1px solid rgba($primary-100, 0.45);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 12px 40px rgba($dark, 0.12);
+  }
+}
+
+.portfolio-universal-modal--fullscreen .modal-content {
+  border-radius: 0;
+  border-left: 0;
+  border-right: 0;
+  box-shadow: none;
+}
+
+.portfolio-universal-modal__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px;
+  background: $white;
+  border-bottom: 1px solid rgba($primary-100, 0.4);
+
+  &--fullscreen {
+    padding-top: 14px;
+    padding-bottom: 14px;
+  }
+}
+
+.portfolio-universal-modal__title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: $dark;
+}
+
+.portfolio-universal-modal__close {
+  flex-shrink: 0;
+  margin: -4px -8px 0 0;
+  padding: 4px 8px !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: $dark-300 !important;
+  line-height: 1;
+  font-size: 18px;
+
+  &:hover,
+  &:focus {
+    color: $dark !important;
+    background: transparent !important;
+  }
+}
+
+.portfolio-universal-modal__body {
+  padding: 16px 20px 20px;
+  background: $white;
+  color: $dark-500;
+
+  &--fullscreen {
+    padding-left: 0;
+    padding-right: 0;
+  }
+}
+
+.portfolio-universal-modal__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 20px 16px;
+  background: $white;
+  border-top: 1px solid rgba($primary-100, 0.4);
+
+  &--fullscreen {
+    justify-content: flex-end;
+  }
+}

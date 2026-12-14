@@ -1,21 +1,21 @@
 import { Modal, Button, Container } from 'react-bootstrap';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faTimes } from '@fortawesome/free-solid-svg-icons';
+import { faXmark } from '@fortawesome/free-solid-svg-icons';
 
 const UniversalModal = ({
   show,
   onHide,
   headerText,
   closeButton,
-  leftBtnClass = 'text-decoration-none bg-grey-200 border-grey-900',
+  leftBtnClass = 'pw-btn pw-btn--secondary',
   leftBtnText = 'Close',
   leftBtnOnClick = onHide,
   leftButtonDisabled = false,
-  rightBtnClass = 'bg-success-200 border-success-900 text-success-900',
+  rightBtnClass = 'pw-btn pw-btn--primary',
   rightBtnText = 'Save',
   rightButtonDisabled = false,
   rightBtnOnClick,
-  footerClass,
+  footerClass = '',
   size = 'lg',
   children = null,
   backdrop = true,
@@ -31,21 +31,31 @@ const UniversalModal = ({
       centered={!isFullscreen}
       size={isFullscreen ? undefined : size}
       dialogClassName={isFullscreen ? 'modal-fullscreen-custom' : ''}
-      className={isFullscreen ? '' : 'pt-32 text-info-200'}
+      className={`portfolio-universal-modal${isFullscreen ? ' portfolio-universal-modal--fullscreen' : ''}`}
       backdrop={backdrop}
       keyboard={keyboard}
     >
       <Modal.Header
-        className={`bg-info-600 lead border-0 d-flex justify-content-between ${isFullscreen ? 'modal-fullscreen-header pt-16 border-bottom border-info' : ''}`}
+        className={`portfolio-universal-modal__header${isFullscreen ? ' modal-fullscreen-header portfolio-universal-modal__header--fullscreen' : ''}`}
       >
-        <div className="lead text-dark fw-500">
+        <Modal.Title as="div" className="portfolio-universal-modal__title">
           {headerText}
-        </div>
+        </Modal.Title>
         {closeButton && (
-          <FontAwesomeIcon role="button" icon={faTimes} onClick={onHide} size="lg" className="text-dark" />
+          <Button
+            type="button"
+            variant="link"
+            className="portfolio-universal-modal__close"
+            onClick={onHide}
+            aria-label="Close"
+          >
+            <FontAwesomeIcon icon={faXmark} />
+          </Button>
         )}
       </Modal.Header>
-      <Modal.Body className={`bg-info-900 ${isFullscreen ? 'modal-fullscreen-body' : ''}`}>
+      <Modal.Body
+        className={`portfolio-universal-modal__body${isFullscreen ? ' modal-fullscreen-body portfolio-universal-modal__body--fullscreen bg-app-canvas' : ''}`}
+      >
         {size === 'fullscreen' ? (
           <Container fluid>
             {children}
@@ -55,9 +65,12 @@ const UniversalModal = ({
         )}
       </Modal.Body>
       {!hideFooter && (
-        <Modal.Footer className={`border-info border-top bg-info-900 shadow-sm border-0 ${isFullscreen ? 'modal-fullscreen-footer border-info border-top bg-info-900 shadow-sm border-0' : ''} ${footerClass}`}>
+        <Modal.Footer
+          className={`portfolio-universal-modal__footer${isFullscreen ? ' modal-fullscreen-footer portfolio-universal-modal__footer--fullscreen' : ''} ${footerClass}`.trim()}
+        >
           <Button
             type="button"
+            variant="outline-secondary"
             className={leftBtnClass}
             onClick={leftBtnOnClick}
             disabled={leftButtonDisabled}
@@ -67,6 +80,7 @@ const UniversalModal = ({
           {rightBtnText !== null && (
             <Button
               type="button"
+              variant="primary"
               className={rightBtnClass}
               onClick={rightBtnOnClick}
               disabled={rightButtonDisabled}

@@ -73,12 +73,28 @@ $portfolio-surface-border: rgba($primary-100, 0.4);
     right: 0;
     z-index: 1040; // Below navigation's z-index-9999
     flex-shrink: 0;
-    background-color: inherit;
-    border-top: 1px solid;
+    background-color: $white;
+    border-top: 1px solid rgba($primary-100, 0.4);
   }
 }
 
+.debt-obligations-modal__summary {
+  @media (min-width: 640px) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.debt-obligations-modal__table-shell {
+  margin-left: -20px;
+  margin-right: -20px;
+  width: calc(100% + 40px);
+  border-left: 0;
+  border-right: 0;
+  border-radius: 0;
+}
+
 .bg-app-canvas {
+  --pw-app-canvas-color: #{$light};
   background-color: $light;
 }
 
@@ -161,6 +177,14 @@ $portfolio-surface-border: rgba($primary-100, 0.4);
   opacity: 0.85;
 }
 
+.app-sidebar-backdrop {
+  display: none;
+}
+
+.app-topbar__menu-toggle {
+  display: none;
+}
+
 .app-main {
   margin-left: 240px;
   width: calc(100% - 240px);
@@ -210,25 +234,22 @@ $portfolio-surface-border: rgba($primary-100, 0.4);
   }
 }
 
-// Modals portaled to <body> — same neutral type (no turquoise info utilities).
+// Modals portaled to <body> — neutral type on white modal surfaces (legacy info-* classes).
 .modal {
-  .text-info {
+  .text-info,
+  .text-info-700,
+  .text-info-900 {
     color: $dark-300 !important;
   }
 
   .text-info-50,
   .text-info-100 {
-    color: $grey-50 !important;
+    color: $dark-500 !important;
   }
 
   .text-info-200,
   .text-info-300 {
-    color: $grey-100 !important;
-  }
-
-  .text-info-700,
-  .text-info-900 {
-    color: $dark-300 !important;
+    color: $portfolio-table-header-text !important;
   }
 }
 
@@ -263,6 +284,10 @@ $portfolio-surface-border: rgba($primary-100, 0.4);
 }
 
 .portfolio-kpi-grid--cols-5 {
+  @media (min-width: 768px) and (max-width: 1199.98px) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
   @media (min-width: 1200px) {
     grid-template-columns: repeat(5, minmax(0, 1fr));
   }
@@ -1125,12 +1150,102 @@ $borrower-detail-secondary-text: #5c5a60;
   }
 }
 
+.scroll-fade-overflow {
+  --scroll-fade-edge-color: var(--pw-app-canvas-color, #{$light});
+  --scroll-fade-edge-width: 40px;
+  position: relative;
+  flex-shrink: 0;
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 1px;
+    width: var(--scroll-fade-edge-width);
+    z-index: 3;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.18s ease;
+  }
+
+  &::before {
+    left: 0;
+    background: linear-gradient(
+      to right,
+      var(--scroll-fade-edge-color) 0%,
+      color-mix(in srgb, var(--scroll-fade-edge-color) 55%, transparent) 42%,
+      transparent 100%
+    );
+  }
+
+  &::after {
+    right: 0;
+    background: linear-gradient(
+      to left,
+      var(--scroll-fade-edge-color) 0%,
+      color-mix(in srgb, var(--scroll-fade-edge-color) 55%, transparent) 42%,
+      transparent 100%
+    );
+  }
+
+  &--fade-start::before {
+    opacity: 1;
+  }
+
+  &--fade-end::after {
+    opacity: 1;
+  }
+
+  &__scroll {
+    overflow-x: auto;
+    overflow-y: visible;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+}
+
 .borrower-detail-tabs-bar {
   flex-shrink: 0;
 
   // Horizontal scroll only — `overflow-x-auto` alone forces vertical clipping and hid thick tab underlines.
   overflow-x: auto;
   overflow-y: visible;
+
+  &.scroll-fade-overflow {
+    overflow: visible;
+
+    .scroll-fade-overflow__scroll {
+      overflow-y: visible;
+    }
+  }
+}
+
+// Mobile scroll-fade wrapper only — restore original desktop tab bar scrolling.
+@include media-breakpoint-up(md) {
+  .borrower-detail-workspace .borrower-detail-tabs-bar.scroll-fade-overflow {
+    overflow-x: auto;
+    overflow-y: visible;
+
+    &::before,
+    &::after {
+      display: none;
+    }
+
+    .scroll-fade-overflow__scroll {
+      display: contents;
+      overflow: visible;
+      scrollbar-width: auto;
+
+      &::-webkit-scrollbar {
+        display: initial;
+      }
+    }
+  }
 }
 
 .borrower-detail-workspace--panel .borrower-detail-tabs-bar {
@@ -3172,6 +3287,1288 @@ $loans-table-liquidity-view-gap: 24px;
   height: 8px;
   border-radius: 50%;
   background: $success;
+}
+
+.app-topbar__org-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-topbar__start {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+// ——— Responsive layout (375px phone → 768px tablet → desktop) ———
+.app-bottom-nav {
+  display: none;
+}
+
+.app-topbar__brand-mobile {
+  display: none;
+}
+
+@media (max-width: 991.98px) {
+  .app-sidebar,
+  .app-sidebar-backdrop,
+  .app-topbar__menu-toggle {
+    display: none !important;
+  }
+
+  .app-topbar__brand-mobile {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+    max-width: min(52vw, 200px);
+    text-decoration: none;
+  }
+
+  .app-topbar__brand-mobile-logo {
+    display: block;
+    width: auto;
+    height: auto;
+    max-height: 22px;
+    object-fit: contain;
+    object-position: left center;
+  }
+
+  .app-topbar__actions {
+    gap: 12px;
+  }
+
+  .app-topbar__utility-cluster {
+    gap: 14px;
+    flex-shrink: 0;
+  }
+
+  .app-topbar__icon-btn,
+  .app-topbar__notification-bell.notification-bell-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    padding: 0 !important;
+    border: 0;
+    border-radius: 0;
+    background: transparent !important;
+    color: $dark !important;
+    font-size: 20px;
+    line-height: 1;
+
+    &:hover,
+    &:focus-visible {
+      color: $dark !important;
+      background: transparent !important;
+      opacity: 0.72;
+      outline: none;
+    }
+  }
+
+  .app-topbar__notification-bell .notification-bell-icon-wrap {
+    font-size: 20px;
+    color: $dark;
+  }
+
+  .app-topbar__account .app-topbar__avatar {
+    width: 36px;
+    height: 36px;
+    background: #f2f0f4;
+    color: $dark;
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  .app-topbar__icon-btn svg {
+    width: 1em;
+    height: 1em;
+  }
+
+  .app-topbar__org-pill {
+    display: none;
+  }
+
+  .app-bottom-nav {
+    display: flex;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1040;
+    align-items: stretch;
+    justify-content: space-around;
+    gap: 0;
+    padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px));
+    background: $white;
+    border-top: 1px solid rgba($primary-100, 0.55);
+    box-shadow: 0 -4px 20px rgba(30, 20, 50, 0.06);
+  }
+
+  .app-bottom-nav__link {
+    flex: 1 1 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-width: 0;
+    padding: 4px 2px;
+    border-radius: 8px;
+    font-size: 10px;
+    font-weight: 500;
+    line-height: 1.2;
+    color: $dark-300;
+    text-decoration: none;
+    transition: color 0.15s ease, background-color 0.15s ease;
+  }
+
+  .app-bottom-nav__link--active {
+    color: $primary-800;
+    font-weight: 600;
+  }
+
+  .app-bottom-nav__icon {
+    width: 18px;
+    height: 18px;
+    opacity: 0.9;
+  }
+
+  .app-bottom-nav__link--active .app-bottom-nav__icon {
+    opacity: 1;
+  }
+
+  .app-bottom-nav__label {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .app-content--with-bottom-nav {
+    padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .app-main {
+    margin-left: 0;
+    width: 100%;
+  }
+
+  .app-topbar {
+    padding: 10px 12px;
+    gap: 10px;
+    background: linear-gradient(90deg, #f8fce8 0%, #efeafc 100%);
+  }
+
+  .reports-workspace--split {
+    min-height: 0;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .app-topbar--detail-mobile-hidden {
+    display: none !important;
+  }
+
+  .app-content .portfolio-page.portfolio-page--detail,
+  .app-content .portfolio-page {
+    padding-left: 12px !important;
+    padding-right: 12px !important;
+  }
+
+  .app-content .portfolio-page.portfolio-page--detail.borrower-detail-page {
+    padding-top: 0 !important;
+  }
+
+  .app-topbar__org-pill {
+    max-width: min(48vw, 200px);
+  }
+
+  .borrower-detail-header__row {
+    align-items: stretch !important;
+  }
+
+  .borrower-detail-header__title {
+    flex: 1 1 auto;
+  }
+
+  .borrower-detail-actions {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+
+    .pw-btn,
+    .btn {
+      width: 100%;
+      justify-content: center;
+    }
+  }
+
+  .borrower-detail-tabs__content--embedded,
+  .borrower-detail-tabs__content--canvas {
+    padding: 12px 12px 20px;
+  }
+
+  .borrower-detail-tab-card .borrower-tab-panel-header {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .borrower-detail-workspace--split-panel .portfolio-table-shell--flush {
+    margin-left: -12px;
+    margin-right: -12px;
+    width: calc(100% + 24px);
+  }
+
+  .borrower-detail-tab-card--flush-table .portfolio-table-shell--flush {
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .borrower-tab-panel-header__action .pw-btn {
+    width: auto;
+  }
+
+  .managers-table-toolbar-search {
+    width: 100%;
+    max-width: none;
+  }
+
+  // Borrowers — mobile list (card layout per design)
+  .borrowers-page {
+    padding-top: 8px;
+  }
+
+  .borrowers-page h4 {
+    font-size: 1.5rem;
+    font-weight: 600;
+  }
+
+  .borrowers-page__new-btn {
+    min-height: 38px;
+    padding-left: 14px;
+    padding-right: 14px;
+    font-weight: 600;
+  }
+
+  .borrowers-page__new-label--long {
+    display: none;
+  }
+
+  .borrowers-page__new-label--short {
+    display: inline;
+  }
+
+  .borrowers-mobile-stats__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .borrowers-mobile-stats__card {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+    padding: 12px 14px;
+    border: 1px solid rgba($primary-100, 0.45);
+    border-radius: 12px;
+    background: $white;
+  }
+
+  .borrowers-mobile-stats__label {
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.35;
+    color: #5c5a60;
+  }
+
+  .borrowers-mobile-stats__value {
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.2;
+    color: $dark;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .borrowers-mobile-panel {
+    margin-top: 4px;
+  }
+
+  .borrowers-mobile-tabs {
+    padding: 0 !important;
+    margin-bottom: 12px;
+
+    .nav-link {
+      padding: 8px 10px 10px;
+      font-size: 13px;
+    }
+  }
+
+  .borrowers-mobile-search-row {
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+    margin-bottom: 12px;
+
+    .borrowers-mobile-search-row__field {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .portfolio-table-filter-btn {
+      flex-shrink: 0;
+      height: 42px;
+    }
+  }
+
+  .borrowers-mobile-list__cards {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .borrowers-mobile-card {
+    display: block;
+    width: 100%;
+    padding: 14px 16px;
+    border: 1px solid rgba($primary-100, 0.4);
+    border-radius: 12px;
+    background: $white;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+
+    &:hover,
+    &:focus-visible {
+      background: rgba($grey-50, 0.9);
+      border-color: rgba($primary-200, 0.55);
+      outline: none;
+    }
+  }
+
+  .borrowers-mobile-card__row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .borrowers-mobile-card__row--secondary {
+    margin-top: 6px;
+    align-items: center;
+  }
+
+  .borrowers-mobile-card__name {
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.35;
+    color: $dark;
+    min-width: 0;
+  }
+
+  .borrowers-mobile-card__balance {
+    flex-shrink: 0;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.35;
+    color: $dark;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+
+  .borrowers-mobile-card__meta {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.35;
+    color: #5c5a60;
+  }
+
+  .borrowers-mobile-card__status {
+    flex-shrink: 0;
+  }
+
+  .borrowers-mobile-list--empty {
+    padding: 24px 12px;
+    text-align: center;
+    font-size: 14px;
+  }
+
+  .borrowers-mobile-list__footer {
+    margin-top: 12px;
+    padding: 12px 0 0 !important;
+    background: transparent !important;
+  }
+
+  // Borrower detail — mobile comp
+  .borrower-detail-page {
+    .borrower-detail-header {
+      margin-bottom: 8px;
+    }
+
+    .borrower-detail-header__row {
+      flex-direction: column;
+      align-items: stretch !important;
+      gap: 10px;
+    }
+
+    .borrower-detail-header__name {
+      font-size: 1.35rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .borrower-detail-header__meta {
+      font-size: 12px;
+    }
+
+    .borrower-detail-actions--split {
+      flex-direction: row;
+      align-items: stretch;
+      width: 100%;
+
+      .pw-btn {
+        flex: 1 1 0;
+        width: auto;
+        min-width: 0;
+        justify-content: center;
+      }
+
+      .btn-borrower-edit .svg-inline--fa,
+      .btn-borrower-annual-review .svg-inline--fa {
+        display: none;
+      }
+    }
+  }
+
+  .borrower-detail-mobile-subnav {
+    position: sticky;
+    top: 0;
+    z-index: 1019;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 0 -12px 12px;
+    padding: 10px 12px;
+    min-height: 44px;
+    background: $white;
+    border-bottom: 1px solid rgba($primary-100, 0.55);
+  }
+
+  .borrower-detail-mobile-subnav__back {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    min-width: 0;
+    padding: 4px 0;
+    border: 0;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.25;
+    color: $dark;
+    text-decoration: none;
+
+    &:hover {
+      color: $dark;
+    }
+  }
+
+  .borrower-detail-mobile-subnav__back-icon {
+    width: 14px;
+    font-size: 14px;
+    color: $dark-400;
+  }
+
+  .borrower-detail-mobile-subnav__menu {
+    flex-shrink: 0;
+  }
+
+  .borrower-detail-mobile-subnav__menu-toggle {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    padding: 0 !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    color: $dark-400 !important;
+    text-decoration: none !important;
+
+    &::after {
+      display: none !important;
+    }
+  }
+
+  .borrower-detail-mobile-subnav__menu-panel {
+    min-width: 200px;
+    border-color: rgba($primary-100, 0.55);
+  }
+
+  .borrower-snapshot-mobile__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .borrower-snapshot-mobile__card {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-height: 72px;
+    padding: 12px 14px;
+    border: 1px solid rgba($primary-100, 0.45);
+    border-radius: 12px;
+    background: $white;
+  }
+
+  .borrower-snapshot-mobile__label {
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.35;
+    color: #5c5a60;
+  }
+
+  .borrower-snapshot-mobile__value {
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.2;
+    color: $dark;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .borrower-snapshot-mobile__value--date {
+    font-size: 16px;
+    line-height: 1.25;
+  }
+
+  .borrower-snapshot-mobile__value-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    min-height: 24px;
+  }
+
+  .borrower-snapshot-mobile__card--wide {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 8px;
+    min-height: auto;
+  }
+
+  .borrower-snapshot-mobile__value--trailing {
+    font-size: 20px;
+    text-align: right;
+  }
+
+  .borrower-guarantors-mobile {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .borrower-guarantors-mobile__list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .borrower-guarantors-mobile__card.borrower-guarantor-card .borrower-guarantor-card__body {
+    gap: 14px;
+    padding: 16px !important;
+  }
+
+  .borrower-guarantors-mobile__contact-line {
+    margin-top: 2px;
+    font-size: 13px;
+    line-height: 1.35;
+    color: $borrower-detail-secondary-text;
+  }
+
+  .borrower-guarantors-mobile__contact-line:first-of-type {
+    margin-top: 4px;
+  }
+
+  .borrower-guarantors-mobile__menu {
+    flex-shrink: 0;
+    margin: -4px -8px 0 0;
+  }
+
+  .borrower-guarantors-mobile__menu-toggle {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    padding: 0 !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    color: $dark-400 !important;
+    text-decoration: none !important;
+
+    &::after {
+      display: none !important;
+    }
+  }
+
+  .borrower-guarantors-mobile__menu-panel {
+    min-width: 188px;
+    border-color: rgba($primary-100, 0.55);
+  }
+
+  .borrower-guarantors-mobile__card {
+    .borrower-guarantor-field__value--primary {
+      font-size: 20px;
+    }
+  }
+
+  .borrower-guarantors-mobile__add.borrower-guarantor-card--add {
+    min-height: 120px;
+
+    .card-body {
+      padding: 24px 16px !important;
+    }
+  }
+
+  .borrower-loans-mobile__card {
+    border: 1px solid rgba($primary-100, 0.45);
+    border-radius: 12px;
+    background: $white;
+    overflow: hidden;
+  }
+
+  .borrower-loans-mobile__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 16px;
+    border-bottom: 1px solid rgba($primary-100, 0.35);
+  }
+
+  .borrower-loans-mobile__title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 1.3;
+    color: $dark;
+  }
+
+  .borrower-loans-mobile__total {
+    font-size: 13px;
+    font-weight: 400;
+    color: #5c5a60;
+
+    strong {
+      font-weight: 600;
+      color: $dark;
+    }
+  }
+
+  .borrower-loans-mobile__item:not(:last-child) {
+    border-bottom: 1px solid rgba($primary-100, 0.35);
+  }
+
+  .borrower-loans-mobile__loan {
+    display: block;
+    width: 100%;
+    padding: 14px 16px;
+    border: 0;
+    background: transparent;
+    text-align: left;
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+      background: rgba($grey-50, 0.9);
+      outline: none;
+    }
+  }
+
+  .borrower-loans-mobile__loan-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .borrower-loans-mobile__loan-row--footer {
+    align-items: center;
+    margin-top: 10px;
+  }
+
+  .borrower-loans-mobile__loan-id-wrap {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  .borrower-loans-mobile__loan-id {
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  .borrower-loans-mobile__loan-type {
+    margin-top: 2px;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.35;
+    color: #5c5a60;
+  }
+
+  .borrower-loans-mobile__loan-balance {
+    flex-shrink: 0;
+    font-size: 15px;
+    font-weight: 600;
+    color: $dark;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .borrower-loans-mobile__loan-meta {
+    margin-top: 6px;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.35;
+    color: #5c5a60;
+  }
+
+  .borrower-loans-mobile__watch {
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+
+  .borrower-triggers-mobile {
+    margin-bottom: 12px;
+
+    .borrower-trigger-change {
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.25;
+      white-space: nowrap;
+
+      &--down {
+        background: rgba($danger, 0.14);
+        color: $danger-700;
+      }
+
+      &--up {
+        background: rgba($success, 0.18);
+        color: $success-800;
+      }
+    }
+  }
+
+  .borrower-triggers-mobile__card {
+    border: 1px solid rgba($primary-100, 0.45);
+    border-radius: 12px;
+    background: $white;
+    overflow: hidden;
+  }
+
+  .borrower-triggers-mobile__header {
+    padding: 16px 16px 10px;
+  }
+
+  .borrower-triggers-mobile__title {
+    margin: 0 0 2px;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: $dark;
+  }
+
+  .borrower-triggers-mobile__subtitle {
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.35;
+    color: #5c5a60;
+  }
+
+  .borrower-triggers-mobile__alert {
+    margin: 12px 16px 0;
+    border-radius: 8px;
+    font-size: 13px;
+  }
+
+  .borrower-triggers-mobile__item:not(:last-child) {
+    border-bottom: 1px solid rgba($primary-100, 0.35);
+  }
+
+  .borrower-triggers-mobile__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 16px;
+  }
+
+  .borrower-triggers-mobile__main {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .borrower-triggers-mobile__metric {
+    margin-bottom: 4px;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: $dark;
+  }
+
+  .borrower-triggers-mobile__values {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 5px;
+    font-size: 13px;
+    line-height: 1.35;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .borrower-triggers-mobile__previous {
+    color: #5c5a60;
+  }
+
+  .borrower-triggers-mobile__arrow {
+    color: #8a878f;
+    font-size: 13px;
+  }
+
+  .borrower-triggers-mobile__current {
+    font-weight: 600;
+    color: $dark;
+  }
+
+  .borrower-triggers-mobile__change {
+    flex-shrink: 0;
+    margin-left: 4px;
+  }
+
+  .borrower-financials-mobile__actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .borrower-financials-mobile__submit {
+    width: 100%;
+    justify-content: center;
+    min-height: 42px;
+  }
+
+  .borrower-financials-mobile__links {
+    width: 100%;
+    min-width: 0;
+
+    .borrower-financials-mobile__links__toggle {
+      width: 100%;
+      justify-content: center;
+      min-height: 42px;
+    }
+  }
+
+  .borrower-financials-mobile__card {
+    border: 1px solid rgba($primary-100, 0.45);
+    border-radius: 12px;
+    background: $white;
+    overflow: hidden;
+  }
+
+  .borrower-financials-mobile__header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 16px;
+    border-bottom: 1px solid rgba($primary-100, 0.35);
+  }
+
+  .borrower-financials-mobile__title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: $dark;
+  }
+
+  .borrower-financials-mobile__count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 8px;
+    border-radius: 999px;
+    background: #f1efe8;
+    color: $dark-300;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1;
+  }
+
+  .borrower-financials-mobile__item:not(:last-child) {
+    border-bottom: 1px solid rgba($primary-100, 0.35);
+  }
+
+  .borrower-financials-mobile__row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    padding: 14px 16px;
+    border: 0;
+    background: transparent;
+    text-align: left;
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+      background: rgba($grey-50, 0.9);
+      outline: none;
+    }
+  }
+
+  .borrower-financials-mobile__main {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .borrower-financials-mobile__period {
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: $dark;
+  }
+
+  .borrower-financials-mobile__meta {
+    margin-top: 4px;
+    font-size: 12px;
+    line-height: 1.35;
+    color: #5c5a60;
+  }
+
+  .borrower-financials-mobile__documents {
+    margin-top: 4px;
+    font-size: 12px;
+    line-height: 1.4;
+    color: #5c5a60;
+  }
+
+  .borrower-financials-mobile__dscr {
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+    text-align: right;
+  }
+
+  .borrower-financials-mobile__dscr-label {
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1.2;
+    color: #8a878f;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+  }
+
+  .borrower-financials-mobile__dscr-value {
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.15;
+    color: $dark;
+    font-variant-numeric: tabular-nums;
+
+    &--low {
+      color: $danger-700;
+    }
+  }
+
+  .borrower-debt-service-mobile {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .borrower-debt-service-mobile__card {
+    border: 1px solid rgba($primary-100, 0.45);
+    border-radius: 12px;
+    background: $white;
+    overflow: hidden;
+  }
+
+  .borrower-debt-service-mobile__header {
+    padding: 16px 16px 8px;
+    border-bottom: none;
+
+    &--history {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      border-bottom: 1px solid rgba($primary-100, 0.35);
+    }
+  }
+
+  .borrower-debt-service-mobile__title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: $dark;
+  }
+
+  .borrower-debt-service-mobile__add {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 32px;
+    padding: 4px 12px !important;
+    border-radius: 8px !important;
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .borrower-debt-service-mobile__add-icon {
+    font-size: 12px;
+  }
+
+  .borrower-debt-service-mobile__status-pill {
+    padding: 4px 10px;
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1.25;
+    border-radius: 999px;
+  }
+
+  .borrower-debt-service-mobile__status-pill.borrower-status-pill--muted {
+    background: #f1efe8;
+    color: #5c5a60;
+  }
+
+  .borrower-debt-service-mobile__status-pill.borrower-status-pill--danger {
+    background: rgba($danger, 0.12);
+    color: $danger-700;
+  }
+
+  .borrower-debt-service-mobile__summary-item:not(:last-child),
+  .borrower-debt-service-mobile__history-item:not(:last-child) {
+    border-bottom: 1px solid rgba($primary-100, 0.35);
+  }
+
+  .borrower-debt-service-mobile__summary-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 16px;
+  }
+
+  .borrower-debt-service-mobile__summary-main {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .borrower-debt-service-mobile__summary-period {
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: $dark;
+    margin-bottom: 4px;
+  }
+
+  .borrower-debt-service-mobile__summary-metrics {
+    font-size: 12px;
+    line-height: 1.4;
+    color: #5c5a60;
+  }
+
+  .borrower-debt-service-mobile__summary-side {
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 4px;
+    min-width: 72px;
+    max-width: 40%;
+  }
+
+  .borrower-debt-service-mobile__dscr {
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.15;
+    color: $dark-300;
+    font-variant-numeric: tabular-nums;
+
+    &--low {
+      font-size: 20px;
+      color: $danger-700;
+    }
+  }
+
+  .borrower-debt-service-mobile__empty {
+    padding: 14px 16px 16px;
+    font-size: 13px;
+  }
+
+  .borrower-debt-service-mobile__history-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    padding: 14px 16px;
+    border: 0;
+    background: transparent;
+    text-align: left;
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+      background: rgba($grey-50, 0.9);
+      outline: none;
+    }
+  }
+
+  .borrower-debt-service-mobile__history-main {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .borrower-debt-service-mobile__history-date {
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: $dark;
+  }
+
+  .borrower-debt-service-mobile__history-meta {
+    margin-top: 4px;
+    font-size: 12px;
+    line-height: 1.35;
+    color: #5c5a60;
+  }
+
+  .borrower-debt-service-mobile__history-amount {
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+    max-width: 46%;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .borrower-debt-service-mobile__history-amount-value {
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.25;
+    color: $dark;
+  }
+
+  .borrower-debt-service-mobile__history-amount-suffix {
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.25;
+    color: #5c5a60;
+  }
+
+  .borrower-detail-workspace--mobile-tabs {
+    .borrower-detail-tabs-bar--mobile-scroll {
+      margin-left: -12px;
+      margin-right: -12px;
+      width: calc(100% + 24px);
+      border-bottom: 1px solid rgba($primary-100, 0.55);
+      margin-bottom: 12px;
+
+      .scroll-fade-overflow__scroll {
+        padding-left: 12px;
+        padding-right: 12px;
+      }
+    }
+
+    .borrower-detail-tabs.borrower-list-tabs {
+      width: max-content;
+      min-width: 100%;
+      gap: 2px;
+      padding-left: 0;
+      padding-right: 0;
+
+      .nav-link {
+        flex-shrink: 0;
+        white-space: nowrap;
+        padding: 8px 14px 11px;
+        font-size: 15px;
+        font-weight: 400;
+        color: #6b7280;
+
+        &.active {
+          color: $dark;
+          font-weight: 600;
+          box-shadow: inset 0 -3px 0 0 $primary-600;
+        }
+      }
+    }
+
+    .borrower-detail-tabs__content--overview,
+    .borrower-detail-tabs__content--canvas {
+      padding: 12px 0 0;
+      background: transparent;
+    }
+  }
+
+  .borrower-detail-page .borrower-overview-details-field--span-mobile {
+    grid-column: 1 / -1;
+  }
+
+  .borrower-detail-page .borrower-overview-details-field--desktop-only {
+    display: none;
+  }
+
+  .borrower-detail-page .borrower-overview-details-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 16px;
+    row-gap: 14px;
+  }
+
+  .borrower-detail-page .detail-section-card-header,
+  .borrower-detail-page .borrower-detail-card-header {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .borrower-detail-page .detail-section-card__content,
+  .borrower-detail-page .borrower-detail-card__content {
+    padding: 14px 16px 16px;
+  }
+}
+
+@media (min-width: 768px) {
+  .borrowers-page__new-label--short {
+    display: none;
+  }
+
+  .borrowers-page__new-label--long {
+    display: inline;
+  }
 }
 
 // Reports — saved list + detail (flat surfaces, matches portfolio tables)

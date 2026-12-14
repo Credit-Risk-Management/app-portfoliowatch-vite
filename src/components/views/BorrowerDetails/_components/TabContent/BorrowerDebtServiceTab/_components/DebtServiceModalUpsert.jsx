@@ -3,12 +3,16 @@ import { $debtServiceHistoryView, $debtServiceHistoryForm } from '@src/signals';
 import { dangerAlert, successAlert } from '@src/components/global/Alert/_helpers/alert.events';
 import UniversalModal from '@src/components/global/UniversalModal';
 import UniversalInput from '@src/components/global/Inputs/UniversalInput';
-import { Row, Col, Form, Button, Card, Alert } from 'react-bootstrap';
+import { Row, Col, Form, Button, Card } from 'react-bootstrap';
+import { PW_FIELD_CONTROL_CLASS, PW_FIELD_SELECT_CLASS } from '@src/consts/uiSurfaces';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faPlus, faTrash } from '@fortawesome/free-solid-svg-icons';
 import { formatCurrency } from '@src/utils/formatCurrency';
 import { $borrower } from '@src/consts/consts';
 import debtServiceHistoryApi from '@src/api/debtServiceHistory.api';
+
+const fieldLabelClass = 'portfolio-field-label';
+const fieldControlClass = PW_FIELD_CONTROL_CLASS;
 
 export default function DebtServiceModalUpsert({ show, onHide }) {
   const { isEditMode, editingRecordId } = $debtServiceHistoryView.value;
@@ -129,7 +133,7 @@ export default function DebtServiceModalUpsert({ show, onHide }) {
       onHide={onHide}
       headerText={isEditMode ? 'Edit Debt Service' : 'Add Debt Service'}
       leftBtnText="Cancel"
-      rightBtnText={isSubmitting ? 'Saving...' : 'Save'}
+      rightBtnText={isSubmitting ? 'Saving…' : 'Save'}
       rightBtnOnClick={handleSubmit}
       rightButtonDisabled={isSubmitting}
       size="xl"
@@ -138,8 +142,9 @@ export default function DebtServiceModalUpsert({ show, onHide }) {
       <Row className="mb-16">
         <Col md={6}>
           <UniversalInput
-            label="As Of Date"
-            labelClassName="text-info-100"
+            label="As of date"
+            labelClassName={fieldLabelClass}
+            controlClassName={fieldControlClass}
             type="date"
             value={asOfDate}
             name="asOfDate"
@@ -151,7 +156,7 @@ export default function DebtServiceModalUpsert({ show, onHide }) {
 
       <div className="mb-16">
         <div className="d-flex justify-content-between align-items-center mb-16">
-          <h5 className="text-info-100 mb-0">Debt Line Items</h5>
+          <h3 className="portfolio-slide-over-form__section-label mb-0">Debt line items</h3>
           <Button
             type="button"
             variant="outline-secondary"
@@ -165,10 +170,13 @@ export default function DebtServiceModalUpsert({ show, onHide }) {
         </div>
 
         {debtLineItems.map((item, index) => (
-          <Card key={index} className="bg-info-800 border-info-600 mb-16">
-            <Card.Body>
+          <Card key={index} className="portfolio-surface-card bg-white border border-light-subtle mb-16 shadow-none">
+            <Card.Body className="p-16">
               <div className="d-flex justify-content-between align-items-center mb-12">
-                <h6 className="text-info-50 mb-0">Debt #{index + 1}</h6>
+                <h4 className="portfolio-slide-over-form__section-label mb-0 text-dark">
+                  Debt #
+                  {index + 1}
+                </h4>
                 <Button
                   variant="outline-danger"
                   size="sm"
@@ -182,23 +190,23 @@ export default function DebtServiceModalUpsert({ show, onHide }) {
               <Row>
                 <Col md={6} className="mb-12">
                   <Form.Group>
-                    <Form.Label className="text-info-100">Creditor Name *</Form.Label>
+                    <Form.Label className={fieldLabelClass}>Creditor Name *</Form.Label>
                     <Form.Control
                       type="text"
                       value={item.creditorName}
                       onChange={(e) => handleDebtItemChange(index, 'creditorName', e.target.value)}
-                      className="bg-info-800 text-info-50 border-info-600"
+                      className={fieldControlClass}
                       placeholder="Bank or lender name"
                     />
                   </Form.Group>
                 </Col>
                 <Col md={6} className="mb-12">
                   <Form.Group>
-                    <Form.Label className="text-info-100">Loan Status *</Form.Label>
+                    <Form.Label className={fieldLabelClass}>Loan Status *</Form.Label>
                     <Form.Select
                       value={item.loanStatus}
                       onChange={(e) => handleDebtItemChange(index, 'loanStatus', e.target.value)}
-                      className="bg-info-800 text-info-50 border-info-600"
+                      className={PW_FIELD_SELECT_CLASS}
                     >
                       <option value="current">Current</option>
                       <option value="delinquent">Delinquent</option>
@@ -210,38 +218,38 @@ export default function DebtServiceModalUpsert({ show, onHide }) {
               <Row>
                 <Col md={4} className="mb-12">
                   <Form.Group>
-                    <Form.Label className="text-info-100">Original Amount Financed</Form.Label>
+                    <Form.Label className={fieldLabelClass}>Original Amount Financed</Form.Label>
                     <Form.Control
                       type="number"
                       step="0.01"
                       value={item.originalAmountFinanced}
                       onChange={(e) => handleDebtItemChange(index, 'originalAmountFinanced', e.target.value)}
-                      className="bg-info-800 text-info-50 border-info-600"
+                      className={fieldControlClass}
                       placeholder="Term loan only"
                     />
                   </Form.Group>
                 </Col>
                 <Col md={4} className="mb-12">
                   <Form.Group>
-                    <Form.Label className="text-info-100">Line of Credit Limit</Form.Label>
+                    <Form.Label className={fieldLabelClass}>Line of Credit Limit</Form.Label>
                     <Form.Control
                       type="number"
                       step="0.01"
                       value={item.lineOfCreditLimit}
                       onChange={(e) => handleDebtItemChange(index, 'lineOfCreditLimit', e.target.value)}
-                      className="bg-info-800 text-info-50 border-info-600"
+                      className={fieldControlClass}
                       placeholder="LOC only"
                     />
                   </Form.Group>
                 </Col>
                 <Col md={4} className="mb-12">
                   <Form.Group>
-                    <Form.Label className="text-info-100">Original Loan Date</Form.Label>
+                    <Form.Label className={fieldLabelClass}>Original Loan Date</Form.Label>
                     <Form.Control
                       type="date"
                       value={item.originalLoanDate}
                       onChange={(e) => handleDebtItemChange(index, 'originalLoanDate', e.target.value)}
-                      className="bg-info-800 text-info-50 border-info-600"
+                      className={fieldControlClass}
                     />
                   </Form.Group>
                 </Col>
@@ -250,38 +258,38 @@ export default function DebtServiceModalUpsert({ show, onHide }) {
               <Row>
                 <Col md={4} className="mb-12">
                   <Form.Group>
-                    <Form.Label className="text-info-100">Current Balance *</Form.Label>
+                    <Form.Label className={fieldLabelClass}>Current Balance *</Form.Label>
                     <Form.Control
                       type="number"
                       step="0.01"
                       value={item.currentBalance}
                       onChange={(e) => handleDebtItemChange(index, 'currentBalance', e.target.value)}
-                      className="bg-info-800 text-info-50 border-info-600"
+                      className={fieldControlClass}
                       placeholder="0.00"
                     />
                   </Form.Group>
                 </Col>
                 <Col md={4} className="mb-12">
                   <Form.Group>
-                    <Form.Label className="text-info-100">Interest Rate (%)</Form.Label>
+                    <Form.Label className={fieldLabelClass}>Interest Rate (%)</Form.Label>
                     <Form.Control
                       type="number"
                       step="0.001"
                       value={item.interestRate}
                       onChange={(e) => handleDebtItemChange(index, 'interestRate', e.target.value)}
-                      className="bg-info-800 text-info-50 border-info-600"
+                      className={fieldControlClass}
                       placeholder="5.250"
                     />
                   </Form.Group>
                 </Col>
                 <Col md={4} className="mb-12">
                   <Form.Group>
-                    <Form.Label className="text-info-100">Maturity Date</Form.Label>
+                    <Form.Label className={fieldLabelClass}>Maturity Date</Form.Label>
                     <Form.Control
                       type="date"
                       value={item.maturityDate}
                       onChange={(e) => handleDebtItemChange(index, 'maturityDate', e.target.value)}
-                      className="bg-info-800 text-info-50 border-info-600"
+                      className={fieldControlClass}
                     />
                   </Form.Group>
                 </Col>
@@ -290,25 +298,25 @@ export default function DebtServiceModalUpsert({ show, onHide }) {
               <Row>
                 <Col md={6} className="mb-12">
                   <Form.Group>
-                    <Form.Label className="text-info-100">Monthly Payment *</Form.Label>
+                    <Form.Label className={fieldLabelClass}>Monthly Payment *</Form.Label>
                     <Form.Control
                       type="number"
                       step="0.01"
                       value={item.monthlyPayment}
                       onChange={(e) => handleDebtItemChange(index, 'monthlyPayment', e.target.value)}
-                      className="bg-info-800 text-info-50 border-info-600"
+                      className={fieldControlClass}
                       placeholder="0.00"
                     />
                   </Form.Group>
                 </Col>
                 <Col md={6} className="mb-12">
                   <Form.Group>
-                    <Form.Label className="text-info-100">Collateral Description</Form.Label>
+                    <Form.Label className={fieldLabelClass}>Collateral Description</Form.Label>
                     <Form.Control
                       type="text"
                       value={item.collateralDescription}
                       onChange={(e) => handleDebtItemChange(index, 'collateralDescription', e.target.value)}
-                      className="bg-info-800 text-info-50 border-info-600"
+                      className={fieldControlClass}
                       placeholder="e.g., Real estate, equipment"
                     />
                   </Form.Group>
@@ -319,24 +327,30 @@ export default function DebtServiceModalUpsert({ show, onHide }) {
         ))}
       </div>
 
-      {/* Totals Display */}
-      <Alert variant="info" className="mb-16">
-        <Row>
+      <div className="portfolio-surface-card bg-white border border-light-subtle shadow-none mb-16 p-16">
+        <Row className="g-12">
           <Col md={6}>
-            <strong>Total Current Balance:</strong> {formatCurrency($debtServiceHistoryForm.value.totalCurrentBalance)}
+            <div className="portfolio-field-label mb-4">Total current balance</div>
+            <div className="portfolio-field-value">
+              {formatCurrency($debtServiceHistoryForm.value.totalCurrentBalance)}
+            </div>
           </Col>
           <Col md={6}>
-            <strong>Total Monthly Payment:</strong> {formatCurrency($debtServiceHistoryForm.value.totalMonthlyPayment)}
+            <div className="portfolio-field-label mb-4">Total monthly payment</div>
+            <div className="portfolio-field-value">
+              {formatCurrency($debtServiceHistoryForm.value.totalMonthlyPayment)}
+            </div>
           </Col>
         </Row>
-      </Alert>
+      </div>
 
       {/* Notes */}
       <Row>
         <Col md={12}>
           <UniversalInput
             label="Notes"
-            labelClassName="text-info-100"
+            labelClassName={fieldLabelClass}
+            controlClassName={fieldControlClass}
             type="text"
             value={notes}
             name="notes"

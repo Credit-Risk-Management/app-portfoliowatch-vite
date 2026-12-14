@@ -16,6 +16,7 @@ import DebtServiceModalUpsert from './_components/DebtServiceModalUpsert';
 import DebtServiceModalView from './_components/DebtServiceModalView';
 import DebtServiceModalDelete from './_components/DebtServiceModalDelete';
 import DebtServiceQuarterlySummary from './_components/DebtServiceQuarterlySummary';
+import BorrowerDebtServiceMobile from './_components/BorrowerDebtServiceMobile';
 import BorrowerTabPanelHeader from '../../BorrowerTabPanelHeader';
 import { BorrowerDetailCardHeaderAction } from '../../BorrowerDetailCard/BorrowerDetailCard';
 import { buildQuarterlyDebtServiceSummary } from './_helpers/debtService.helpers';
@@ -121,14 +122,23 @@ export function BorrowerDebtServiceTab() {
     [$debtServiceHistory.value?.list],
   );
 
-  if ($debtServiceContainerView.value?.isLoading) {
-    return (
-      <div className="borrower-tab-empty text-muted">Loading debt service history…</div>
-    );
-  }
+  const isLoading = $debtServiceContainerView.value?.isLoading;
+  const historyRecords = $debtServiceHistory.value?.list || [];
 
   return (
     <div className="borrower-debt-service-tab">
+      <BorrowerDebtServiceMobile
+        sections={quarterlySummary.sections}
+        historyRecords={historyRecords}
+        isLoading={isLoading}
+      />
+
+      <div className="borrower-debt-service-tab__desktop d-none d-md-block">
+      {isLoading ? (
+        <div className="borrower-tab-empty text-muted">Loading debt service history…</div>
+      ) : null}
+      {!isLoading ? (
+        <>
       <section className="borrower-detail-tab-card borrower-detail-tab-card--flush-table">
         <DebtServiceQuarterlySummary sections={quarterlySummary.sections} />
       </section>
@@ -175,6 +185,9 @@ export function BorrowerDebtServiceTab() {
           </PortfolioTableShell>
         )}
       </section>
+        </>
+      ) : null}
+      </div>
 
       {/* Add/Edit Modal */}
       <DebtServiceModalUpsert

@@ -15,13 +15,15 @@ const BorrowerListTabs = ({
   counts = {},
   setSearchParams,
   onSegmentChange,
+  compactSegments = false,
+  className = '',
 }) => {
   const tabs = [
     { segment: BORROWER_LIST_SEGMENTS.ALL, label: 'All', count: counts.all },
     { segment: BORROWER_LIST_SEGMENTS.ATTENTION, label: 'Needs attention', count: counts.attention },
     { segment: BORROWER_LIST_SEGMENTS.MATURING, label: 'Maturing soon', count: counts.maturing, disabled: true },
     { segment: BORROWER_LIST_SEGMENTS.MISSING_DOCS, label: 'Missing docs', count: counts.missingDocs },
-  ];
+  ].filter((tab) => !(compactSegments && tab.segment === BORROWER_LIST_SEGMENTS.MISSING_DOCS));
 
   const applySegment = (segment) => {
     if (segment === BORROWER_LIST_SEGMENTS.MATURING) return;
@@ -47,7 +49,7 @@ const BorrowerListTabs = ({
   };
 
   return (
-    <Nav variant="tabs" className="borrower-list-tabs flex-nowrap border-0">
+    <Nav variant="tabs" className={`borrower-list-tabs flex-nowrap border-0 ${className}`.trim()}>
       {tabs.map(({ segment, label, count, disabled }) => {
         const isActive = activeSegment === segment;
         return (

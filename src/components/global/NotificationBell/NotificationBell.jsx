@@ -3,7 +3,8 @@ import { Link } from 'react-router-dom';
 import { Offcanvas, Button, Badge } from 'react-bootstrap';
 import { useEffectAsync } from '@fyclabs/tools-fyc-react/utils';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faBell, faXmark } from '@fortawesome/free-solid-svg-icons';
+import { faBell } from '@fortawesome/free-regular-svg-icons';
+import { faXmark } from '@fortawesome/free-solid-svg-icons';
 import { $notifications, $notificationsView } from '@src/signals';
 import { useFycSignalValue } from '@src/utils/useFycSignalValue';
 import NotificationListTabs from '@src/components/views/Notifications/_components/NotificationListTabs';
@@ -16,7 +17,7 @@ import * as helpers from './_helpers/notificationBell.helpers';
 import * as resolvers from './_helpers/notificationBell.resolvers';
 import './NotificationBell.scss';
 
-const NotificationBell = () => {
+const NotificationBell = ({ className = '' }) => {
   const [show, setShow] = useState(false);
   const pollIntervalRef = useRef(null);
 
@@ -58,7 +59,7 @@ const NotificationBell = () => {
       <button
         type="button"
         id="notification-dropdown"
-        className="notification-bell-toggle text-dark p-2 border-0 bg-transparent"
+        className={`notification-bell-toggle text-dark border-0 bg-transparent ${className}`.trim()}
         aria-label="Notifications"
         aria-expanded={show}
         onClick={() => setShow(true)}

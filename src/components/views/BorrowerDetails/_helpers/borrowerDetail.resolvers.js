@@ -15,6 +15,9 @@ import borrowerFinancialDocumentsApi from '@src/api/borrowerFinancialDocuments.a
 import relationshipManagersApi from '@src/api/relationshipManagers.api';
 import loansApi from '@src/api/loans.api';
 import { dangerAlert } from '@src/components/global/Alert/_helpers/alert.events';
+import { auth } from '@src/utils/firebase';
+import { formatUserFacingApiError, shouldSurfaceApiFetchError } from '@src/utils/apiError.utils';
+import { withApiRetry } from '@src/utils/apiRetry.utils';
 import { formatFinancialDocumentType } from '@src/utils/documents.utils';
 import {
   $borrowerDetailView,
@@ -28,17 +31,31 @@ import {
 import { $loanWatchScoreBreakdowns } from '../_components/TabContent/BorrowerLoansTab/_helpers/loanCard.consts';
 import * as submitFinancialsModalConsts from '../_components/SubmitFinancialsModal/_helpers/submitFinancialsModal.consts';
 
-export const fetchBorrowerDetail = async (borrowerId) => {
-  if (!borrowerId) return;
+let borrowerDetailFetchKey = null;
+let borrowerDetailFetchPromise = null;
 
+export const fetchBorrowerDetail = async (borrowerId) => {
+  if (!borrowerId || !auth.currentUser) return;
+
+  if (borrowerDetailFetchPromise && borrowerDetailFetchKey === borrowerId) {
+    return borrowerDetailFetchPromise;
+  }
+
+  borrowerDetailFetchKey = borrowerId;
+  borrowerDetailFetchPromise = (async () => {
   try {
     $borrower.update({ isLoading: true });
 
-    const [borrowerResponse, contactsResponse, managersResponse] = await Promise.all([
+    const existingManagers = $relationshipManagers.value?.list;
+    const managersRequest = Array.isArray(existingManagers) && existingManagers.length > 0
+      ? Promise.resolve({ data: existingManagers })
+      : relationshipManagersApi.getAll();
+
+    const [borrowerResponse, contactsResponse, managersResponse] = await withApiRetry(() => Promise.all([
       borrowersApiBase.getById(borrowerId),
       contactsApi.getByBorrowerId(borrowerId),
-      relationshipManagersApi.getAll(),
-    ]);
+      managersRequest,
+    ]));
 
     let borrowerData = borrowerResponse?.data || borrowerResponse;
 
@@ -80,8 +97,15 @@ export const fetchBorrowerDetail = async (borrowerId) => {
   } catch (error) {
     console.error('Failed to fetch borrower detail:', error);
     $borrower.update({ borrower: null, isLoading: false });
-    dangerAlert(`Failed to fetch borrower detail: ${error?.message || 'Unknown error'}`);
+    if (shouldSurfaceApiFetchError(error)) {
+      dangerAlert(formatUserFacingApiError(error, { context: 'Failed to load borrower' }));
+    }
+  } finally {
+    borrowerDetailFetchPromise = null;
   }
+  })();
+
+  return borrowerDetailFetchPromise;
 };
 
 export const fetchBorrowerDocuments = async (borrowerId) => {

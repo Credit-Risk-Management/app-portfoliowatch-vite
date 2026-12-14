@@ -16,6 +16,7 @@ import {
   buildEbitdaTriggerComparison,
   formatSummaryCurrency,
 } from '../BorrowerDebtServiceTab/_helpers/debtService.helpers';
+import BorrowerTriggersMobile from './BorrowerTriggersMobile';
 
 const BorrowerTriggersTab = (props = {}) => {
   const list = $borrowerFinancials.value?.list || [];
@@ -187,26 +188,44 @@ const BorrowerTriggersTab = (props = {}) => {
 
   if (isLoadingPrevious || $borrowerFinancials.value?.isLoading) {
     return (
-      <div className="text-center py-32">
-        <div className="spinner-border text-primary" role="status">
-          <span className="visually-hidden">Loading...</span>
+      <>
+        <div className="borrower-triggers-mobile borrower-triggers-mobile--loading d-md-none text-center py-32">
+          <div className="spinner-border text-primary" role="status">
+            <span className="visually-hidden">Loading...</span>
+          </div>
+          <p className="text-muted mt-12 mb-0 small">Loading trigger analysis…</p>
         </div>
-        <p className="text-info-200 mt-16">Loading previous financial data...</p>
-      </div>
+        <div className="text-center py-32 d-none d-md-block">
+          <div className="spinner-border text-primary" role="status">
+            <span className="visually-hidden">Loading...</span>
+          </div>
+          <p className="text-info-200 mt-16">Loading previous financial data...</p>
+        </div>
+      </>
     );
   }
 
   if (!previousFinancial) {
     return (
-      <div className="text-center py-32">
-        <Alert variant="info">
-          <h5 className="text-info-900 mb-8">No Previous Data Available</h5>
-          <p className="mb-0">
-            There is no previous period financial data to compare against. This is the first
-            financial submission for this borrower.
-          </p>
-        </Alert>
-      </div>
+      <>
+        <section className="borrower-triggers-mobile d-md-none" aria-label="Trigger analysis">
+          <div className="borrower-triggers-mobile__card p-16 text-center">
+            <h2 className="borrower-triggers-mobile__title mb-8">Trigger analysis</h2>
+            <p className="text-muted mb-0 small">
+              No previous period financial data to compare. This is the first submission for this borrower.
+            </p>
+          </div>
+        </section>
+        <div className="text-center py-32 d-none d-md-block">
+          <Alert variant="info">
+            <h5 className="text-info-900 mb-8">No Previous Data Available</h5>
+            <p className="mb-0">
+              There is no previous period financial data to compare against. This is the first
+              financial submission for this borrower.
+            </p>
+          </Alert>
+        </div>
+      </>
     );
   }
 
@@ -240,16 +259,16 @@ const BorrowerTriggersTab = (props = {}) => {
     </div>
   );
 
-  const triggerTableRows = (() => {
+  const triggerMetrics = (() => {
     const rows = [
       {
         metric: 'Cash',
-        previous: previousCell(formatCurrency(previousFinancial.cash || previousFinancial.liquidity)),
-        current: currentCell(formatCurrency(currentForm.cash || currentForm.liquidity)),
-        change: changeCell(calculateChange(
+        previousText: formatCurrency(previousFinancial.cash || previousFinancial.liquidity),
+        currentText: formatCurrency(currentForm.cash || currentForm.liquidity),
+        change: calculateChange(
           currentForm.cash || currentForm.liquidity,
           previousFinancial.cash || previousFinancial.liquidity,
-        )),
+        ),
       },
     ];
 
@@ -257,29 +276,29 @@ const BorrowerTriggersTab = (props = {}) => {
       if (ebitdaComparison.useDscrComparison) {
         rows.push({
           metric: 'Debt service coverage',
-          previous: previousCell(formatDscrDisplay(ebitdaComparison.previousDscr)),
-          current: currentCell(formatDscrDisplay(ebitdaComparison.currentDscr)),
-          change: changeCell(calculateChange(
+          previousText: formatDscrDisplay(ebitdaComparison.previousDscr),
+          currentText: formatDscrDisplay(ebitdaComparison.currentDscr),
+          change: calculateChange(
             ebitdaComparison.currentDscr,
             ebitdaComparison.previousDscr,
-          )),
+          ),
         });
       } else if (!ebitdaComparison.useQuarterlySections) {
         rows.push({
           metric: 'EBITDA',
-          previous: previousCell(formatCurrency(ebitdaComparison.reportedPrevious)),
-          current: currentCell(formatCurrency(ebitdaComparison.reportedCurrent)),
-          change: changeCell(calculateChange(
+          previousText: formatCurrency(ebitdaComparison.reportedPrevious),
+          currentText: formatCurrency(ebitdaComparison.reportedCurrent),
+          change: calculateChange(
             ebitdaComparison.reportedCurrent,
             ebitdaComparison.reportedPrevious,
-          )),
+          ),
         });
       } else {
         rows.push({
           metric: 'Debt service coverage',
-          previous: previousCell(formatDscrDisplay(previousFinancial.debtService)),
-          current: currentCell(formatDscrDisplay(currentForm.debtService)),
-          change: changeCell(calculateChange(currentForm.debtService, previousFinancial.debtService)),
+          previousText: formatDscrDisplay(previousFinancial.debtService),
+          currentText: formatDscrDisplay(currentForm.debtService),
+          change: calculateChange(currentForm.debtService, previousFinancial.debtService),
         });
       }
     }
@@ -287,41 +306,48 @@ const BorrowerTriggersTab = (props = {}) => {
     rows.push(
       {
         metric: 'Profit margin',
-        previous: previousCell(formatRatioPercentForDisplay(normalizeRatioDecimalToPercent(previousFinancial.profitMargin))),
-        current: currentCell(formatRatioPercentForDisplay(normalizeRatioDecimalToPercent(currentForm.profitMargin))),
-        change: changeCell(calculateChange(
+        previousText: formatRatioPercentForDisplay(normalizeRatioDecimalToPercent(previousFinancial.profitMargin)),
+        currentText: formatRatioPercentForDisplay(normalizeRatioDecimalToPercent(currentForm.profitMargin)),
+        change: calculateChange(
           normalizeRatioDecimalToPercent(currentForm.profitMargin),
           normalizeRatioDecimalToPercent(previousFinancial.profitMargin),
-        )),
+        ),
       },
       {
         metric: 'Inventory',
-        previous: previousCell(formatCurrency(previousFinancial.inventory)),
-        current: currentCell(formatCurrency(currentForm.inventory)),
-        change: changeCell(calculateChange(currentForm.inventory, previousFinancial.inventory)),
+        previousText: formatCurrency(previousFinancial.inventory),
+        currentText: formatCurrency(currentForm.inventory),
+        change: calculateChange(currentForm.inventory, previousFinancial.inventory),
       },
       {
         metric: 'Accounts receivable',
-        previous: previousCell(formatCurrency(previousFinancial.accountsReceivable)),
-        current: currentCell(formatCurrency(currentForm.accountsReceivable)),
-        change: changeCell(calculateChange(
+        previousText: formatCurrency(previousFinancial.accountsReceivable),
+        currentText: formatCurrency(currentForm.accountsReceivable),
+        change: calculateChange(
           currentForm.accountsReceivable,
           previousFinancial.accountsReceivable,
-        )),
+        ),
       },
       {
         metric: 'Accounts payable',
-        previous: previousCell(formatCurrency(previousFinancial.accountsPayable)),
-        current: currentCell(formatCurrency(currentForm.accountsPayable)),
-        change: changeCell(calculateChange(
+        previousText: formatCurrency(previousFinancial.accountsPayable),
+        currentText: formatCurrency(currentForm.accountsPayable),
+        change: calculateChange(
           currentForm.accountsPayable,
           previousFinancial.accountsPayable,
-        )),
+        ),
       },
     );
 
     return rows;
   })();
+
+  const triggerTableRows = triggerMetrics.map((row) => ({
+    metric: row.metric,
+    previous: previousCell(row.previousText),
+    current: currentCell(row.currentText),
+    change: changeCell(row.change),
+  }));
 
   const TRIGGER_TABLE_COLGROUP = (
     <colgroup>
@@ -337,41 +363,60 @@ const BorrowerTriggersTab = (props = {}) => {
     { key: 'change', value: 'Change', align: 'end' },
   ];
 
+  const periodMismatchMessage = isPeriodComparisonMismatched ? (
+    <>
+      <div className="fw-600">Default indicator: period mismatch detected</div>
+      <div className="small mt-4">
+        Comparison period appears inconsistent (
+        {formatPeriodDate(previousFinancial?.asOfDate)}
+        {' '}
+        vs
+        {' '}
+        {formatPeriodDate(currentForm?.asOfDate)}
+        ). Trigger trend analysis may be unreliable.
+      </div>
+    </>
+  ) : null;
+
   if (!isModalContext) {
     return (
-      <section className="borrower-detail-tab-card borrower-detail-tab-card--flush-table borrower-triggers-tab">
-        <div className="borrower-tab-panel-header borrower-triggers-tab__header">
-          <div className="borrower-triggers-tab__header-text">
-            <h2 className="borrower-tab-panel-header__title">Trigger analysis</h2>
-            <p className="borrower-triggers-tab__subtitle">Change from previous period</p>
-          </div>
-          <hr className="borrower-tab-panel-header__divider" aria-hidden />
-        </div>
-        {isPeriodComparisonMismatched && (
-          <Alert variant="warning" className="mb-16">
-            <div className="fw-600">Default indicator: period mismatch detected</div>
-            <div className="small mt-4">
-              Comparison period appears inconsistent ({formatPeriodDate(previousFinancial?.asOfDate)} vs {formatPeriodDate(currentForm?.asOfDate)}).
-              Trigger trend analysis may be unreliable.
+      <>
+        <BorrowerTriggersMobile
+          metrics={triggerMetrics}
+          periodMismatch={isPeriodComparisonMismatched}
+          mismatchMessage={periodMismatchMessage}
+        />
+
+        <section className="borrower-detail-tab-card borrower-detail-tab-card--flush-table borrower-triggers-tab d-none d-md-block">
+          <div className="borrower-tab-panel-header borrower-triggers-tab__header">
+            <div className="borrower-triggers-tab__header-text">
+              <h2 className="borrower-tab-panel-header__title">Trigger analysis</h2>
+              <p className="borrower-triggers-tab__subtitle">Change from previous period</p>
             </div>
-          </Alert>
-        )}
-        <PortfolioTableShell
-          flush
-          className="borrower-detail-triggers-table borrower-triggers-table-shell"
-        >
-          <SignalTable
-            embedded
-            responsive={false}
-            paginationTone="light"
-            hasPagination={false}
-            colgroup={TRIGGER_TABLE_COLGROUP}
-            headers={triggerTableHeaders}
-            rows={triggerTableRows}
-            rowCursor="default"
-          />
-        </PortfolioTableShell>
-      </section>
+            <hr className="borrower-tab-panel-header__divider" aria-hidden />
+          </div>
+          {isPeriodComparisonMismatched && (
+            <Alert variant="warning" className="mb-16">
+              {periodMismatchMessage}
+            </Alert>
+          )}
+          <PortfolioTableShell
+            flush
+            className="borrower-detail-triggers-table borrower-triggers-table-shell"
+          >
+            <SignalTable
+              embedded
+              responsive={false}
+              paginationTone="light"
+              hasPagination={false}
+              colgroup={TRIGGER_TABLE_COLGROUP}
+              headers={triggerTableHeaders}
+              rows={triggerTableRows}
+              rowCursor="default"
+            />
+          </PortfolioTableShell>
+        </section>
+      </>
     );
   }
 

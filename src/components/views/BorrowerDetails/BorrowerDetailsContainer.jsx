@@ -32,6 +32,7 @@ import EditBorrowerDetailModal from './_components/EditBorrowerDetailModal';
 import AddEditGuarantorModal from './_components/TabContent/BorrowerGuarantorsTab/_components/AddEditGuarantorModal';
 import BorrowerSnapshotPanel from './_components/BorrowerSnapshotPanel';
 import { useFycSignalValue } from '@src/utils/useFycSignalValue';
+import BorrowerDetailTabBar from './_components/BorrowerDetailTabBar';
 
 const tabs = [
   {
@@ -88,16 +89,16 @@ export function BorrowerDetailsContainer() {
   const isOverview = activeKey === 'overview';
   return (
     <Loadable signal={$borrower} template="fullscreen">
-      <Container fluid className="portfolio-page portfolio-page--detail px-16 px-md-24 pb-16 pb-md-24">
+      <Container fluid className="portfolio-page portfolio-page--detail borrower-detail-page px-16 px-md-24 pb-16 pb-md-24">
         <BorrowerDetailPageHeader borrowerId={borrowerId} />
         <BorrowerSnapshotPanel />
 
         <div
-          className="borrower-detail-workspace borrower-detail-workspace--overview"
+          className="borrower-detail-workspace borrower-detail-workspace--overview borrower-detail-workspace--mobile-tabs"
         >
-          <div className="borrower-detail-tabs-bar">
+          <BorrowerDetailTabBar>
             <BorrowerDetailTabs navItems={tabs} />
-          </div>
+          </BorrowerDetailTabBar>
           {isOverview ? (
             <div className="borrower-detail-tabs__content borrower-detail-tabs__content--overview">
               <SignalSideNavContent

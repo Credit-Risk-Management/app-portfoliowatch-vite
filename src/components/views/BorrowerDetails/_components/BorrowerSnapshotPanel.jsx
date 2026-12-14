@@ -5,6 +5,7 @@ import {
   buildBorrowerSnapshotModel,
   getRiskSegmentTone,
 } from '../_helpers/borrowerSnapshot.helpers';
+import BorrowerSnapshotMobile from './BorrowerSnapshotMobile';
 
 const RISK_RATING_SEGMENTS = 5;
 
@@ -79,7 +80,10 @@ const BorrowerSnapshotPanel = () => {
   const complianceWarn = model.compliance.meta.toLowerCase().includes('due');
 
   return (
-    <div className="portfolio-kpi-grid portfolio-kpi-grid--cols-5 mb-8">
+    <>
+    <BorrowerSnapshotMobile />
+    <div className="d-none d-md-block mb-8">
+    <div className="portfolio-kpi-grid portfolio-kpi-grid--cols-5">
       <div className="portfolio-kpi-grid__item">
         <MetricCard
           layout="portfolio"
@@ -171,6 +175,8 @@ const BorrowerSnapshotPanel = () => {
         />
       </div>
     </div>
+    </div>
+    </>
   );
 };
 
