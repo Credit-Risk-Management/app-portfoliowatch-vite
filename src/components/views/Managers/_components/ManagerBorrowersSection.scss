@@ -2,33 +2,109 @@
 
 $manager-detail-name: #151517;
 $manager-detail-link: #6b4fc2;
+$manager-detail-list-divider: #f0eeea;
+
+.manager-borrowers-section {
+  .detail-section-card-header__title {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+}
+
+.manager-borrowers-section__row-btn {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid $primary-700;
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+}
 
 .manager-borrowers-section__name {
   font-size: 14px;
   font-weight: 400;
   line-height: 1.4;
-  color: $manager-detail-name !important;
-  text-decoration: none !important;
-  cursor: pointer;
+  color: $manager-detail-name;
+}
 
-  &:hover {
-    color: $manager-detail-link !important;
-    text-decoration: underline !important;
-  }
-
-  &:focus-visible {
-    outline: 2px solid $primary-700;
-    outline-offset: 2px;
-    border-radius: 2px;
-  }
+.manager-borrowers-section__trailing {
+  align-items: center;
+  flex-shrink: 0;
 }
 
 .manager-borrowers-section__footer {
   margin-top: auto;
-  padding-top: 12px;
-  border-top: 1px solid #f0eeea;
+  padding: 12px 20px 0;
+  border-top: 1px solid $manager-detail-list-divider;
   font-size: 12px;
   font-weight: 400;
   line-height: 1.35;
   color: $dark-400;
+}
+
+@media (max-width: 767.98px) {
+  .manager-borrowers-section__content {
+    padding: 0 !important;
+  }
+
+  .manager-borrowers-section__content .text-muted {
+    padding: 14px 16px 16px;
+  }
+
+  .manager-borrowers-section__list {
+    margin: 0;
+  }
+
+  .manager-borrowers-section__row {
+    padding: 0 !important;
+    border-bottom-color: $manager-detail-list-divider;
+
+    &:nth-child(n + 6) {
+      display: none;
+    }
+  }
+
+  .manager-borrowers-section__row-btn {
+    flex: 1 1 auto;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    padding: 14px 16px;
+  }
+
+  .manager-borrowers-section__name {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: 15px;
+    line-height: 1.35;
+  }
+
+  .manager-borrowers-section__chevron {
+    flex-shrink: 0;
+    font-size: 12px;
+    color: $dark-300;
+  }
+}
+
+@media (min-width: 768px) {
+  .manager-borrowers-section__name {
+    &:hover {
+      color: $manager-detail-link !important;
+      text-decoration: underline;
+    }
+  }
+
+  .manager-borrowers-section__row-btn {
+    max-width: 100%;
+  }
 }

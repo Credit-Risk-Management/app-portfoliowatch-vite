@@ -12,7 +12,7 @@ import {
 import ContextMenu from '@src/components/global/ContextMenu';
 import BorrowerDocsCell from './_components/BorrowerDocsCell';
 import BorrowerListTabs, { BORROWER_LIST_SEGMENTS } from './_components/BorrowerListTabs';
-import { $borrowersView, $borrowersFilter, $borrowers, $relationshipManagers } from '@src/signals';
+import { $borrowersView, $borrowersFilter, $borrowers, $relationshipManagers, $global } from '@src/signals';
 import { formatCurrency } from '@src/utils/formatCurrency';
 import { borrowersFilterToUrlParams } from '@src/utils/tableFilterUrlParams';
 import { PAGE_LIMIT_OPTIONS } from '@src/consts/consts';
@@ -21,6 +21,7 @@ import {
   resolveBorrowersPageLimit,
 } from './_helpers/borrowers.consts';
 import { useRef, useState } from 'react';
+import { useFycSignalValue } from '@src/utils/useFycSignalValue';
 import { borrowersSearchGetAll } from '@src/api/borrowers.api';
 import * as consts from './_helpers/borrowers.consts';
 import * as resolvers from './_helpers/borrowers.resolvers';
@@ -47,8 +48,11 @@ const Borrowers = () => {
     missingDocs: 0,
     maturing: null,
   });
+  const { isSignedIn } = useFycSignalValue($global);
 
   useEffectAsync(async () => {
+    if (!isSignedIn) return;
+
     const q = searchParams.toString();
 
     if (!q) {
@@ -100,9 +104,11 @@ const Borrowers = () => {
     await resolvers.fetchAndSetBorrowerData();
     await resolvers.loadReferenceData();
     isInitialMount.current = false;
-  }, []);
+  }, [isSignedIn]);
 
   useEffectAsync(async () => {
+    if (!isSignedIn) return;
+
     try {
       const [allRes, missingRes, attentionRes] = await Promise.all([
         borrowersSearchGetAll({ page: 1, limit: 1 }),
@@ -132,7 +138,7 @@ const Borrowers = () => {
         all: $borrowers.value.totalCount ?? 0,
       }));
     }
-  }, [$borrowers.value.totalCount]);
+  }, [isSignedIn, $borrowers.value.totalCount]);
 
   useEffectAsync(async () => {
     if (isInitialMount.current) return;

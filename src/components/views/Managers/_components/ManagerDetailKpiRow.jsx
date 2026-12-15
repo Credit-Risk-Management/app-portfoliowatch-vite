@@ -9,7 +9,7 @@ const ManagerDetailKpi = ({ label, value }) => (
 );
 
 const ManagerDetailKpiRow = ({ metrics }) => (
-  <Row className="manager-detail-kpi-row manager-detail-card-gutter">
+  <Row className="manager-detail-kpi-row manager-detail-card-gutter d-none d-md-flex">
     <Col xs={12} md={4}>
       <ManagerDetailKpi
         label="Portfolio value"

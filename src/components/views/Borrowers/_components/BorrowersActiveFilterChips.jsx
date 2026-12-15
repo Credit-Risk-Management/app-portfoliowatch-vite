@@ -12,7 +12,7 @@ const BorrowersActiveFilterChips = ({ setSearchParams, relationshipManagersList 
   }
 
   return (
-    <div className="borrower-filter-chips d-flex flex-wrap align-items-center gap-8 pb-10">
+    <div className="borrower-filter-chips d-flex flex-wrap align-items-center">
       {chips.map((chip) => (
         <button
           key={chip.id}

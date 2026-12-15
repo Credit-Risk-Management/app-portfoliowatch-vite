@@ -1,17 +1,18 @@
 /* eslint-disable react/no-danger */
 import { useEffect } from 'react';
-import { useParams, Link } from 'react-router-dom';
-import { Container, Breadcrumb } from 'react-bootstrap';
+import { useParams } from 'react-router-dom';
+import { Container } from 'react-bootstrap';
 import { $loan } from '@src/consts/consts';
-import Loadable from '@src/components/global/Loadable';
 import SignalSideNavContent from '@src/components/global/SignalSideNav/SignalSideNavContent';
 import { useEffectAsync } from '@fyclabs/tools-fyc-react/utils';
+import BorrowerDetailTabBar from '@src/components/views/BorrowerDetails/_components/BorrowerDetailTabBar';
 import LoanDetailPageHeader from './_components/LoanDetailPageHeader';
 import LoanSnapshotPanel from './_components/LoanSnapshotPanel';
 import LoanDetailTabs from './_components/LoanDetailTabs';
 import SubmitCollateralModal from './_components/SubmitCollateralModal';
 import AddCreditMemoModal from './_components/AddCreditMemoModal';
 import EditLoanModal from './_components/EditLoanModal';
+import Loader from '@src/components/global/Loader';
 import {
   LoanOverviewTab,
   LoanCovenantsTab,
@@ -28,10 +29,10 @@ import { useFycSignalValue } from '@src/utils/useFycSignalValue';
 
 const LoanDetail = () => {
   const { loanId } = useParams();
+  const { loan, isLoading } = useFycSignalValue($loan);
   const loanDetailView = useFycSignalValue($loanDetailView);
   const loanDetailRefreshKey = loanDetailView.refreshKey;
   const isOverview = loanDetailView?.activeKey === 'overview';
-
   const tabs = [
     { key: 'overview', title: 'Overview', component: <LoanOverviewTab /> },
     { key: 'covenants', title: 'Covenants', component: <LoanCovenantsTab /> },
@@ -56,46 +57,48 @@ const LoanDetail = () => {
     }
   }, [loanId, loanDetailRefreshKey]);
 
-  if (!$loan.value?.loan && !$loan.value?.isLoading) {
+  if (!loan && !isLoading) {
     return (
       <Container fluid className="portfolio-page portfolio-page--detail px-16 px-md-24 pb-16 pb-md-24">
-        <Breadcrumb className="borrower-detail-breadcrumb mb-16">
-          <Breadcrumb.Item linkAs={Link} linkProps={{ to: '/loans' }}>
-            Loans
-          </Breadcrumb.Item>
-          <Breadcrumb.Item active>Not found</Breadcrumb.Item>
-        </Breadcrumb>
-        <h1 className="borrower-detail-header__name text-dark">Loan not found</h1>
+        <LoanDetailPageHeader loanId={loanId} />
+        <h1 className="borrower-detail-header__name text-dark mt-16">Loan not found</h1>
       </Container>
     );
   }
 
   return (
-    <Loadable signal={$loan} template="fullscreen">
-      <Container fluid className="portfolio-page portfolio-page--detail px-16 px-md-24 pb-16 pb-md-24">
-        <LoanDetailPageHeader />
-        <LoanSnapshotPanel />
+    <Container fluid className="portfolio-page portfolio-page--detail loan-detail-page px-16 px-md-24 pb-16 pb-md-24">
+      <LoanDetailPageHeader loanId={loanId} />
 
-        <div className="borrower-detail-workspace borrower-detail-workspace--overview">
-          <div className="borrower-detail-tabs-bar">
-            <LoanDetailTabs navItems={tabs} />
+      {isLoading && !loan ? (
+        <Loader message="Loading loan…" className="py-32 text-center" />
+      ) : null}
+
+      {loan ? (
+        <>
+          <LoanSnapshotPanel />
+
+          <div className="borrower-detail-workspace borrower-detail-workspace--overview borrower-detail-workspace--mobile-tabs">
+            <BorrowerDetailTabBar>
+              <LoanDetailTabs navItems={tabs} />
+            </BorrowerDetailTabBar>
+            {isOverview ? (
+              <div className="borrower-detail-tabs__content borrower-detail-tabs__content--overview">
+                <SignalSideNavContent $view={$loanDetailView} navItems={tabs} />
+              </div>
+            ) : (
+              <div className="borrower-detail-tabs__content borrower-detail-tabs__content--canvas">
+                <SignalSideNavContent $view={$loanDetailView} navItems={tabs} />
+              </div>
+            )}
           </div>
-          {isOverview ? (
-            <div className="borrower-detail-tabs__content borrower-detail-tabs__content--overview">
-              <SignalSideNavContent $view={$loanDetailView} navItems={tabs} />
-            </div>
-          ) : (
-            <div className="borrower-detail-tabs__content borrower-detail-tabs__content--canvas">
-              <SignalSideNavContent $view={$loanDetailView} navItems={tabs} />
-            </div>
-          )}
-        </div>
+        </>
+      ) : null}
 
-        <SubmitCollateralModal />
-        <AddCreditMemoModal />
-        <EditLoanModal />
-      </Container>
-    </Loadable>
+      <SubmitCollateralModal />
+      <AddCreditMemoModal />
+      <EditLoanModal />
+    </Container>
   );
 };
 

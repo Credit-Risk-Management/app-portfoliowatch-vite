@@ -12,6 +12,10 @@ import {
   draftFromLoansFilter,
 } from '../_helpers/loansFilterUi.helpers';
 import * as loansConsts from '../_helpers/loans.consts';
+import {
+  filterSelectMenuPosition,
+  useFilterSelectMenuPortalTarget,
+} from '@src/components/global/Inputs/_helpers/filterSelectMenuPortal';
 
 const toggleDraftCompliance = (draft, filterKey, value) => {
   const current = draft?.[filterKey];
@@ -21,6 +25,8 @@ const toggleDraftCompliance = (draft, filterKey, value) => {
 const LoansFilterPopover = () => {
   const [show, setShow] = useState(false);
   const [draft, setDraft] = useState(() => draftFromLoansFilter($loansFilter.value));
+  const selectMenuPortalTarget = useFilterSelectMenuPortalTarget();
+  const selectMenuPosition = filterSelectMenuPosition(selectMenuPortalTarget);
 
   const activeCount = countLoansFacetFilters($loansFilter.value);
   const managerOptions = getRelationshipManagerOptions(
@@ -57,7 +63,11 @@ const LoansFilterPopover = () => {
   };
 
   const popover = (
-    <Popover id="loans-filter-popover" className="borrowers-filter-popover shadow-sm">
+    <Popover
+      id="loans-filter-popover"
+      className="borrowers-filter-popover shadow-sm"
+      onMouseDown={(event) => event.stopPropagation()}
+    >
       <Popover.Body className="p-16">
         <div className="mb-12">
           <div className="small fw-semibold text-dark mb-6">Interest type</div>
@@ -71,8 +81,8 @@ const LoansFilterPopover = () => {
             styles={reactSelectStyles}
             className={PW_FIELD_SELECT_CLASS}
             isSearchable={false}
-            menuPortalTarget={document.body}
-            menuPosition="fixed"
+            menuPortalTarget={selectMenuPortalTarget}
+            menuPosition={selectMenuPosition}
           />
         </div>
         <div className="mb-12">
@@ -88,8 +98,8 @@ const LoansFilterPopover = () => {
             styles={reactSelectStyles}
             className={PW_FIELD_SELECT_CLASS}
             isSearchable={false}
-            menuPortalTarget={document.body}
-            menuPosition="fixed"
+            menuPortalTarget={selectMenuPortalTarget}
+            menuPosition={selectMenuPosition}
           />
         </div>
         <div className="mb-12">
@@ -106,8 +116,8 @@ const LoansFilterPopover = () => {
             styles={reactSelectStyles}
             className={PW_FIELD_SELECT_CLASS}
             isSearchable
-            menuPortalTarget={document.body}
-            menuPosition="fixed"
+            menuPortalTarget={selectMenuPortalTarget}
+            menuPosition={selectMenuPosition}
           />
         </div>
         <div className="mb-16">
@@ -152,7 +162,7 @@ const LoansFilterPopover = () => {
         if (next) openPopover();
         else setShow(false);
       }}
-      rootClose
+      rootClose={false}
       overlay={popover}
     >
       <Button

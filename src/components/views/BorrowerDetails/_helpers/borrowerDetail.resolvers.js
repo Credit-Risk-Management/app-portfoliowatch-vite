@@ -16,6 +16,8 @@ import relationshipManagersApi from '@src/api/relationshipManagers.api';
 import loansApi from '@src/api/loans.api';
 import { dangerAlert } from '@src/components/global/Alert/_helpers/alert.events';
 import { auth } from '@src/utils/firebase';
+import { $global } from '@src/signals';
+import { waitForAuthCurrentUser } from '@src/utils/auth.utils';
 import { formatUserFacingApiError, shouldSurfaceApiFetchError } from '@src/utils/apiError.utils';
 import { withApiRetry } from '@src/utils/apiRetry.utils';
 import { formatFinancialDocumentType } from '@src/utils/documents.utils';
@@ -35,7 +37,7 @@ let borrowerDetailFetchKey = null;
 let borrowerDetailFetchPromise = null;
 
 export const fetchBorrowerDetail = async (borrowerId) => {
-  if (!borrowerId || !auth.currentUser) return;
+  if (!borrowerId) return;
 
   if (borrowerDetailFetchPromise && borrowerDetailFetchKey === borrowerId) {
     return borrowerDetailFetchPromise;
@@ -45,6 +47,19 @@ export const fetchBorrowerDetail = async (borrowerId) => {
   borrowerDetailFetchPromise = (async () => {
   try {
     $borrower.update({ isLoading: true });
+
+    if (!auth.currentUser) {
+      if (!$global.value.isSignedIn) {
+        $borrower.update({ isLoading: false });
+        return;
+      }
+      try {
+        await waitForAuthCurrentUser();
+      } catch {
+        $borrower.update({ isLoading: false });
+        return;
+      }
+    }
 
     const existingManagers = $relationshipManagers.value?.list;
     const managersRequest = Array.isArray(existingManagers) && existingManagers.length > 0

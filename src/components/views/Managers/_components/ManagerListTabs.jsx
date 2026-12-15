@@ -3,7 +3,7 @@ import { $relationshipManagersFilter } from '@src/signals';
 import { MANAGER_LIST_SEGMENTS } from '../_helpers/managers.consts';
 import { applyManagersListView } from '../_helpers/managers.resolvers';
 
-const ManagerListTabs = ({ activeSegment, counts = {} }) => {
+const ManagerListTabs = ({ activeSegment, counts = {}, className = '' }) => {
   const tabs = [
     { segment: MANAGER_LIST_SEGMENTS.ACTIVE, label: 'Active', count: counts.active },
     { segment: MANAGER_LIST_SEGMENTS.INACTIVE, label: 'Inactive', count: counts.inactive },
@@ -16,7 +16,7 @@ const ManagerListTabs = ({ activeSegment, counts = {} }) => {
   };
 
   return (
-    <Nav variant="tabs" className="borrower-list-tabs flex-nowrap border-0">
+    <Nav variant="tabs" className={`borrower-list-tabs flex-nowrap border-0 ${className}`.trim()}>
       {tabs.map(({ segment, label, count }) => {
         const isActive = activeSegment === segment;
         return (

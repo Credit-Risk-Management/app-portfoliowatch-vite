@@ -1,31 +1,38 @@
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faChevronLeft, faEllipsisVertical } from '@fortawesome/free-solid-svg-icons';
 import { Dropdown } from 'react-bootstrap';
 import { $borrower } from '@src/consts/consts';
 import { $borrowerDetailView } from '../_helpers/borrowerDetail.consts';
-import { resetBorrowerRouteState } from '../_helpers/borrowerDetail.resolvers';
 import { handleGenerateAnnualReview } from '../_helpers/borrowerDetail.events';
 
-const BorrowerDetailMobileSubnav = ({ borrowersListHref, borrowerId }) => {
-  const navigate = useNavigate();
+const BorrowerDetailMobileSubnav = ({ borrowerId, navContext, onNavigateBack }) => {
   const borrower = $borrower.value?.borrower;
 
-  const handleBack = (event) => {
-    event.preventDefault();
-    resetBorrowerRouteState();
-    navigate(borrowersListHref, { replace: true });
-  };
+  const {
+    backHref,
+    mobileBackLabel,
+    borrowersListHref,
+    variant,
+    managerHref,
+    managerName,
+    loanBackState,
+  } = navContext;
+
+  const backState = variant === 'managerLoan' ? loanBackState : undefined;
 
   return (
     <header className="borrower-detail-mobile-subnav d-md-none" aria-label="Borrower detail">
       <Link
-        to={borrowersListHref}
+        to={backHref}
+        state={backState}
         className="borrower-detail-mobile-subnav__back"
-        onClick={handleBack}
+        onClick={(event) => onNavigateBack(event, backHref, backState)}
       >
         <FontAwesomeIcon icon={faChevronLeft} className="borrower-detail-mobile-subnav__back-icon" />
-        <span>Borrowers</span>
+        <span className="borrower-detail-mobile-subnav__back-label text-truncate">
+          {mobileBackLabel}
+        </span>
       </Link>
       <Dropdown align="end" className="borrower-detail-mobile-subnav__menu">
         <Dropdown.Toggle
@@ -48,7 +55,33 @@ const BorrowerDetailMobileSubnav = ({ borrowersListHref, borrowerId }) => {
             Annual review
           </Dropdown.Item>
           <Dropdown.Divider />
-          <Dropdown.Item as={Link} to={borrowersListHref} onClick={handleBack}>
+          {variant === 'manager' && managerHref ? (
+            <Dropdown.Item
+              as={Link}
+              to={managerHref}
+              onClick={(event) => onNavigateBack(event, managerHref)}
+            >
+              Back to
+              {' '}
+              {managerName}
+            </Dropdown.Item>
+          ) : null}
+          {variant === 'managerLoan' && managerHref ? (
+            <Dropdown.Item
+              as={Link}
+              to={managerHref}
+              onClick={(event) => onNavigateBack(event, managerHref)}
+            >
+              Back to
+              {' '}
+              {managerName}
+            </Dropdown.Item>
+          ) : null}
+          <Dropdown.Item
+            as={Link}
+            to={borrowersListHref}
+            onClick={(event) => onNavigateBack(event, borrowersListHref)}
+          >
             All borrowers
           </Dropdown.Item>
         </Dropdown.Menu>

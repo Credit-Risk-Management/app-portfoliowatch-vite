@@ -31,13 +31,29 @@
 .mention-input {
   width: 100%;
 
-  .mention-input__highlighter {
-    color: $dark !important;
+  .mention-input__control {
+    position: relative;
+    min-height: 80px;
+    box-sizing: border-box;
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 1.5;
   }
 
-  textarea {
+  .mention-input__highlighter {
+    color: $dark !important;
+    box-sizing: border-box;
+    min-height: 80px;
+    overflow: hidden;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  textarea,
+  .mention-input__input {
     width: 100%;
     min-height: 80px;
+    box-sizing: border-box;
     font-family: inherit;
     font-size: 14px;
     line-height: 1.5;

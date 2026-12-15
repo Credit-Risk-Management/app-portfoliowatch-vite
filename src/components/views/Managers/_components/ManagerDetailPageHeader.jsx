@@ -4,6 +4,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faEdit } from '@fortawesome/free-solid-svg-icons';
 import { formatManagerPositionLabel, getManagerInitials } from '../_helpers/managers.helpers';
 import { buildManagerBorrowersUrl } from '../_helpers/managerDetail.events';
+import ManagerDetailMobileSubnav from './ManagerDetailMobileSubnav';
 
 const ManagerDetailPageHeader = ({ manager, onEditClick }) => {
   const navigate = useNavigate();
@@ -17,8 +18,10 @@ const ManagerDetailPageHeader = ({ manager, onEditClick }) => {
   const isActive = manager.isActive !== undefined ? manager.isActive : manager.is_active;
 
   return (
-    <div className="manager-detail-header mb-16">
-      <Breadcrumb className="borrower-detail-breadcrumb mb-12">
+    <div className="manager-detail-header borrower-detail-header mb-16">
+      <ManagerDetailMobileSubnav />
+
+      <Breadcrumb className="borrower-detail-breadcrumb mb-12 d-none d-md-flex">
         <Breadcrumb.Item linkAs={Link} linkProps={{ to: '/relationship-managers' }}>
           Managers
         </Breadcrumb.Item>
@@ -51,7 +54,7 @@ const ManagerDetailPageHeader = ({ manager, onEditClick }) => {
           </div>
         </div>
 
-        <div className="borrower-detail-actions">
+        <div className="borrower-detail-actions d-none d-md-flex">
           <Button
             type="button"
             variant="light"
@@ -70,6 +73,25 @@ const ManagerDetailPageHeader = ({ manager, onEditClick }) => {
             View borrowers
           </Button>
         </div>
+      </div>
+
+      <div className="borrower-detail-actions borrower-detail-actions--split manager-detail-header__mobile-actions d-md-none">
+        <Button
+          type="button"
+          variant="light"
+          className="pw-btn pw-btn--secondary"
+          onClick={onEditClick}
+        >
+          Edit manager
+        </Button>
+        <Button
+          type="button"
+          variant="primary"
+          className="pw-btn pw-btn--primary"
+          onClick={() => navigate(buildManagerBorrowersUrl())}
+        >
+          View borrowers
+        </Button>
       </div>
     </div>
   );

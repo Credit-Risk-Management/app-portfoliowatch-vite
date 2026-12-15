@@ -22,8 +22,8 @@ const industryHealthTone = (score) => {
   return 'danger';
 };
 
-const IndustryMetric = ({ label, children, chart = null }) => (
-  <div className="loan-industry-metrics__cell">
+const IndustryMetric = ({ label, children, chart = null, className = '' }) => (
+  <div className={`loan-industry-metrics__cell ${className}`.trim()}>
     <div className="loan-industry-metrics__label">{label}</div>
     <div className="loan-industry-metrics__value">{children}</div>
     {chart}
@@ -47,12 +47,11 @@ const LoanIndustryTab = () => {
 
   const reportParagraphs = splitIndustryReportParagraphs(loan?.borrower?.industryHealthReport);
 
-  const generateAction = (
+  const generateButton = (
     <Button
       type="button"
       variant="outline-secondary"
       className="pw-btn pw-btn--secondary loan-industry-card__generate-btn"
-      size="sm"
       onClick={handleGenerateIndustryReport}
       disabled={$industryReportGenerating.value}
     >
@@ -72,10 +71,10 @@ const LoanIndustryTab = () => {
       title="Industry analysis"
       className="loan-industry-card"
       contentClassName="p-0"
-      action={generateAction}
     >
       <div className="loan-industry-metrics">
         <IndustryMetric
+          className="loan-industry-metrics__health"
           label="Industry health score"
           chart={(
             <div className="loan-industry-health-bar" aria-hidden>
@@ -90,19 +89,26 @@ const LoanIndustryTab = () => {
             ? `${healthScoreNum} / 100`
             : '—'}
         </IndustryMetric>
-        <IndustryMetric label="Industry">
-          <span className="loan-industry-metrics__text-value">
-            {formatLoanDetailDash(industryDisplay)}
-          </span>
-        </IndustryMetric>
-        <IndustryMetric label="NAICS code">
-          <span className="loan-industry-metrics__text-value">
-            {formatLoanDetailDash(loan?.naicsCode)}
-          </span>
-        </IndustryMetric>
+        <div className="loan-industry-metrics__pair">
+          <IndustryMetric label="Industry">
+            <span className="loan-industry-metrics__text-value">
+              {formatLoanDetailDash(industryDisplay)}
+            </span>
+          </IndustryMetric>
+          <IndustryMetric label="NAICS code">
+            <span className="loan-industry-metrics__text-value">
+              {formatLoanDetailDash(loan?.naicsCode)}
+            </span>
+          </IndustryMetric>
+        </div>
+      </div>
+
+      <div className="loan-industry-generate-row">
+        {generateButton}
       </div>
 
       <div className="loan-industry-report-body">
+        <h3 className="loan-industry-report-body__title">Analysis</h3>
         {reportParagraphs.length > 0 ? (
           reportParagraphs.map((paragraph) => (
             <p

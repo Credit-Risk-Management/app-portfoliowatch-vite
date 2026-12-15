@@ -16,6 +16,9 @@ import {
   $relationshipManagersView,
 } from '@src/signals';
 import ManagerListTabs from './_components/ManagerListTabs';
+import ManagersMobilePageHeader from './_components/ManagersMobilePageHeader';
+import ManagersMobileSearchRow from './_components/ManagersMobileSearchRow';
+import ManagersMobileList from './_components/ManagersMobileList';
 import AddManagerModal from './_components/AddManagerModal';
 import EditManagerModal from './_components/EditManagerModal';
 import * as consts from './_helpers/managers.consts';
@@ -102,20 +105,38 @@ const Managers = () => {
 
   return (
     <>
-      <Container fluid className="portfolio-page px-16 px-md-24 pb-16 pb-md-24">
-        <PortfolioPageHeader title="Relationship Managers">
-          <Button
-            type="button"
-            variant="primary"
-            className="pw-btn pw-btn--primary"
-            onClick={() => $relationshipManagersView.update({ showAddModal: true })}
-          >
-            <FontAwesomeIcon icon={faPlus} className="me-8" />
-            Add manager
-          </Button>
-        </PortfolioPageHeader>
+      <Container fluid className="portfolio-page managers-page px-16 px-md-24 pb-16 pb-md-24">
+        <div className="d-none d-md-block">
+          <PortfolioPageHeader title="Relationship Managers">
+            <Button
+              type="button"
+              variant="primary"
+              className="pw-btn pw-btn--primary"
+              onClick={() => $relationshipManagersView.update({ showAddModal: true })}
+            >
+              <FontAwesomeIcon icon={faPlus} className="me-8" />
+              Add manager
+            </Button>
+          </PortfolioPageHeader>
+        </div>
 
-        <PortfolioTableShell className="managers-table-shell">
+        <ManagersMobilePageHeader />
+
+        <section className="managers-mobile-panel d-md-none" aria-label="Relationship managers list">
+          <div className="managers-mobile-shell portfolio-surface-card bg-white">
+            <ManagerListTabs
+              className="managers-mobile-tabs"
+              activeSegment={
+                $relationshipManagersFilter.value.statusSegment || consts.MANAGER_LIST_SEGMENTS.ACTIVE
+              }
+              counts={tabCounts}
+            />
+            <ManagersMobileSearchRow />
+            <ManagersMobileList managers={managers} totalCount={$relationshipManagers.value.totalCount} />
+          </div>
+        </section>
+
+        <PortfolioTableShell className="managers-table-shell d-none d-md-block">
           <PortfolioTableTabsBar
             leading={(
               <ManagerListTabs

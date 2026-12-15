@@ -47,6 +47,7 @@ const SignalTable = ({
   paginationEntityLabel = '',
   paginationPageLimitStorageKey = '',
   paginationIncludeEntityInRange = true,
+  filterQueryStorageKey = 'filterQueryString',
   onPortfolioPageLimitChange = null,
   colgroup = null,
   responsive = true,
@@ -177,7 +178,7 @@ const SignalTable = ({
                       ? filterToUrlParams($filter.value)
                       : filterValueToUrlSearchParams($filter.value);
                     window.history.pushState(null, '', `?${params.toString()}`);
-                    window.localStorage.setItem('filterQueryString', params.toString());
+                    window.localStorage.setItem(filterQueryStorageKey, params.toString());
                   }
                   onHeaderClick({ key, value, sortKey }, idx);
                 }}
@@ -297,6 +298,7 @@ const SignalTable = ({
             paginationLayout === 'portfolio' ? handlePortfolioPageLimitChange : null
           }
           includeEntityInRange={paginationIncludeEntityInRange}
+          filterQueryStorageKey={filterQueryStorageKey}
         />
       )}
     </div>

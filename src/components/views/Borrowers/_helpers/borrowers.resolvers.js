@@ -3,6 +3,8 @@ import relationshipManagersApi from '@src/api/relationshipManagers.api';
 import { borrowersSearchGetAll } from '@src/api/borrowers.api';
 import { dangerAlert } from '@src/components/global/Alert/_helpers/alert.events';
 import { auth } from '@src/utils/firebase';
+import { $global } from '@src/signals';
+import { waitForAuthCurrentUser } from '@src/utils/auth.utils';
 import { shouldSurfaceApiFetchError } from '@src/utils/apiError.utils';
 import { resolveBorrowersPageLimit } from './borrowers.consts';
 
@@ -19,8 +21,19 @@ export const resetBorrowersListFilters = () => {
   }
 };
 
+const ensureFirebaseUserForFetch = async () => {
+  if (auth.currentUser) return true;
+  if (!$global.value.isSignedIn) return false;
+  try {
+    await waitForAuthCurrentUser();
+    return Boolean(auth.currentUser);
+  } catch {
+    return false;
+  }
+};
+
 export const loadReferenceData = async () => {
-  if (!auth.currentUser) return;
+  if (!(await ensureFirebaseUserForFetch())) return;
 
   try {
     const managersResponse = await relationshipManagersApi.getAll();
@@ -77,7 +90,7 @@ const facetParamsFromBorrowersFilter = () => {
 };
 
 export const fetchAndSetBorrowerData = async (filters = {}) => {
-  if (!auth.currentUser) return;
+  if (!(await ensureFirebaseUserForFetch())) return;
 
   const generation = ++borrowersListFetchGeneration;
   $borrowersView.update({ isTableLoading: true });

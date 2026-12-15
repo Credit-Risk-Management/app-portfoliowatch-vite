@@ -1,116 +1,64 @@
 import { useEffect } from 'react';
-import { Form, Row, Col } from 'react-bootstrap';
-import UniversalModal from '@src/components/global/UniversalModal';
-import UniversalInput from '@src/components/global/Inputs/UniversalInput';
-import SelectInput from '@src/components/global/Inputs/SelectInput';
+import PortfolioSlideOver from '@src/components/global/PortfolioSlideOver';
+import PortfolioSlideOverFooterActions from '@src/components/global/PortfolioSlideOver/PortfolioSlideOverFooterActions';
 import { $relationshipManagersView, $relationshipManagersForm, $relationshipManagers } from '@src/signals';
 import { handleEditManager } from '../_helpers/managers.events';
-import * as consts from '../_helpers/managers.consts';
 import * as helpers from '../_helpers/managers.helpers';
+import ManagerSlideOverForm from './ManagerSlideOverForm';
 
-const EditManagerModal = () => {
+const normalizeManagerForm = (manager) => {
+  if (!manager) return {};
+  return {
+    id: manager.id,
+    userId: manager.userId || manager.user_id || '',
+    name: manager.name || '',
+    email: manager.email || '',
+    phone: manager.phone || '',
+    officeLocation: manager.officeLocation || manager.office_location || '',
+    positionTitle: manager.positionTitle || manager.position_title || '',
+    managerId: manager.managerId ?? manager.manager_id ?? null,
+    isActive: manager.isActive ?? manager.is_active ?? true,
+  };
+};
+
+const EditManagerModal = ({ onEditSuccess }) => {
   useEffect(() => {
     if ($relationshipManagersView.value.showEditModal && $relationshipManagers.value.selectedManager) {
-      $relationshipManagersForm.update($relationshipManagers.value.selectedManager);
+      $relationshipManagersForm.update(
+        normalizeManagerForm($relationshipManagers.value.selectedManager),
+      );
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [$relationshipManagersView.value.showEditModal]);
 
+  const closeEdit = () => {
+    $relationshipManagersView.update({ showEditModal: false });
+    $relationshipManagersForm.reset();
+  };
+
   const managers = $relationshipManagers.value?.allList?.length
     ? $relationshipManagers.value.allList
     : ($relationshipManagers.value?.list || []);
-  const managerOptionsWithNone = helpers.getManagerOptionsWithNone(managers, $relationshipManagersForm.value.id);
+  const managerOptionsWithNone = helpers.getManagerOptionsWithNone(
+    managers,
+    $relationshipManagersForm.value.id,
+  );
 
   return (
-    <UniversalModal
+    <PortfolioSlideOver
       show={$relationshipManagersView.value.showEditModal}
-      onHide={() => {
-        $relationshipManagersView.update({ showEditModal: false });
-        $relationshipManagersForm.reset();
-      }}
-      headerText="Edit Manager"
-      leftBtnText="Cancel"
-      rightBtnText="Save Changes"
-      rightBtnOnClick={handleEditManager}
+      onHide={closeEdit}
+      title="Edit manager"
+      footer={(
+        <PortfolioSlideOverFooterActions
+          onCancel={closeEdit}
+          onSubmit={() => handleEditManager(onEditSuccess)}
+          submitLabel="Save changes"
+        />
+      )}
     >
-      <Form>
-        <Row>
-          <Col md={12} className="mb-16">
-            <UniversalInput
-              name="name"
-              label="Name"
-              type="text"
-              value={$relationshipManagersForm.value.name}
-              onChange={(e) => $relationshipManagersForm.update({ name: e.target.value })}
-            />
-          </Col>
-        </Row>
-        <Row>
-          <Col md={6} className="mb-16">
-            <UniversalInput
-              name="email"
-              label="Email"
-              type="email"
-              value={$relationshipManagersForm.value.email}
-              onChange={(e) => $relationshipManagersForm.update({ email: e.target.value })}
-            />
-          </Col>
-          <Col md={6} className="mb-16">
-            <UniversalInput
-              name="phone"
-              label="Phone"
-              type="text"
-              value={$relationshipManagersForm.value.phone}
-              onChange={(e) => $relationshipManagersForm.update({ phone: e.target.value })}
-            />
-          </Col>
-        </Row>
-        <Row>
-          <Col md={12} className="mb-16">
-            <UniversalInput
-              name="position_title"
-              label="Position Title"
-              type="text"
-              value={$relationshipManagersForm.value.position_title}
-              onChange={(e) => $relationshipManagersForm.update({ position_title: e.target.value })}
-            />
-          </Col>
-        </Row>
-        <Row>
-          <Col md={12} className="mb-16">
-            <UniversalInput
-              name="office_location"
-              label="Office Location"
-              type="text"
-              value={$relationshipManagersForm.value.office_location}
-              onChange={(e) => $relationshipManagersForm.update({ office_location: e.target.value })}
-            />
-          </Col>
-        </Row>
-        <Row>
-          <Col md={6} className="mb-16">
-            <Form.Label>Reports To</Form.Label>
-            <SelectInput
-              name="manager_id"
-              signal={$relationshipManagersForm}
-              options={managerOptionsWithNone}
-              value={managerOptionsWithNone.find((opt) => opt.value === $relationshipManagersForm.value.manager_id || (opt.value === '' && !$relationshipManagersForm.value.manager_id))?.value}
-              onChange={(option) => $relationshipManagersForm.update({ manager_id: option?.value || null })}
-            />
-          </Col>
-          <Col md={6} className="mb-16">
-            <Form.Label>Status</Form.Label>
-            <SelectInput
-              name="is_active"
-              signal={$relationshipManagersForm}
-              options={consts.STATUS_OPTIONS}
-              value={consts.STATUS_OPTIONS.find((opt) => opt.value === $relationshipManagersForm.value.is_active)?.value}
-              onChange={(option) => $relationshipManagersForm.update({ is_active: option?.value })}
-            />
-          </Col>
-        </Row>
-      </Form>
-    </UniversalModal>
+      <ManagerSlideOverForm managerOptionsWithNone={managerOptionsWithNone} />
+    </PortfolioSlideOver>
   );
 };
 

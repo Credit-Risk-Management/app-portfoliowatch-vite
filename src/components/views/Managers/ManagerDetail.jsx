@@ -7,6 +7,7 @@ import { useFycSignalValue } from '@src/utils/useFycSignalValue';
 import { $managerDetail } from '@src/signals';
 import ManagerDetailPageHeader from './_components/ManagerDetailPageHeader';
 import ManagerDetailKpiRow from './_components/ManagerDetailKpiRow';
+import ManagerDetailKpiMobile from './_components/ManagerDetailKpiMobile';
 import ManagerWatchScoreCard from './_components/ManagerWatchScoreCard';
 import ManagerDetailsPanel from './_components/ManagerDetailsPanel';
 import ManagerBorrowersSection from './_components/ManagerBorrowersSection';
@@ -62,6 +63,7 @@ const ManagerDetail = () => {
           onEditClick={() => events.handleEditClick(manager)}
         />
 
+        <ManagerDetailKpiMobile metrics={metrics} />
         <ManagerDetailKpiRow metrics={metrics} />
 
         <Row className="manager-detail-grid manager-detail-card-gutter">

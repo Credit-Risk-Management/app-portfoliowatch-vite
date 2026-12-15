@@ -18,10 +18,14 @@ import NotificationBell from '@src/components/global/NotificationBell';
 import AppBottomNav from '@src/components/global/Navigation/AppBottomNav';
 import Search from '@src/components/global/Inputs/Search';
 import { syncBorrowersListUrl } from '@src/components/views/Borrowers/_helpers/borrowers.events';
+import {
+  BORROWERS_LIST_FILTER_QUERY_KEY,
+  LOANS_LIST_FILTER_QUERY_KEY,
+} from '@src/utils/tableFilterUrlParams';
 
-const clearStoredListFilterQuery = () => {
+const clearStoredListFilterQuery = (key) => {
   try {
-    window.localStorage.removeItem('filterQueryString');
+    window.localStorage.removeItem(key);
   } catch {
     /* ignore */
   }
@@ -68,10 +72,10 @@ const AppShell = ({ children }) => {
   const handleNavClick = (item) => {
     setMobileNavOpen(false);
     if (item.reset === 'borrowers') {
-      clearStoredListFilterQuery();
+      clearStoredListFilterQuery(BORROWERS_LIST_FILTER_QUERY_KEY);
       $borrowersFilter.reset();
     } else if (item.reset === 'loans') {
-      clearStoredListFilterQuery();
+      clearStoredListFilterQuery(LOANS_LIST_FILTER_QUERY_KEY);
       $loansFilter.reset();
     }
   };
@@ -92,6 +96,9 @@ const AppShell = ({ children }) => {
 
   const isBorrowersList = location.pathname === '/borrowers';
   const isBorrowerDetailRoute = /^\/borrowers\/[^/]+/.test(location.pathname);
+  const isLoanDetailRoute = /^\/loans\/[^/]+/.test(location.pathname);
+  const isManagerDetailRoute = /^\/relationship-managers\/[^/]+/.test(location.pathname);
+  const hideMobileDetailTopbar = isBorrowerDetailRoute || isLoanDetailRoute || isManagerDetailRoute;
   const initials = userInitials($user.value.name);
 
   const focusBorrowersMobileSearch = () => {
@@ -152,7 +159,7 @@ const AppShell = ({ children }) => {
 
       <div className="app-main">
         <header
-          className={`app-topbar${isBorrowerDetailRoute ? ' app-topbar--detail-mobile-hidden' : ''}`}
+          className={`app-topbar${hideMobileDetailTopbar ? ' app-topbar--detail-mobile-hidden' : ''}`}
         >
           <div className="app-topbar__start d-flex align-items-center gap-8 min-w-0">
             <button

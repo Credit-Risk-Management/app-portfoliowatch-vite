@@ -8,6 +8,7 @@ import {
   LoanSnapshotTermViz,
   LoanSnapshotWatchViz,
 } from './LoanSnapshotViz';
+import LoanSnapshotMobile from './LoanSnapshotMobile';
 
 const LoanSnapshotWatchValue = ({ score, word }) => {
   if (score == null) return '—';
@@ -30,7 +31,9 @@ const LoanSnapshotPanel = () => {
   if (!model) return null;
 
   return (
-    <div className="portfolio-kpi-grid portfolio-kpi-grid--cols-5 loan-snapshot-panel mb-8">
+    <>
+    <LoanSnapshotMobile />
+    <div className="portfolio-kpi-grid portfolio-kpi-grid--cols-5 loan-snapshot-panel mb-8 d-none d-md-grid">
       <div className="portfolio-kpi-grid__item">
         <MetricCard
           layout="portfolio"
@@ -101,6 +104,7 @@ const LoanSnapshotPanel = () => {
         />
       </div>
     </div>
+    </>
   );
 };
 

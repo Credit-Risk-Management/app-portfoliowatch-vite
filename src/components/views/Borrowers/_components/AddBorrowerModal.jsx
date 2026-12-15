@@ -1,6 +1,10 @@
 import { Form } from 'react-bootstrap';
-import { Button } from 'react-bootstrap';
 import PortfolioSlideOver from '@src/components/global/PortfolioSlideOver';
+import PortfolioSlideOverFooterActions from '@src/components/global/PortfolioSlideOver/PortfolioSlideOverFooterActions';
+import {
+  SLIDE_OVER_FIELD_CONTROL_CLASS,
+  SLIDE_OVER_FIELD_LABEL_CLASS,
+} from '@src/components/global/PortfolioSlideOver/portfolioSlideOverForm.consts';
 import UniversalInput from '@src/components/global/Inputs/UniversalInput';
 import SelectInput from '@src/components/global/Inputs/SelectInput';
 import { PW_FIELD_SELECT_CLASS } from '@src/consts/uiSurfaces';
@@ -8,9 +12,6 @@ import { $borrowersView, $borrowersForm, $relationshipManagers } from '@src/sign
 import { handleAddBorrower } from '../_helpers/borrowers.events';
 import * as consts from '../_helpers/borrowers.consts';
 import * as helpers from '../_helpers/borrowers.helpers';
-
-const fieldLabelClass = 'portfolio-field-label';
-const fieldControlClass = 'pw-field-control';
 
 const closeAddBorrower = () => {
   $borrowersView.update({ showAddModal: false });
@@ -31,24 +32,11 @@ const AddBorrowerModal = () => {
       title="New borrower"
       subtitle="Fields marked * are required."
       footer={(
-        <div className="portfolio-slide-over__footer-actions">
-          <Button
-            type="button"
-            variant="outline-secondary"
-            className="pw-btn pw-btn--secondary"
-            onClick={closeAddBorrower}
-          >
-            Cancel
-          </Button>
-          <Button
-            type="button"
-            variant="primary"
-            className="pw-btn pw-btn--primary"
-            onClick={handleAddBorrower}
-          >
-            Add borrower
-          </Button>
-        </div>
+        <PortfolioSlideOverFooterActions
+          onCancel={closeAddBorrower}
+          onSubmit={handleAddBorrower}
+          submitLabel="Add borrower"
+        />
       )}
     >
       <Form className="portfolio-slide-over-form" onSubmit={(e) => e.preventDefault()}>
@@ -58,8 +46,8 @@ const AddBorrowerModal = () => {
             <div className="portfolio-slide-over-form__field">
               <UniversalInput
                 label="Borrower name *"
-                labelClassName={fieldLabelClass}
-                controlClassName={fieldControlClass}
+                labelClassName={SLIDE_OVER_FIELD_LABEL_CLASS}
+                controlClassName={SLIDE_OVER_FIELD_CONTROL_CLASS}
                 type="text"
                 name="name"
                 signal={$borrowersForm}
@@ -67,7 +55,7 @@ const AddBorrowerModal = () => {
               />
             </div>
             <div className="portfolio-slide-over-form__field">
-              <Form.Label className={fieldLabelClass}>Borrower type</Form.Label>
+              <Form.Label className={SLIDE_OVER_FIELD_LABEL_CLASS}>Borrower type</Form.Label>
               <SelectInput
                 name="borrowerType"
                 signal={$borrowersForm}
@@ -92,37 +80,35 @@ const AddBorrowerModal = () => {
             <div className="portfolio-slide-over-form__field">
               <UniversalInput
                 label="Contact name"
-                labelClassName={fieldLabelClass}
-                controlClassName={fieldControlClass}
+                labelClassName={SLIDE_OVER_FIELD_LABEL_CLASS}
+                controlClassName={SLIDE_OVER_FIELD_CONTROL_CLASS}
                 type="primarycontact"
                 name="primaryContact"
                 signal={$borrowersForm}
                 placeholder="Leah McCormick"
               />
             </div>
-            <div className="portfolio-slide-over-form__row portfolio-slide-over-form__row--half">
-              <div className="portfolio-slide-over-form__field">
-                <UniversalInput
-                  label="Email"
-                  labelClassName={fieldLabelClass}
-                  controlClassName={fieldControlClass}
-                  type="email"
-                  name="email"
-                  signal={$borrowersForm}
-                  placeholder="name@company.com"
-                />
-              </div>
-              <div className="portfolio-slide-over-form__field">
-                <UniversalInput
-                  label="Phone"
-                  labelClassName={fieldLabelClass}
-                  controlClassName={fieldControlClass}
-                  type="text"
-                  name="phoneNumber"
-                  signal={$borrowersForm}
-                  placeholder="(555) 123-4567"
-                />
-              </div>
+            <div className="portfolio-slide-over-form__field">
+              <UniversalInput
+                label="Email"
+                labelClassName={SLIDE_OVER_FIELD_LABEL_CLASS}
+                controlClassName={SLIDE_OVER_FIELD_CONTROL_CLASS}
+                type="email"
+                name="email"
+                signal={$borrowersForm}
+                placeholder="name@company.com"
+              />
+            </div>
+            <div className="portfolio-slide-over-form__field">
+              <UniversalInput
+                label="Phone"
+                labelClassName={SLIDE_OVER_FIELD_LABEL_CLASS}
+                controlClassName={SLIDE_OVER_FIELD_CONTROL_CLASS}
+                type="text"
+                name="phoneNumber"
+                signal={$borrowersForm}
+                placeholder="(555) 123-4567"
+              />
             </div>
           </div>
         </section>
@@ -133,8 +119,8 @@ const AddBorrowerModal = () => {
             <div className="portfolio-slide-over-form__field">
               <UniversalInput
                 label="Street address"
-                labelClassName={fieldLabelClass}
-                controlClassName={fieldControlClass}
+                labelClassName={SLIDE_OVER_FIELD_LABEL_CLASS}
+                controlClassName={SLIDE_OVER_FIELD_CONTROL_CLASS}
                 type="text"
                 name="streetAddress"
                 signal={$borrowersForm}
@@ -145,8 +131,8 @@ const AddBorrowerModal = () => {
               <div className="portfolio-slide-over-form__field">
                 <UniversalInput
                   label="City"
-                  labelClassName={fieldLabelClass}
-                  controlClassName={fieldControlClass}
+                  labelClassName={SLIDE_OVER_FIELD_LABEL_CLASS}
+                  controlClassName={SLIDE_OVER_FIELD_CONTROL_CLASS}
                   type="text"
                   name="city"
                   signal={$borrowersForm}
@@ -156,8 +142,8 @@ const AddBorrowerModal = () => {
               <div className="portfolio-slide-over-form__field">
                 <UniversalInput
                   label="State"
-                  labelClassName={fieldLabelClass}
-                  controlClassName={fieldControlClass}
+                  labelClassName={SLIDE_OVER_FIELD_LABEL_CLASS}
+                  controlClassName={SLIDE_OVER_FIELD_CONTROL_CLASS}
                   type="text"
                   name="state"
                   signal={$borrowersForm}
@@ -167,8 +153,8 @@ const AddBorrowerModal = () => {
               <div className="portfolio-slide-over-form__field">
                 <UniversalInput
                   label="ZIP"
-                  labelClassName={fieldLabelClass}
-                  controlClassName={fieldControlClass}
+                  labelClassName={SLIDE_OVER_FIELD_LABEL_CLASS}
+                  controlClassName={SLIDE_OVER_FIELD_CONTROL_CLASS}
                   type="text"
                   name="zipCode"
                   signal={$borrowersForm}
@@ -183,7 +169,7 @@ const AddBorrowerModal = () => {
           <h3 className="portfolio-slide-over-form__section-label">Assignment</h3>
           <div className="portfolio-slide-over-form__fields">
             <div className="portfolio-slide-over-form__field">
-              <Form.Label className={fieldLabelClass}>Relationship manager</Form.Label>
+              <Form.Label className={SLIDE_OVER_FIELD_LABEL_CLASS}>Relationship manager</Form.Label>
               <SelectInput
                 name="relationshipManagerId"
                 signal={$borrowersForm}

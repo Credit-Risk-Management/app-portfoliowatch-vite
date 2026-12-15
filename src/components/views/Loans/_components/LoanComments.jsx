@@ -11,14 +11,14 @@ const LoanComments = ({ loanId }) => {
   return (
     <>
       <Form
-        className="loan-comments-compose"
+        className="loan-comments-compose loan-comments-compose--stacked"
         onSubmit={(e) => { e.preventDefault(); handleAddComment(loanId); }}
       >
         <div className="loan-comments-compose__label">Add a comment</div>
         <MentionInput
           value={$loanDetailNewComment.value}
           onChange={(value) => { $loanDetailNewComment.value = value; }}
-          placeholder="Type @ to mention someone"
+          placeholder="Add a comment... (type @ to mention someone)"
           rows={4}
           isLoading={$loanDetailNewCommentLoading.value}
         />

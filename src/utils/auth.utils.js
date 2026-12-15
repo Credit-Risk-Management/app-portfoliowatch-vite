@@ -228,6 +228,36 @@ export const loginWithGoogle = async () => {
 };
 
 /**
+ * Resolve when Firebase exposes `auth.currentUser` (e.g. after sign-in or restored session).
+ * Use before API calls that guard on `auth.currentUser` so a first mount does not no-op.
+ */
+export const waitForAuthCurrentUser = (maxMs = 10000) => new Promise((resolve, reject) => {
+  if (auth.currentUser) {
+    resolve(auth.currentUser);
+    return;
+  }
+
+  let settled = false;
+  const finish = (fn, value) => {
+    if (settled) return;
+    settled = true;
+    clearTimeout(timeoutId);
+    unsubscribe();
+    fn(value);
+  };
+
+  const timeoutId = setTimeout(() => {
+    finish(reject, new Error('Auth session not ready'));
+  }, maxMs);
+
+  const unsubscribe = onAuthStateChanged((firebaseUser) => {
+    if (firebaseUser) {
+      finish(resolve, firebaseUser);
+    }
+  });
+});
+
+/**
  * Wait for auth state to be fully updated
  * This ensures user data is fetched from backend before proceeding
  */

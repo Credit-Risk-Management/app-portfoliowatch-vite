@@ -11,6 +11,10 @@ import {
 } from '../_helpers/borrowersFilterUi.helpers';
 import { syncBorrowersListUrl } from '../_helpers/borrowers.events';
 import { PW_FIELD_SELECT_CLASS } from '@src/consts/uiSurfaces';
+import {
+  filterSelectMenuPosition,
+  useFilterSelectMenuPortalTarget,
+} from '@src/components/global/Inputs/_helpers/filterSelectMenuPortal';
 
 const toggleDraftCompliance = (draft, filterKey, value) => {
   const current = draft?.[filterKey];
@@ -20,6 +24,8 @@ const toggleDraftCompliance = (draft, filterKey, value) => {
 const BorrowersFilterPopover = ({ setSearchParams, relationshipManagerOptions }) => {
   const [show, setShow] = useState(false);
   const [draft, setDraft] = useState(() => draftFromBorrowersFilter($borrowersFilter.value));
+  const selectMenuPortalTarget = useFilterSelectMenuPortalTarget();
+  const selectMenuPosition = filterSelectMenuPosition(selectMenuPortalTarget);
 
   const activeCount = countBorrowerFacetFilters($borrowersFilter.value);
   const typeOptions = consts.CLIENT_TYPE_OPTIONS;
@@ -47,7 +53,11 @@ const BorrowersFilterPopover = ({ setSearchParams, relationshipManagerOptions })
   };
 
   const popover = (
-    <Popover id="borrowers-filter-popover" className="borrowers-filter-popover shadow-sm">
+    <Popover
+      id="borrowers-filter-popover"
+      className="borrowers-filter-popover shadow-sm"
+      onMouseDown={(event) => event.stopPropagation()}
+    >
       <Popover.Body className="p-16">
         <div className="mb-12">
           <div className="small fw-semibold text-dark mb-6">Borrower type</div>
@@ -62,8 +72,8 @@ const BorrowersFilterPopover = ({ setSearchParams, relationshipManagerOptions })
             styles={reactSelectStyles}
             className={PW_FIELD_SELECT_CLASS}
             placeholder="All types"
-            menuPortalTarget={document.body}
-            menuPosition="fixed"
+            menuPortalTarget={selectMenuPortalTarget}
+            menuPosition={selectMenuPosition}
           />
         </div>
         <div className="mb-12">
@@ -79,8 +89,8 @@ const BorrowersFilterPopover = ({ setSearchParams, relationshipManagerOptions })
             styles={reactSelectStyles}
             className={PW_FIELD_SELECT_CLASS}
             placeholder="All managers"
-            menuPortalTarget={document.body}
-            menuPosition="fixed"
+            menuPortalTarget={selectMenuPortalTarget}
+            menuPosition={selectMenuPosition}
           />
         </div>
         <div className="mb-16">
@@ -125,7 +135,7 @@ const BorrowersFilterPopover = ({ setSearchParams, relationshipManagerOptions })
         if (next) openPopover();
         else setShow(false);
       }}
-      rootClose
+      rootClose={false}
       overlay={popover}
     >
       <Button

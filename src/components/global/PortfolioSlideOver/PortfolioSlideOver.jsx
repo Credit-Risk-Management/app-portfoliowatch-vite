@@ -11,7 +11,6 @@ const PortfolioSlideOver = ({
   subtitle = null,
   children,
   footer = null,
-  width = 520,
   panelClassName = '',
 }) => {
   useEffect(() => {
@@ -45,7 +44,6 @@ const PortfolioSlideOver = ({
       />
       <div
         className={`portfolio-slide-over__panel ${panelClassName}`.trim()}
-        style={{ width }}
         role="dialog"
         aria-modal="true"
         aria-labelledby="portfolio-slide-over-title"

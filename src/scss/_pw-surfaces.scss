@@ -150,12 +150,19 @@ $portfolio-slide-over-border: #dedcd7;
   z-index: 1;
   display: flex;
   flex-direction: column;
-  max-width: 100%;
+  width: 100%;
+  max-width: 520px;
   height: 100%;
   background: $white;
   border-left: 1px solid $portfolio-slide-over-border;
   box-shadow: -8px 0 32px rgba($dark, 0.12);
   animation: portfolio-slide-over-enter 0.22s ease-out;
+
+  @media (max-width: 767.98px) {
+    max-width: 100%;
+    border-left: 0;
+    box-shadow: none;
+  }
 }
 
 @keyframes portfolio-slide-over-enter {
@@ -234,6 +241,19 @@ $portfolio-slide-over-border: #dedcd7;
   justify-content: flex-end;
   align-items: center;
   gap: 10px;
+  width: 100%;
+
+  @media (max-width: 767.98px) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    gap: 10px;
+
+    .pw-btn {
+      width: 100%;
+      min-height: 44px;
+      justify-content: center;
+    }
+  }
 }
 
 .portfolio-slide-over-form {
@@ -251,12 +271,27 @@ $portfolio-slide-over-border: #dedcd7;
 .portfolio-slide-over-form__section-label {
   margin: 0;
   font-family: $font-family-sans-serif;
-  font-size: 13px;
-  font-weight: 500;
+  font-size: 14px;
+  font-weight: 600;
   line-height: 1.35;
-  color: #5c5a60;
+  color: $dark;
   text-transform: none;
   letter-spacing: normal;
+}
+
+.portfolio-slide-over-form__static-value {
+  margin: 0;
+  font-family: $font-family-sans-serif;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: $dark;
+}
+
+.portfolio-slide-over-form__static-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
 }
 
 .portfolio-slide-over-form__fields {
@@ -348,6 +383,29 @@ $portfolio-slide-over-border: #dedcd7;
     [class*='-indicators'] {
       height: 38px;
     }
+  }
+
+  textarea.pw-field-control,
+  textarea.form-control.pw-field-control {
+    min-height: 96px;
+    height: auto;
+    padding-top: 10px !important;
+    padding-bottom: 10px !important;
+    resize: vertical;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .portfolio-slide-over__header {
+    padding: 16px 16px 12px;
+  }
+
+  .portfolio-slide-over__body {
+    padding: 16px;
+  }
+
+  .portfolio-slide-over__footer {
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
   }
 }
 

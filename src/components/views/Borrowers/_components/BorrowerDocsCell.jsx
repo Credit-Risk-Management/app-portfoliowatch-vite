@@ -1,4 +1,4 @@
-const BorrowerDocsCell = ({ borrower }) => {
+const BorrowerDocsCell = ({ borrower, labelPrefix = '' }) => {
   const flags = [
     borrower?.quarterlyPackageComplete,
     borrower?.impactQuestionnaireComplete,
@@ -10,6 +10,7 @@ const BorrowerDocsCell = ({ borrower }) => {
   if (complete === total) {
     return (
       <span className="borrower-status-pill borrower-status-pill--muted">
+        {labelPrefix}
         {complete}
         /
         {total}
@@ -23,19 +24,35 @@ const BorrowerDocsCell = ({ borrower }) => {
   const impactDue = borrower?.impactQuestionnaireComplete === false;
 
   if (taxDue) {
-    return <span className="borrower-status-pill borrower-status-pill--warning">TR due</span>;
+    return (
+      <span className="borrower-status-pill borrower-status-pill--warning">
+        {labelPrefix}
+        TR due
+      </span>
+    );
   }
 
   if (quarterlyDue) {
-    return <span className="borrower-status-pill borrower-status-pill--warning">QP due</span>;
+    return (
+      <span className="borrower-status-pill borrower-status-pill--warning">
+        {labelPrefix}
+        QP due
+      </span>
+    );
   }
 
   if (impactDue) {
-    return <span className="borrower-status-pill borrower-status-pill--warning">IQ due</span>;
+    return (
+      <span className="borrower-status-pill borrower-status-pill--warning">
+        {labelPrefix}
+        IQ due
+      </span>
+    );
   }
 
   return (
     <span className="borrower-status-pill borrower-status-pill--danger">
+      {labelPrefix}
       {missing}
       {' '}
       overdue

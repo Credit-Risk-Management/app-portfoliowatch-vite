@@ -1,7 +1,8 @@
-import { Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import DetailSectionCard from '@src/components/global/DetailSectionCard/DetailSectionCard';
 import { useFycSignalValue } from '@src/utils/useFycSignalValue';
 import { $managerDetail } from '@src/signals';
+import { navigateToLoanDetail } from '@src/components/views/Loans/_helpers/loanDetailNav.helpers';
 import { getWatchScoreColor } from '../../Dashboard/_helpers/dashboard.consts';
 import { formatWatchScoreMiddleDotLabel } from '../_helpers/managers.helpers';
 
@@ -11,7 +12,10 @@ const formatLoanLinkLabel = (loan) => {
 };
 
 const ManagerRecentLoanActivity = () => {
-  const recentLoans = useFycSignalValue($managerDetail)?.recentLoans || [];
+  const navigate = useNavigate();
+  const managerDetail = useFycSignalValue($managerDetail);
+  const manager = managerDetail?.manager;
+  const recentLoans = managerDetail?.recentLoans || [];
 
   return (
     <DetailSectionCard
@@ -34,12 +38,13 @@ const ManagerRecentLoanActivity = () => {
 
             return (
               <li key={loan.id} className="manager-detail-card-list__row">
-                <Link
-                  to={`/loans/${loan.id}`}
-                  className="portfolio-table-view-link manager-recent-loans__id"
+                <button
+                  type="button"
+                  className="portfolio-table-view-link manager-recent-loans__id btn btn-link p-0 border-0 align-baseline"
+                  onClick={() => navigateToLoanDetail(navigate, loan.id, { manager })}
                 >
                   {formatLoanLinkLabel(loan)}
-                </Link>
+                </button>
                 {rating ? (
                   <span className="manager-detail-card-list__trailing manager-detail-card-list__trailing--watch">
                     <span

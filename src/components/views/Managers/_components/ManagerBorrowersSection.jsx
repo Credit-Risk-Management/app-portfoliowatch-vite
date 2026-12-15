@@ -1,9 +1,12 @@
 import { useNavigate } from 'react-router-dom';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faChevronRight } from '@fortawesome/free-solid-svg-icons';
 import DetailSectionCard from '@src/components/global/DetailSectionCard/DetailSectionCard';
 import { DetailSectionCardHeaderAction } from '@src/components/global/DetailSectionCard/DetailSectionCardHeader';
 import { useFycSignalValue } from '@src/utils/useFycSignalValue';
 import { $managerDetail } from '@src/signals';
 import { getWatchScoreColor } from '../../Dashboard/_helpers/dashboard.consts';
+import { navigateToBorrowerDetail } from '@src/components/views/BorrowerDetails/_helpers/borrowerDetailNav.helpers';
 import {
   buildManagerBorrowersUrl,
 } from '../_helpers/managerDetail.events';
@@ -14,10 +17,14 @@ import {
 } from '../_helpers/managers.helpers';
 import './ManagerBorrowersSection.scss';
 
+const BORROWERS_PREVIEW_LIMIT = 8;
+
 const ManagerBorrowersSection = () => {
   const navigate = useNavigate();
-  const borrowers = useFycSignalValue($managerDetail)?.borrowers || [];
-  const preview = borrowers.slice(0, 8);
+  const managerDetail = useFycSignalValue($managerDetail);
+  const manager = managerDetail?.manager;
+  const borrowers = managerDetail?.borrowers || [];
+  const preview = borrowers.slice(0, BORROWERS_PREVIEW_LIMIT);
 
   const headerAction = (
     <DetailSectionCardHeaderAction onClick={() => navigate(buildManagerBorrowersUrl())}>
@@ -63,32 +70,46 @@ const ManagerBorrowersSection = () => {
     <DetailSectionCard
       title={title}
       action={headerAction}
-      className="w-100 manager-detail-section-card"
-      contentClassName="manager-detail-section-card__content--stack"
+      className="w-100 manager-detail-section-card manager-borrowers-section"
+      contentClassName="manager-detail-section-card__content--stack manager-borrowers-section__content"
     >
       {borrowers.length === 0 ? (
         <p className="text-muted mb-0">No borrowers assigned to this manager.</p>
       ) : (
         <>
-          <ul className="list-unstyled mb-0 manager-detail-card-list">
+          <ul className="list-unstyled mb-0 manager-detail-card-list manager-borrowers-section__list">
             {preview.map((borrower) => {
               const trailing = renderTrailing(borrower);
               return (
-                <li key={borrower.id} className="manager-detail-card-list__row">
+                <li
+                  key={borrower.id}
+                  className="manager-detail-card-list__row manager-borrowers-section__row"
+                >
                   <button
                     type="button"
-                    className="p-0 border-0 bg-transparent manager-borrowers-section__name text-start"
-                    onClick={() => navigate(`/borrowers/${borrower.id}`)}
+                    className="manager-borrowers-section__row-btn"
+                    onClick={() => navigateToBorrowerDetail(navigate, borrower.id, { manager })}
                   >
-                    {borrower.name || '—'}
+                    <span className="manager-borrowers-section__name">
+                      {borrower.name || '—'}
+                    </span>
+                    <FontAwesomeIcon
+                      icon={faChevronRight}
+                      className="manager-borrowers-section__chevron d-md-none"
+                      aria-hidden
+                    />
                   </button>
-                  {trailing}
+                  {trailing ? (
+                    <span className="manager-borrowers-section__trailing d-none d-md-inline-flex">
+                      {trailing}
+                    </span>
+                  ) : null}
                 </li>
               );
             })}
           </ul>
           {borrowers.length > preview.length ? (
-            <p className="manager-borrowers-section__footer mb-0">
+            <p className="manager-borrowers-section__footer d-none d-md-block mb-0">
               Showing
               {' '}
               {preview.length}

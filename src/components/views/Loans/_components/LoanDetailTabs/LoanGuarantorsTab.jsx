@@ -7,6 +7,7 @@ import { formatCurrency } from '@src/utils/formatCurrency';
 import { GuarantorNetWorthWithMemoFlag } from '@src/components/views/GuarantorDetails/_utils/GuarantorNetWorthWithMemoFlag';
 import { $loanDetailGuarantors } from '../../_helpers/loans.consts';
 import '../LoanDetailOverview.scss';
+import LoanGuarantorsMobile from './LoanGuarantorsMobile';
 
 const LoanGuarantorsTab = () => {
   const navigate = useNavigate();
@@ -79,29 +80,35 @@ const LoanGuarantorsTab = () => {
   const entityLabel = rows.length === 1 ? 'guarantor' : 'guarantors';
 
   return (
-    <DetailSectionCard
-      title="Guarantors"
-      className="loan-guarantors-card"
-      contentClassName="p-0"
-    >
-      <PortfolioTableShell flush className="loans-list-shell loan-guarantors-table-shell">
-        <SignalTable
-          embedded
-          hasPagination={rows.length > 0}
-          totalCount={rows.length}
-          currentPage={1}
-          currentPageItemsCount={rows.length}
-          itemsPerPageAmount={25}
-          paginationLayout="portfolio"
-          paginationEntityLabel={entityLabel}
-          paginationTone="light"
-          headers={headers}
-          rows={rows}
-          onRowClick={(guarantor) => navigate(`/guarantors/${guarantor.id}`)}
-          rowCursor={rows.length ? 'pointer' : 'default'}
-        />
-      </PortfolioTableShell>
-    </DetailSectionCard>
+    <>
+      <LoanGuarantorsMobile />
+
+      <div className="d-none d-md-block">
+        <DetailSectionCard
+          title="Guarantors"
+          className="loan-guarantors-card"
+          contentClassName="p-0"
+        >
+          <PortfolioTableShell flush className="loans-list-shell loan-guarantors-table-shell">
+            <SignalTable
+              embedded
+              hasPagination={rows.length > 0}
+              totalCount={rows.length}
+              currentPage={1}
+              currentPageItemsCount={rows.length}
+              itemsPerPageAmount={25}
+              paginationLayout="portfolio"
+              paginationEntityLabel={entityLabel}
+              paginationTone="light"
+              headers={headers}
+              rows={rows}
+              onRowClick={(guarantor) => navigate(`/guarantors/${guarantor.id}`)}
+              rowCursor={rows.length ? 'pointer' : 'default'}
+            />
+          </PortfolioTableShell>
+        </DetailSectionCard>
+      </div>
+    </>
   );
 };
 

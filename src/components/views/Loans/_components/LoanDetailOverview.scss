@@ -481,9 +481,10 @@
 }
 
 .loan-collateral-valuation-card {
-  .detail-section-card-header {
+  .detail-section-card-header__row {
     padding-left: 18px;
     padding-right: 18px;
+    align-items: baseline;
   }
 
   .detail-section-card-header__title {
@@ -494,13 +495,7 @@
   }
 
   .detail-section-card-header__divider {
-    margin-left: -18px;
-    margin-right: -18px;
     border-top-color: #eeece9;
-  }
-
-  .detail-section-card-header__row {
-    align-items: baseline;
   }
 
   .portfolio-table-shell.loan-collateral-valuation-table-shell {
@@ -600,7 +595,7 @@ $loan-collateral-table-cell-px: 16px;
 }
 
 .loan-comments-card {
-  .detail-section-card-header {
+  .detail-section-card-header__row {
     padding-left: 18px;
     padding-right: 18px;
   }
@@ -613,14 +608,22 @@ $loan-collateral-table-cell-px: 16px;
   }
 
   .detail-section-card-header__divider {
-    margin-left: -18px;
-    margin-right: -18px;
     border-top-color: #eeece9;
   }
 }
 
 .loan-comments-compose {
   padding: 16px 18px 0;
+}
+
+.loan-comments-compose--stacked {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.loan-comments-compose--stacked .loan-comments-compose__actions {
+  margin-top: 0;
 }
 
 .loan-comments-compose__label {
@@ -664,9 +667,11 @@ $loan-collateral-table-cell-px: 16px;
 }
 
 .loan-industry-card {
-  .detail-section-card-header {
+  .detail-section-card-header__row {
     padding-left: 18px;
     padding-right: 18px;
+    align-items: center;
+    gap: 12px;
   }
 
   .detail-section-card-header__title {
@@ -677,26 +682,32 @@ $loan-collateral-table-cell-px: 16px;
   }
 
   .detail-section-card-header__divider {
-    margin-left: -18px;
-    margin-right: -18px;
     border-top-color: #eeece9;
-  }
-
-  .detail-section-card-header__row {
-    align-items: center;
-    gap: 12px;
   }
 }
 
+.loan-industry-generate-row {
+  padding: 4px 18px 16px;
+  border-bottom: 1px solid #eeece9;
+}
+
 .loan-industry-card__generate-btn {
-  flex-shrink: 0;
-  white-space: nowrap;
+  width: 100%;
+  justify-content: center;
+  min-height: 40px;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: normal;
 }
 
 .loan-industry-metrics {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   padding-bottom: 4px;
+}
+
+.loan-industry-metrics__pair {
+  display: contents;
 }
 
 .loan-industry-metrics__cell {
@@ -772,8 +783,16 @@ $loan-collateral-table-cell-px: 16px;
 }
 
 .loan-industry-report-body {
-  padding: 8px 18px 20px;
-  border-top: 1px solid #eeece9;
+  padding: 14px 18px 20px;
+  border-top: 0;
+}
+
+.loan-industry-report-body__title {
+  margin: 0 0 12px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: $dark;
 }
 
 .loan-industry-report-body__paragraph {
@@ -801,16 +820,36 @@ $loan-collateral-table-cell-px: 16px;
 
 @media (max-width: 767.98px) {
   .loan-industry-metrics {
-    grid-template-columns: minmax(0, 1fr);
+    display: flex;
+    flex-direction: column;
+    padding-bottom: 0;
+  }
+
+  .loan-industry-metrics__pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .loan-industry-health-bar {
     max-width: none;
   }
+
+  .loan-industry-generate-row {
+    padding: 12px 16px 16px;
+  }
+}
+
+@media (min-width: 768px) {
+  .loan-industry-generate-row {
+    .loan-industry-card__generate-btn {
+      width: auto;
+      min-width: 220px;
+    }
+  }
 }
 
 .loan-global-cashflow-card {
-  .detail-section-card-header {
+  .detail-section-card-header__row {
     padding-left: 18px;
     padding-right: 18px;
   }
@@ -823,8 +862,6 @@ $loan-collateral-table-cell-px: 16px;
   }
 
   .detail-section-card-header__divider {
-    margin-left: -18px;
-    margin-right: -18px;
     border-top-color: #eeece9;
   }
 }
@@ -894,8 +931,6 @@ $loan-collateral-table-cell-px: 16px;
   }
 
   .detail-section-card-header__divider {
-    margin-left: -20px;
-    margin-right: -20px;
     border-top-color: #eeece9;
   }
 }

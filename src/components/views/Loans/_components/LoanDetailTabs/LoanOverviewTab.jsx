@@ -1,4 +1,8 @@
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
+import {
+  navigateToBorrowerDetail,
+  BORROWER_DETAIL_NAV_FROM_MANAGER,
+} from '@src/components/views/BorrowerDetails/_helpers/borrowerDetailNav.helpers';
 import {
   Radar,
   RadarChart,
@@ -26,11 +30,21 @@ import '../LoanDetailOverview.scss';
 
 const LoanOverviewTab = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const loan = $loan.value?.loan;
   const breakdown = $watchScoreBreakdown.value?.breakdown;
   const watchScoreOption = WATCH_SCORE_OPTIONS[loan?.watchScore] || WATCH_SCORE_OPTIONS.null;
   const borrower = loan?.borrower;
   const hasWatchData = breakdown && (breakdown.categories || breakdown.components);
+
+  const openBorrowerDetail = () => {
+    if (!borrower?.id || !loan) return;
+    const manager = location.state?.from === BORROWER_DETAIL_NAV_FROM_MANAGER
+      && location.state?.managerId
+      ? { id: location.state.managerId, name: location.state.managerName }
+      : undefined;
+    navigateToBorrowerDetail(navigate, borrower.id, { manager, loan });
+  };
 
   const watchHeader = watchScoreOption?.label
     ? `${loan?.watchScore ?? '—'} · ${watchScoreOption.label}`
@@ -54,7 +68,10 @@ const LoanOverviewTab = () => {
         title="Loan details"
         className="mb-12"
         action={(
-          <DetailSectionCardHeaderAction onClick={openEditLoanFromDetail}>
+          <DetailSectionCardHeaderAction
+            className="d-none d-md-inline-flex"
+            onClick={openEditLoanFromDetail}
+          >
             Edit
           </DetailSectionCardHeaderAction>
         )}
@@ -139,14 +156,33 @@ const LoanOverviewTab = () => {
             title="Borrower"
             className="h-100 flex-fill"
             action={borrower?.id ? (
-              <DetailSectionCardHeaderAction onClick={() => navigate(`/borrowers/${borrower.id}`)}>
-                View borrower
+              <DetailSectionCardHeaderAction onClick={openBorrowerDetail}>
+                <span className="d-md-none">View</span>
+                <span className="d-none d-md-inline">View borrower</span>
               </DetailSectionCardHeaderAction>
             ) : null}
           >
             {borrower ? (
               <>
-                <div className="loan-overview-borrower-columns">
+                <div className="loan-overview-borrower-mobile d-md-none">
+                  <LoanDetailField label="Borrower">{formatLoanDetailDash(borrower.name)}</LoanDetailField>
+                  <LoanDetailField label="Type">{formatLoanDetailDash(borrower.borrowerType)}</LoanDetailField>
+                  <LoanDetailField label="Primary contact">
+                    {formatLoanDetailDash(borrower.primaryContact)}
+                  </LoanDetailField>
+                  <LoanDetailField label="Phone">{formatLoanDetailDash(borrower.phoneNumber)}</LoanDetailField>
+                  <LoanDetailField label="Email" className="loan-detail-field--span-mobile">
+                    {borrower.email ? (
+                      <a href={`mailto:${borrower.email}`} className="loan-detail-link">
+                        {borrower.email}
+                      </a>
+                    ) : '—'}
+                  </LoanDetailField>
+                  <LoanDetailField label="Address" className="loan-detail-field--span-mobile">
+                    {borrowerAddress}
+                  </LoanDetailField>
+                </div>
+                <div className="loan-overview-borrower-columns d-none d-md-grid">
                   <div className="loan-overview-borrower-stack">
                     <LoanDetailField label="Borrower">{formatLoanDetailDash(borrower.name)}</LoanDetailField>
                     <LoanDetailField label="Primary contact">

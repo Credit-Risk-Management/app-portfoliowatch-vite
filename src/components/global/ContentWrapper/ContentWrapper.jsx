@@ -1,4 +1,4 @@
-import { $auth } from '@fyclabs/tools-fyc-react/signals';
+import { $auth } from '@src/signals';
 import Loader from '@src/components/global/Loader';
 import AppShell from '@src/components/global/Navigation/AppShell';
 import { $global } from '@src/signals';

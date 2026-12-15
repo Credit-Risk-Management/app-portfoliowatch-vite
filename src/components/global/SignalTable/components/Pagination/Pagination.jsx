@@ -31,6 +31,7 @@ const Pagination = ({
   smallSetMax = PORTFOLIO_TABLE_SMALL_SET_MAX,
   /** When false, range text is "Showing 1–25 of 216" (entity only in small-set count). */
   includeEntityInRange = true,
+  filterQueryStorageKey = 'filterQueryString',
 }) => {
   const safeTotal = Math.max(0, Number(totalItemsCount) || 0);
   const safePageSize = Math.max(1, resolvePortfolioPageSize(itemsPerPageAmount));
@@ -53,7 +54,7 @@ const Pagination = ({
       ? filterToUrlParams($filter.value)
       : filterValueToUrlSearchParams($filter.value);
     window.history.pushState(null, '', `?${params.toString()}`);
-    window.localStorage.setItem('filterQueryString', params.toString());
+    window.localStorage.setItem(filterQueryStorageKey, params.toString());
   };
 
   const rangeStart = safeTotal === 0 ? 0 : (safeCurrentPage - 1) * safePageSize + 1;

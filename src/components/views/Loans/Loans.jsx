@@ -1,6 +1,13 @@
 import { useEffectAsync } from '@fyclabs/tools-fyc-react/utils';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useRef } from 'react';
+import { useFycSignalValue } from '@src/utils/useFycSignalValue';
+import {
+  isRecognizedLoansSearchParams,
+  loansFilterFromSearchParams,
+  LOANS_LIST_FILTER_QUERY_KEY,
+  persistLoansFilterQuery,
+} from '@src/utils/tableFilterUrlParams';
 import { Container, Button } from 'react-bootstrap';
 import { faSave, faCalculator, faPlus } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -15,6 +22,7 @@ import {
   $loansView,
   $loansFilter,
   $loans,
+  $global,
 } from '@src/signals';
 import { AddLoanModal, DeleteLoanModal, EditLoanModal, SaveReportModal } from '@src/components/views/Loans/_components';
 import { handleSaveToReports, handleComputeWatchScores } from './_helpers/loans.events';
@@ -28,44 +36,44 @@ import {
 import * as loansConsts from './_helpers/loans.consts';
 import BorrowerDocsCell from '@src/components/views/Borrowers/_components/BorrowerDocsCell';
 import LoansFilterPopover from './_components/LoansFilterPopover';
+import LoansMobileSearchRow from './_components/LoansMobileSearchRow';
+import LoansMobileList from './_components/LoansMobileList';
+import LoansMobilePageHeader from './_components/LoansMobilePageHeader';
 
 const Loans = () => {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const isInitialMount = useRef(true);
+  const { isSignedIn } = useFycSignalValue($global);
+
+  const openLoanDetail = (loan) => {
+    persistLoansFilterQuery($loansFilter.value);
+    navigate(`/loans/${loan.id}`);
+  };
 
   useEffectAsync(async () => {
+    if (!isSignedIn) return;
+
     const queryString = searchParams.toString();
 
-    if (queryString) {
-      const filterUpdates = { page: 1 };
-      const watchScoreParam = searchParams.get('watchScore');
-
-      if (watchScoreParam !== null && watchScoreParam !== '') {
-        const watchScore = Number(watchScoreParam);
-        if (!Number.isNaN(watchScore) && watchScore >= 0) {
-          filterUpdates.watchScore = watchScore;
-        }
-      }
-
-      const relationshipManagerParam = searchParams.get('relationshipManager');
-      if (relationshipManagerParam) {
-        filterUpdates.relationshipManager = relationshipManagerParam;
-      }
-
-      if (filterUpdates.watchScore !== undefined || filterUpdates.relationshipManager) {
-        $loansFilter.update(filterUpdates);
-      }
-
+    if (queryString && isRecognizedLoansSearchParams(searchParams)) {
+      $loansFilter.update(loansFilterFromSearchParams(searchParams));
       setSearchParams({}, { replace: true });
     } else {
+      if (queryString) {
+        try {
+          window.localStorage.removeItem(LOANS_LIST_FILTER_QUERY_KEY);
+        } catch {
+          /* ignore */
+        }
+      }
       $loansFilter.reset();
     }
 
     await loadReferenceData();
     await fetchAndSetLoans({ isShowLoader: true });
     isInitialMount.current = false;
-  }, []);
+  }, [isSignedIn]);
 
   useEffectAsync(async () => {
     if (isInitialMount.current) return;
@@ -97,7 +105,7 @@ const Loans = () => {
           title={String(loanIdDisplay)}
           onClick={(e) => {
             e.stopPropagation();
-            navigate(`/loans/${loan.id}`);
+            openLoanDetail(loan);
           }}
         >
           {loanIdDisplay}
@@ -155,7 +163,7 @@ const Loans = () => {
             className="p-0 portfolio-table-view-link"
             onClick={(e) => {
               e.stopPropagation();
-              navigate(`/loans/${loan.id}`);
+              openLoanDetail(loan);
             }}
           >
             View
@@ -167,38 +175,50 @@ const Loans = () => {
 
   return (
     <>
-      <Container fluid className="portfolio-page px-16 px-md-24 pb-16 pb-md-24">
-        <PortfolioPageHeader title="Loans">
-          <Button
-            type="button"
-            variant="outline-secondary"
-            className="pw-btn pw-btn--secondary"
-            onClick={handleSaveToReports}
-          >
-            <FontAwesomeIcon icon={faSave} className="me-8" />
-            Save to Reports
-          </Button>
-          <Button
-            type="button"
-            variant="outline-secondary"
-            className="pw-btn pw-btn--secondary"
-            onClick={handleComputeWatchScores}
-          >
-            <FontAwesomeIcon icon={faCalculator} className="me-8" />
-            Compute scores
-          </Button>
-          <Button
-            type="button"
-            variant="primary"
-            className="pw-btn pw-btn--primary"
-            onClick={() => $loansView.update({ showAddModal: true })}
-          >
-            <FontAwesomeIcon icon={faPlus} className="me-8" />
-            Add loan
-          </Button>
-        </PortfolioPageHeader>
+      <Container fluid className="portfolio-page loans-page px-16 px-md-24 pb-16 pb-md-24">
+        <div className="d-none d-md-block">
+          <PortfolioPageHeader title="Loans">
+            <Button
+              type="button"
+              variant="outline-secondary"
+              className="pw-btn pw-btn--secondary"
+              onClick={handleSaveToReports}
+            >
+              <FontAwesomeIcon icon={faSave} className="me-8" />
+              Save to Reports
+            </Button>
+            <Button
+              type="button"
+              variant="outline-secondary"
+              className="pw-btn pw-btn--secondary"
+              onClick={handleComputeWatchScores}
+            >
+              <FontAwesomeIcon icon={faCalculator} className="me-8" />
+              Compute scores
+            </Button>
+            <Button
+              type="button"
+              variant="primary"
+              className="pw-btn pw-btn--primary"
+              onClick={() => $loansView.update({ showAddModal: true })}
+            >
+              <FontAwesomeIcon icon={faPlus} className="me-8" />
+              Add loan
+            </Button>
+          </PortfolioPageHeader>
+        </div>
 
-        <PortfolioTableShell className="loans-list-shell">
+        <LoansMobilePageHeader />
+
+        <section className="loans-mobile-panel d-md-none" aria-label="Loans list">
+          <LoansMobileSearchRow />
+          <LoansMobileList
+            loans={$loans.value?.list || []}
+            totalCount={$loans.value?.totalCount || 0}
+          />
+        </section>
+
+        <PortfolioTableShell className="loans-list-shell d-none d-md-block">
           <PortfolioTableToolbar>
             <div className="portfolio-table-toolbar__search flex-grow-1 min-w-0">
               <Search
@@ -228,7 +248,8 @@ const Loans = () => {
             paginationEntityLabel="loans"
             paginationIncludeEntityInRange={false}
             paginationPageLimitStorageKey="loans-list"
-            onRowClick={(loan) => navigate(`/loans/${loan.id}`)}
+            filterQueryStorageKey={LOANS_LIST_FILTER_QUERY_KEY}
+            onRowClick={openLoanDetail}
           />
         </PortfolioTableShell>
       </Container>

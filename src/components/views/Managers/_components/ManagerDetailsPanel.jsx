@@ -6,8 +6,8 @@ import { formatDateNumeric } from '@src/utils/formatDate';
 import { formatManagerPositionLabel } from '../_helpers/managers.helpers';
 import { useMemo } from 'react';
 
-const Field = ({ label, children }) => (
-  <div className="manager-detail-field">
+const Field = ({ label, children, className = '' }) => (
+  <div className={`manager-detail-field ${className}`.trim()}>
     <div className="portfolio-field-label">{label}</div>
     <div className="portfolio-field-value">{children}</div>
   </div>
@@ -39,7 +39,7 @@ const ManagerDetailsPanel = () => {
         <Field label="Office">
           {manager.officeLocation || manager.office_location || '—'}
         </Field>
-        <Field label="Email">
+        <Field label="Email" className="manager-detail-field--full">
           {manager.email ? (
             <a href={`mailto:${manager.email}`} className="portfolio-table-view-link">
               {manager.email}
